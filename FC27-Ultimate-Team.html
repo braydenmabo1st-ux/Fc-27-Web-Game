@@ -103127,6 +103127,8 @@ globalThis.UltimateTeam=(()=>{
     rebuildTiers();importStatus=changes.length+' local card overrides loaded';return changes.length;
   }
   const week=()=>{let d=new Date(),day=(d.getUTCDay()+6)%7;return new Date(Date.UTC(d.getUTCFullYear(),d.getUTCMonth(),d.getUTCDate()-day)).toISOString().slice(0,10)};
+  const localDay=(d=new Date())=>[d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-');
+  function nextResetAt(now=new Date()){let d=new Date(now);d.setHours(24,0,0,0);return d}
   function rng(seed){return ()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296}}
   function hash(s){return [...String(s)].reduce((a,c)=>(Math.imul(a,31)+c.charCodeAt(0))>>>0,7)}
   function shuffle(a,random){a=[...a];for(let i=a.length-1;i>0;i--){let j=Math.floor(random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
@@ -103140,7 +103142,7 @@ globalThis.UltimateTeam=(()=>{
     return out;
   }
   function fresh(){
-    let s={version:1,week:week(),coins:3000,points:0,claimed:[],claimedRanks:['bronze_3'],previewedRanks:[],highestRank:'bronze_3',matchesPlayed:0,squadBattleTokens:1,inventory:[],squad:[],formation:'4-2-3-1',managerId:'mgr:england',serial:0,deckRevision:0,played:[],packTokens:{bronze:1,silver:0,gold:0,players:0,elite:0}};
+    let s={version:1,week:week(),cycleKey:localDay(),dailyPoints:0,dailyMatches:0,pendingDailyClaim:null,coins:3000,points:0,claimed:[],claimedRanks:['bronze_3'],previewedRanks:[],highestRank:'bronze_3',matchesPlayed:0,squadBattleTokens:1,inventory:[],squad:[],formation:'4-2-3-1',managerId:'mgr:england',serial:0,deckRevision:0,played:[],packTokens:{bronze:1,silver:0,gold:0,players:0,elite:0}};
     let candidates=[...pool.values()].filter(c=>c.overall>=65&&c.overall<=78);
     let starters=lineup(candidates,rng(27),11,slots);
     let extras=lineup(candidates.filter(c=>!starters.some(x=>x.playerId===c.playerId)),rng(71),12,benchRoles.concat(['CM','ST','CB','RW','CDM']));
@@ -103159,16 +103161,19 @@ globalThis.UltimateTeam=(()=>{
     let currentWeek=s.week===week();
     let rankIds=new Set(SQUAD_BATTLES_RANKS.map(r=>r.id)),points=currentWeek?n(s.points):0,rankMigration=currentWeek&&!Array.isArray(s.claimedRanks),weekReward=currentWeek?0:1;
     let rankIndex=SQUAD_BATTLES_RANKS.reduce((a,r,i)=>points>=r.minPoints?i:a,0),highest=currentWeek&&rankIds.has(s.highestRank)?s.highestRank:SQUAD_BATTLES_RANKS[rankIndex].id;
-    return {version:1,week:week(),coins:n(s.coins),points,claimed:currentWeek&&Array.isArray(s.claimed)?s.claimed.filter(x=>typeof x==='string'):[],
+    let sameDay=s.cycleKey===localDay(),pendingDailyClaim=s.pendingDailyClaim||(!sameDay&&n(s.dailyMatches)?{cycleKey:s.cycleKey,points:n(s.dailyPoints),matches:n(s.dailyMatches),coins:Math.floor(n(s.dailyPoints)/10),tokens:Math.floor(n(s.dailyPoints)/500),packs:n(s.dailyMatches)?['bronze']:[]}:null);
+    return {version:1,week:week(),cycleKey:localDay(),dailyPoints:sameDay?n(s.dailyPoints):0,dailyMatches:sameDay?n(s.dailyMatches):0,pendingDailyClaim,coins:n(s.coins),points,claimed:currentWeek&&Array.isArray(s.claimed)?s.claimed.filter(x=>typeof x==='string'):[],
       inventory,squad,formation:formationData[s.formation]?s.formation:'4-2-3-1',managerId:managers.some(m=>m.id===s.managerId)?s.managerId:'mgr:england',
       claimedRanks:currentWeek&&Array.isArray(s.claimedRanks)?s.claimedRanks.filter(x=>rankIds.has(x)):['bronze_3'],previewedRanks:currentWeek&&Array.isArray(s.previewedRanks)?s.previewedRanks.filter(x=>rankIds.has(x)):[],highestRank:highest,
-      matchesPlayed:currentWeek?Math.min(12,n(s.matchesPlayed??s.played?.length)):0,squadBattleTokens:n(s.squadBattleTokens)+weekReward+(rankMigration?1:0),
+      matchesPlayed:currentWeek&&sameDay?Math.min(12,n(s.matchesPlayed??s.played?.length)):0,squadBattleTokens:n(s.squadBattleTokens)+weekReward+(rankMigration?1:0),
       serial:Math.max(n(s.serial),...inventory.map(i=>+i.id.slice(1)),0),deckRevision:n(s.deckRevision),played:Array.isArray(s.played)?s.played.filter(x=>typeof x==='string').slice(-100):[],
       packTokens:Object.fromEntries([...tiers,'players','elite'].map(t=>[t,n(s.packTokens?.[t])+(t==='bronze'?weekReward+(rankMigration?1:0):0)]))};
   }
   function save(){try{localStorage.setItem(storageKey,JSON.stringify(state))}catch(e){console.warn('Ultimate Team save unavailable',e)}}
   function init(){if(state)return;try{let raw=localStorage.getItem(storageKey);state=raw?validate(JSON.parse(raw)):fresh()}catch{state=fresh()}save()}
   function get(){init();return state}
+  function rolloverDaily(){let s=get(),today=localDay();if(s.cycleKey===today)return false;if(!s.pendingDailyClaim&&(s.dailyMatches||0)>0)s.pendingDailyClaim={cycleKey:s.cycleKey,points:s.dailyPoints||0,matches:s.dailyMatches||0,coins:Math.floor((s.dailyPoints||0)/10),tokens:Math.floor((s.dailyPoints||0)/500),packs:['bronze']};s.cycleKey=today;s.dailyPoints=0;s.dailyMatches=0;s.matchesPlayed=0;save();return true}
+  function claimDaily(){let s=get();rolloverDaily();let r=s.pendingDailyClaim;if(!r)return null;s.coins+=r.coins;s.squadBattleTokens+=r.tokens;for(let t of r.packs||[])s.packTokens[t]=(s.packTokens[t]||0)+1;s.pendingDailyClaim=null;save();return r}
   function item(id){let i=get().inventory.find(x=>x.id===id);return i?pool.get(i.key):null}
   function rank(){let p=get().points,index=SQUAD_BATTLES_RANKS.reduce((a,r,i)=>p>=r.minPoints?i:a,0),r=SQUAD_BATTLES_RANKS[index],nextRank=SQUAD_BATTLES_RANKS[index+1]||null;return {index,id:r.id,name:r.label,label:r.label,points:p,threshold:r.minPoints,next:nextRank?.minPoints??null,nextRank,progress:nextRank?Math.max(0,Math.min(1,(p-r.minPoints)/(nextRank.minPoints-r.minPoints))):1,definition:r}}
   function previewRank(id){let s=get();if(!SQUAD_BATTLES_RANKS.some(r=>r.id===id))return false;s.previewedRanks=[...new Set([...(s.previewedRanks||[]),id])];save();return true}
@@ -103263,7 +103268,7 @@ globalThis.UltimateTeam=(()=>{
     let previous=s.points,goalDifference=Math.max(-3,Math.min(5,forGoals-against)),differenceBonus=goalDifference*8;
     let basePoints=Math.round(Math.max(20,(win?100:draw?60:30)+differenceBonus+Math.min(5,forGoals)*12+(clean?25:0))*multiplier),points=ranked?basePoints:0;
     let coins=(win?350:draw?225:150)+Math.min(5,forGoals)*25;
-    s.points+=points;s.coins+=coins;s.played.push(id);if(ranked)s.matchesPlayed=Math.min(12,(s.matchesPlayed||0)+1);
+    s.points+=points;s.dailyPoints=(s.dailyPoints||0)+points;s.dailyMatches=(s.dailyMatches||0)+1;s.coins+=coins;s.played.push(id);if(ranked)s.matchesPlayed=Math.min(12,(s.matchesPlayed||0)+1);
     let rewards=[],rankRewards=[],tokensEarned=0;
     for(let r of SQUAD_BATTLES_RANKS)if(ranked&&r.minPoints>previous&&r.minPoints<=s.points&&!s.claimedRanks.includes(r.id)){
       s.claimedRanks.push(r.id);tokensEarned+=r.tokenReward;
@@ -103277,7 +103282,7 @@ globalThis.UltimateTeam=(()=>{
   }
   function abandon(){session=null}
   function restore(doc){state=validate(doc);session=null;save();return state}
-  return {pool,tiers,packs,ranks:SQUAD_BATTLES_RANKS,SQUAD_BATTLES_RANKS,tokenPacks,difficulties,slots,formationData,benchRoles,managers,tier,leagueLabels,init,get,item,rank,previewRank,openPack,openTokenPack,assign,setFormation,setManager,chemistry,fitsPosition,buildSquad,deck,refresh,prepareBattle,finish,abandon,importCards,restore,
+  return {pool,tiers,packs,ranks:SQUAD_BATTLES_RANKS,SQUAD_BATTLES_RANKS,tokenPacks,difficulties,slots,formationData,benchRoles,managers,tier,leagueLabels,init,get,item,rank,previewRank,openPack,openTokenPack,assign,setFormation,setManager,chemistry,fitsPosition,buildSquad,deck,refresh,prepareBattle,finish,abandon,importCards,restore,rolloverDaily,claimDaily,nextResetAt,localDay,
     get importStatus(){return importStatus}};
 })();
 
@@ -103324,7 +103329,7 @@ globalThis.UltimateTeamUI=(()=>{
   }
   function rankBar(){
     let r=UltimateTeam.rank(),pct=r.next?100*(r.points-r.threshold)/(r.next-r.threshold):100;
-    return '<div class="ut-rank"><span>'+esc(r.name)+' · '+r.points+' Battle Points</span><div><i style="width:'+pct+'%"></i></div><small>'+(r.next?'Next rank at '+r.next:'Top rank')+' · Weekly reset Monday UTC</small></div>';
+    return '<div class="ut-rank"><span>'+esc(r.name)+' · '+r.points+' Battle Points</span><div><i style="width:'+pct+'%"></i></div><small>'+(r.next?'Next rank at '+r.next:'Top rank')+' · Daily Squad Battles reset at local midnight</small></div>';
   }
   function nav(){
     return '<header class="ut-header"><div class="ut-brand">'+UltimateTeamIconRenderer.svg()+'<div><small>FC 27</small><b>Ultimate Team</b></div></div>'+
@@ -103380,8 +103385,8 @@ globalThis.UltimateTeamUI=(()=>{
     let tier=r.id.split('_')[0],col=tier==='elite'?'#e8d08c':tier==='gold'?'#e8bd54':tier==='silver'?'#cbd8dc':'#bd855c',size=large?148:38;
     return '<svg class="ut-rank-crest '+(large?'large':'')+'" viewBox="0 0 100 116" width="'+size+'" height="'+Math.round(size*1.16)+'" aria-label="'+esc(r.label)+' crest"><path d="M50 4 91 18 87 68Q83 92 50 111 17 92 13 68L9 18Z" fill="#101a20" stroke="'+col+'" stroke-width="6"/><path d="M50 17 78 27 75 66Q72 81 50 96 28 81 25 66L22 27Z" fill="'+col+'22" stroke="'+col+'" stroke-width="2"/><path d="m50 30 6 12 14 2-10 10 2 14-12-7-12 7 2-14-10-10 14-2Z" fill="'+col+'"/><text x="50" y="89" text-anchor="middle" fill="'+col+'" font-size="11" font-weight="900">'+r.id.split('_')[1].toUpperCase()+'</text></svg>';
   }
-  function resetCountdown(){let now=new Date(),days=(8-now.getUTCDay())%7||7,next=new Date(Date.UTC(now.getUTCFullYear(),now.getUTCMonth(),now.getUTCDate()+days));return Math.max(0,Math.ceil((next-now)/86400000))+'d '+Math.floor((next-now)%86400000/3600000)+'h'}
-  function battleTelemetry(){let r=UltimateTeam.rank(),matches=Math.min(12,ut().matchesPlayed||0),deck=UltimateTeam.deck(),canReset=deck.length===4&&deck.every(d=>d.played);return '<div class="ut-battle-telemetry"><div><small>MATCHES PLAYED</small><b>'+matches+'<i>/12</i></b>'+(matches>=12?'<em class="ut-cap-badge">UNRANKED · CAP REACHED</em>':'')+'</div><div><small>WEEKLY POINTS</small><b>'+ut().points.toLocaleString()+'</b></div><div><small>WEEKLY RESET</small><b>'+resetCountdown()+'</b></div><div class="ut-current-rank">'+rankCrest(r)+'<span><small>CURRENT RANK</small><b>'+esc(r.name)+'</b></span></div><button data-ut="refresh" '+(canReset?'':'disabled title="Play all four opponents first"')+'>Reset Opponents ↻</button></div>'}
+  function resetCountdown(){let ms=Math.max(0,UltimateTeam.nextResetAt()-Date.now());return [Math.floor(ms/3600000),Math.floor(ms/60000)%60,Math.floor(ms/1000)%60].map(n=>String(n).padStart(2,'0')).join(':')}
+  function battleTelemetry(){UltimateTeam.rolloverDaily();let r=UltimateTeam.rank(),matches=Math.min(12,ut().matchesPlayed||0),deck=UltimateTeam.deck(),canReset=deck.length===4&&deck.every(d=>d.played),pending=ut().pendingDailyClaim;return '<div class="ut-battle-telemetry"><div><small>DAILY MATCHES</small><b>'+matches+'<i>/12</i></b>'+(matches>=12?'<em class="ut-cap-badge">UNRANKED · CAP REACHED</em>':'')+'</div><div><small>DAILY POINTS</small><b>'+Number(ut().dailyPoints||0).toLocaleString()+'</b></div><div><small>MIDNIGHT RESET</small><b id="ut-reset-countdown">'+resetCountdown()+'</b></div><div class="ut-current-rank">'+rankCrest(r)+'<span><small>CURRENT RANK</small><b>'+esc(r.name)+'</b></span></div>'+(pending?'<button data-ut="claim-daily">Claim previous day</button>':'')+'<button data-ut="refresh" '+(canReset?'':'disabled title="Play all four opponents first"')+'>Reset Opponents ↻</button></div>'}
   function opponentChemistry(cards){let xi=cards.slice(0,11),total=0;for(let c of xi){let club=xi.filter(x=>x.teamId===c.teamId).length,league=xi.filter(x=>x.league===c.league).length,nation=c.nation?xi.filter(x=>x.nation===c.nation).length:0;total+=Math.min(3,(club>=7?3:club>=4?2:club>=2?1:0)+(league>=8?3:league>=5?2:league>=3?1:0)+(nation>=8?3:nation>=5?2:nation>=2?1:0))}return Math.min(33,total)}
   function scouting(){
     let deck=UltimateTeam.deck(),selected=deck.find(d=>d.id===selectedOpponent)||deck.find(d=>!d.played)||deck[0];
@@ -103463,6 +103468,7 @@ globalThis.UltimateTeamUI=(()=>{
         walkoutPending=pulls.slice(before,reveal).find(p=>p.card.tier==='gold')?.card||null;
       }
       if(cmd==='refresh'){UltimateTeam.refresh();selectedOpponent='';notice='Opponent deck refreshed'}
+      if(cmd==='claim-daily'){let reward=UltimateTeam.claimDaily();notice=reward?'Previous day rewards claimed · '+reward.coins+' coins · '+reward.tokens+' Squad Battle Tokens':'No previous day rewards to claim'}
       if(cmd==='battle'){let teams=UltimateTeam.prepareBattle(value,difficulty);close();callbacks.battle(teams,difficulty);return}
       if(cmd==='toggleview'){squadView=value;page='squad'}
       if(cmd==='build'){if(!UltimateTeam.buildSquad(builderPreset,builderCap))throw Error('Not enough eligible unique players to build this XI');selectedSlot=0;page='squad';notice='Squad built and saved'}
@@ -103478,6 +103484,7 @@ globalThis.UltimateTeamUI=(()=>{
   }
   function init(cb){
     callbacks=cb;
+    if(typeof setInterval==='function')setInterval(()=>{let changed=UltimateTeam.rolloverDaily(),clock=$('ut-reset-countdown');if(clock)clock.textContent=resetCountdown();if(changed&&!$('ut-shell').hidden)render()},1000);
     UltimateTeamIconRenderer.canvas().catch(()=>{});
     let root=$('ut-shell');
     root.addEventListener('click',e=>{let b=e.target.closest('[data-ut]');if(b)click(b.dataset.ut,b.dataset.value,e.target)});
@@ -103528,6 +103535,12 @@ globalThis.UltimateTeamUI=(()=>{
   let mode='ut',utSlots=[],utPreview=false,coopSide=1,coopPad='second',coopPlayer=-1,coopCharge=null,coopPrev=[],coopMove=[0,0],coopSprint=false,coopFine=false,coopStrafe=false,coopStick=[0,0];
   const coopKeys=new Set(),coopActions={Numpad1:'pass',Numpad2:'shot',Numpad3:'through',Numpad0:'lob'};
   let state='home',device='keyboard',teams=[14,35],league='All clubs',focus=0,telemetry=false;
+  let padDiagnostic={connected:0,name:'No controller',last:'Waiting for input'};
+  function connectedPads(){return Array.from(navigator.getGamepads?.()||[]).filter(Boolean)}
+  function notePads(pads){padDiagnostic.connected=pads.length;padDiagnostic.name=pads.map(p=>p.id||'Standard controller').join(' · ')||'No controller'}
+  function controllerStatus(){return 'Controllers '+padDiagnostic.connected+' · '+padDiagnostic.name+' · '+padDiagnostic.last}
+  window.addEventListener('gamepadconnected',e=>{notePads(connectedPads());padDiagnostic.last='connected · '+(e.gamepad.id||'Gamepad')});
+  window.addEventListener('gamepaddisconnected',e=>{notePads(connectedPads());padDiagnostic.last='disconnected · '+(e.gamepad.id||'Gamepad')});
   let controlsReturn='home',pickerSide=0,previewIndex=null;
   let squadReturn='teams',squadSide=0,squadSelected=0,swapFrom=null;
   let subSide=0,subSelected=0,subFrom=null,subCounts=[0,0],subUsed=[new Set(),new Set()];
@@ -104314,6 +104327,7 @@ globalThis.UltimateTeamUI=(()=>{
     }
     if(active||paused)updateHud();
     refreshDetails();
+    let controllerBadge=$('controller-status');if(controllerBadge)controllerBadge.textContent=controllerStatus();
     requestAnimationFrame(loop);
   }
   const btn=(label,cmd,primary=false)=>'<button '+(primary?'class="primary" ':'')+'data-cmd="'+cmd+'">'+label+'</button>';
@@ -104390,8 +104404,8 @@ globalThis.UltimateTeamUI=(()=>{
       html='<section class="panel wide controls-panel dribble-guide">'+title('MATCHDAY GUIDE','Dribble moves & controls')+'<p>Right-stick moves are buffered briefly, use a short ball lock, and cool down before the next move. Only an equipped Trickster+ can display the gold overhead PlayStyle+ popup.</p><div class="dribble-moves">'+moves.map(m=>'<article><small>'+m[0]+'</small><h3>'+m[1]+'</h3><div><span>Keyboard</span><b>'+m[2]+'</b></div><div><span>PlayStation / Xbox</span><b>'+m[3]+'</b></div><p>'+m[4]+'</p></article>').join('')+'</div>'+back()+'</section>';
     }
     if(s==='settings')html='<section class="panel modal">'+title('MATCHDAY','Settings')+
-      '<div class="form">'+select('Camera',['Tele','Wide'],settings.camera)+select('Time',['Day','Night'],settings.time)+select('AI Defending',['FC 27 Nerfed','Balanced'],settings.defending)+select('Telemetry',['Off','On'],telemetry?'On':'Off')+'</div>'+back()+'</section>';
-    if(s==='pause')html='<section class="panel modal">'+title('MATCHDAY','Match paused')+'<p>'+(ROSTERS[teams[0]].displayId||ROSTERS[teams[0]].id)+' '+score[0]+' : '+score[1]+' '+(ROSTERS[teams[1]].displayId||ROSTERS[teams[1]].id)+'</p><div class="stack" style="margin-top:18px">'+btn('Resume match','resume',true)+btn('Substitutions / Team management','subs')+btn('Controls','controls')+btn('Controls & Dribble Moves','dribble-controls')+(mode==='ut'?'':btn('Restart match','restart'))+btn(mode==='ut'?'Forfeit / Return to Club':'Back to Menu','leave')+'</div></section>';
+      '<div class="form">'+select('Camera',['Tele','Wide'],settings.camera)+select('Time',['Day','Night'],settings.time)+select('AI Defending',['FC 27 Nerfed','Balanced'],settings.defending)+select('Telemetry',['Off','On'],telemetry?'On':'Off')+'</div><p class="controller-status" id="controller-status">'+controllerStatus()+'</p>'+back()+'</section>';
+    if(s==='pause')html='<section class="panel modal">'+title('MATCHDAY','Match paused')+'<p>'+(ROSTERS[teams[0]].displayId||ROSTERS[teams[0]].id)+' '+score[0]+' : '+score[1]+' '+(ROSTERS[teams[1]].displayId||ROSTERS[teams[1]].id)+'</p><p class="controller-status" id="controller-status">'+controllerStatus()+'</p><div class="stack" style="margin-top:18px">'+btn('Resume match','resume',true)+btn('Substitutions / Team management','subs')+btn('Controls','controls')+btn('Controls & Dribble Moves','dribble-controls')+(mode==='ut'?'':btn('Restart match','restart'))+btn(mode==='ut'?'Forfeit / Return to Club':'Back to Menu','leave')+'</div></section>';
     if(s==='subs')html=subView();
     if(s==='full'){
       let total=stats[0].possession+stats[1].possession||1;
@@ -104586,11 +104600,11 @@ globalThis.UltimateTeamUI=(()=>{
   window.addEventListener('pointermove',e=>{if(e.movementX||e.movementY)setDevice('keyboard')});
   window.addEventListener('blur',()=>{coopKeys.clear();coopCharge=null;keys.clear();clearCharge();modDown=false;if(state==='match')backAction()});
   function pollPad(dt){
-    let pads=navigator.getGamepads?navigator.getGamepads():[],p=mode==='coop'&&coopPad==='first'&&state==='match'?null:Array.from(pads).find(Boolean);
+    let pads=connectedPads();notePads(pads);let p=mode==='coop'&&coopPad==='first'&&state==='match'?null:pads[0];
     if(!p){if(chargeSource.startsWith('pad'))clearCharge();padMove=[0,0];padSprint=false;padFine=false;padSpecial=false;padStrafe=false;padStick=[0,0];padPrev=[];return}
     let b=i=>!!p.buttons[i]?.pressed,axis=i=>Math.abs(p.axes[i]||0)>.15?p.axes[i]:0;
     let x=axis(0),z=axis(1),now=p.buttons.map(v=>v.pressed),edge=i=>now[i]&&!padPrev[i];
-    if(x||z||now.some(Boolean))setDevice('pad');
+    if(x||z||now.some(Boolean)){setDevice('pad');padDiagnostic.last=now.some(Boolean)?'button '+now.findIndex(Boolean):'axis '+(Math.abs(x)>Math.abs(z)?'X':'Y')}
     padMove=[x,z];padSprint=(p.buttons[7]?.value||0)>.15;padFine=b(5);padStrafe=b(4);padSpecial=b(6);
     let stick=[axis(2),axis(3)];if(state==='match'&&Math.hypot(...stick)>.72&&Math.hypot(...padStick)<.45)queueSkill(players[controlled],stick[0],stick[1],padFine);padStick=stick;
     if(PlayerShowcase.pad(x,edge)){padPrev=now;return}

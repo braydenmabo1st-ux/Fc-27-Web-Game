@@ -86,6 +86,8 @@ globalThis.UltimateTeam=(()=>{
     rebuildTiers();importStatus=changes.length+' local card overrides loaded';return changes.length;
   }
   const week=()=>{let d=new Date(),day=(d.getUTCDay()+6)%7;return new Date(Date.UTC(d.getUTCFullYear(),d.getUTCMonth(),d.getUTCDate()-day)).toISOString().slice(0,10)};
+  const localDay=(d=new Date())=>[d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-');
+  function nextResetAt(now=new Date()){let d=new Date(now);d.setHours(24,0,0,0);return d}
   function rng(seed){return ()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296}}
   function hash(s){return [...String(s)].reduce((a,c)=>(Math.imul(a,31)+c.charCodeAt(0))>>>0,7)}
   function shuffle(a,random){a=[...a];for(let i=a.length-1;i>0;i--){let j=Math.floor(random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
@@ -99,7 +101,7 @@ globalThis.UltimateTeam=(()=>{
     return out;
   }
   function fresh(){
-    let s={version:1,week:week(),coins:3000,points:0,claimed:[],claimedRanks:['bronze_3'],previewedRanks:[],highestRank:'bronze_3',matchesPlayed:0,squadBattleTokens:1,inventory:[],squad:[],formation:'4-2-3-1',managerId:'mgr:england',serial:0,deckRevision:0,played:[],packTokens:{bronze:1,silver:0,gold:0,players:0,elite:0}};
+    let s={version:1,week:week(),cycleKey:localDay(),dailyPoints:0,dailyMatches:0,pendingDailyClaim:null,coins:3000,points:0,claimed:[],claimedRanks:['bronze_3'],previewedRanks:[],highestRank:'bronze_3',matchesPlayed:0,squadBattleTokens:1,inventory:[],squad:[],formation:'4-2-3-1',managerId:'mgr:england',serial:0,deckRevision:0,played:[],packTokens:{bronze:1,silver:0,gold:0,players:0,elite:0}};
     let candidates=[...pool.values()].filter(c=>c.overall>=65&&c.overall<=78);
     let starters=lineup(candidates,rng(27),11,slots);
     let extras=lineup(candidates.filter(c=>!starters.some(x=>x.playerId===c.playerId)),rng(71),12,benchRoles.concat(['CM','ST','CB','RW','CDM']));
@@ -118,16 +120,19 @@ globalThis.UltimateTeam=(()=>{
     let currentWeek=s.week===week();
     let rankIds=new Set(SQUAD_BATTLES_RANKS.map(r=>r.id)),points=currentWeek?n(s.points):0,rankMigration=currentWeek&&!Array.isArray(s.claimedRanks),weekReward=currentWeek?0:1;
     let rankIndex=SQUAD_BATTLES_RANKS.reduce((a,r,i)=>points>=r.minPoints?i:a,0),highest=currentWeek&&rankIds.has(s.highestRank)?s.highestRank:SQUAD_BATTLES_RANKS[rankIndex].id;
-    return {version:1,week:week(),coins:n(s.coins),points,claimed:currentWeek&&Array.isArray(s.claimed)?s.claimed.filter(x=>typeof x==='string'):[],
+    let sameDay=s.cycleKey===localDay(),pendingDailyClaim=s.pendingDailyClaim||(!sameDay&&n(s.dailyMatches)?{cycleKey:s.cycleKey,points:n(s.dailyPoints),matches:n(s.dailyMatches),coins:Math.floor(n(s.dailyPoints)/10),tokens:Math.floor(n(s.dailyPoints)/500),packs:n(s.dailyMatches)?['bronze']:[]}:null);
+    return {version:1,week:week(),cycleKey:localDay(),dailyPoints:sameDay?n(s.dailyPoints):0,dailyMatches:sameDay?n(s.dailyMatches):0,pendingDailyClaim,coins:n(s.coins),points,claimed:currentWeek&&Array.isArray(s.claimed)?s.claimed.filter(x=>typeof x==='string'):[],
       inventory,squad,formation:formationData[s.formation]?s.formation:'4-2-3-1',managerId:managers.some(m=>m.id===s.managerId)?s.managerId:'mgr:england',
       claimedRanks:currentWeek&&Array.isArray(s.claimedRanks)?s.claimedRanks.filter(x=>rankIds.has(x)):['bronze_3'],previewedRanks:currentWeek&&Array.isArray(s.previewedRanks)?s.previewedRanks.filter(x=>rankIds.has(x)):[],highestRank:highest,
-      matchesPlayed:currentWeek?Math.min(12,n(s.matchesPlayed??s.played?.length)):0,squadBattleTokens:n(s.squadBattleTokens)+weekReward+(rankMigration?1:0),
+      matchesPlayed:currentWeek&&sameDay?Math.min(12,n(s.matchesPlayed??s.played?.length)):0,squadBattleTokens:n(s.squadBattleTokens)+weekReward+(rankMigration?1:0),
       serial:Math.max(n(s.serial),...inventory.map(i=>+i.id.slice(1)),0),deckRevision:n(s.deckRevision),played:Array.isArray(s.played)?s.played.filter(x=>typeof x==='string').slice(-100):[],
       packTokens:Object.fromEntries([...tiers,'players','elite'].map(t=>[t,n(s.packTokens?.[t])+(t==='bronze'?weekReward+(rankMigration?1:0):0)]))};
   }
   function save(){try{localStorage.setItem(storageKey,JSON.stringify(state))}catch(e){console.warn('Ultimate Team save unavailable',e)}}
   function init(){if(state)return;try{let raw=localStorage.getItem(storageKey);state=raw?validate(JSON.parse(raw)):fresh()}catch{state=fresh()}save()}
   function get(){init();return state}
+  function rolloverDaily(){let s=get(),today=localDay();if(s.cycleKey===today)return false;if(!s.pendingDailyClaim&&(s.dailyMatches||0)>0)s.pendingDailyClaim={cycleKey:s.cycleKey,points:s.dailyPoints||0,matches:s.dailyMatches||0,coins:Math.floor((s.dailyPoints||0)/10),tokens:Math.floor((s.dailyPoints||0)/500),packs:['bronze']};s.cycleKey=today;s.dailyPoints=0;s.dailyMatches=0;s.matchesPlayed=0;save();return true}
+  function claimDaily(){let s=get();rolloverDaily();let r=s.pendingDailyClaim;if(!r)return null;s.coins+=r.coins;s.squadBattleTokens+=r.tokens;for(let t of r.packs||[])s.packTokens[t]=(s.packTokens[t]||0)+1;s.pendingDailyClaim=null;save();return r}
   function item(id){let i=get().inventory.find(x=>x.id===id);return i?pool.get(i.key):null}
   function rank(){let p=get().points,index=SQUAD_BATTLES_RANKS.reduce((a,r,i)=>p>=r.minPoints?i:a,0),r=SQUAD_BATTLES_RANKS[index],nextRank=SQUAD_BATTLES_RANKS[index+1]||null;return {index,id:r.id,name:r.label,label:r.label,points:p,threshold:r.minPoints,next:nextRank?.minPoints??null,nextRank,progress:nextRank?Math.max(0,Math.min(1,(p-r.minPoints)/(nextRank.minPoints-r.minPoints))):1,definition:r}}
   function previewRank(id){let s=get();if(!SQUAD_BATTLES_RANKS.some(r=>r.id===id))return false;s.previewedRanks=[...new Set([...(s.previewedRanks||[]),id])];save();return true}
@@ -222,7 +227,7 @@ globalThis.UltimateTeam=(()=>{
     let previous=s.points,goalDifference=Math.max(-3,Math.min(5,forGoals-against)),differenceBonus=goalDifference*8;
     let basePoints=Math.round(Math.max(20,(win?100:draw?60:30)+differenceBonus+Math.min(5,forGoals)*12+(clean?25:0))*multiplier),points=ranked?basePoints:0;
     let coins=(win?350:draw?225:150)+Math.min(5,forGoals)*25;
-    s.points+=points;s.coins+=coins;s.played.push(id);if(ranked)s.matchesPlayed=Math.min(12,(s.matchesPlayed||0)+1);
+    s.points+=points;s.dailyPoints=(s.dailyPoints||0)+points;s.dailyMatches=(s.dailyMatches||0)+1;s.coins+=coins;s.played.push(id);if(ranked)s.matchesPlayed=Math.min(12,(s.matchesPlayed||0)+1);
     let rewards=[],rankRewards=[],tokensEarned=0;
     for(let r of SQUAD_BATTLES_RANKS)if(ranked&&r.minPoints>previous&&r.minPoints<=s.points&&!s.claimedRanks.includes(r.id)){
       s.claimedRanks.push(r.id);tokensEarned+=r.tokenReward;
@@ -236,6 +241,6 @@ globalThis.UltimateTeam=(()=>{
   }
   function abandon(){session=null}
   function restore(doc){state=validate(doc);session=null;save();return state}
-  return {pool,tiers,packs,ranks:SQUAD_BATTLES_RANKS,SQUAD_BATTLES_RANKS,tokenPacks,difficulties,slots,formationData,benchRoles,managers,tier,leagueLabels,init,get,item,rank,previewRank,openPack,openTokenPack,assign,setFormation,setManager,chemistry,fitsPosition,buildSquad,deck,refresh,prepareBattle,finish,abandon,importCards,restore,
+  return {pool,tiers,packs,ranks:SQUAD_BATTLES_RANKS,SQUAD_BATTLES_RANKS,tokenPacks,difficulties,slots,formationData,benchRoles,managers,tier,leagueLabels,init,get,item,rank,previewRank,openPack,openTokenPack,assign,setFormation,setManager,chemistry,fitsPosition,buildSquad,deck,refresh,prepareBattle,finish,abandon,importCards,restore,rolloverDaily,claimDaily,nextResetAt,localDay,
     get importStatus(){return importStatus}};
 })();

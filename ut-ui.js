@@ -40,7 +40,7 @@ globalThis.UltimateTeamUI=(()=>{
   }
   function rankBar(){
     let r=UltimateTeam.rank(),pct=r.next?100*(r.points-r.threshold)/(r.next-r.threshold):100;
-    return '<div class="ut-rank"><span>'+esc(r.name)+' · '+r.points+' Battle Points</span><div><i style="width:'+pct+'%"></i></div><small>'+(r.next?'Next rank at '+r.next:'Top rank')+' · Weekly reset Monday UTC</small></div>';
+    return '<div class="ut-rank"><span>'+esc(r.name)+' · '+r.points+' Battle Points</span><div><i style="width:'+pct+'%"></i></div><small>'+(r.next?'Next rank at '+r.next:'Top rank')+' · Daily Squad Battles reset at local midnight</small></div>';
   }
   function nav(){
     return '<header class="ut-header"><div class="ut-brand">'+UltimateTeamIconRenderer.svg()+'<div><small>FC 27</small><b>Ultimate Team</b></div></div>'+
@@ -96,8 +96,8 @@ globalThis.UltimateTeamUI=(()=>{
     let tier=r.id.split('_')[0],col=tier==='elite'?'#e8d08c':tier==='gold'?'#e8bd54':tier==='silver'?'#cbd8dc':'#bd855c',size=large?148:38;
     return '<svg class="ut-rank-crest '+(large?'large':'')+'" viewBox="0 0 100 116" width="'+size+'" height="'+Math.round(size*1.16)+'" aria-label="'+esc(r.label)+' crest"><path d="M50 4 91 18 87 68Q83 92 50 111 17 92 13 68L9 18Z" fill="#101a20" stroke="'+col+'" stroke-width="6"/><path d="M50 17 78 27 75 66Q72 81 50 96 28 81 25 66L22 27Z" fill="'+col+'22" stroke="'+col+'" stroke-width="2"/><path d="m50 30 6 12 14 2-10 10 2 14-12-7-12 7 2-14-10-10 14-2Z" fill="'+col+'"/><text x="50" y="89" text-anchor="middle" fill="'+col+'" font-size="11" font-weight="900">'+r.id.split('_')[1].toUpperCase()+'</text></svg>';
   }
-  function resetCountdown(){let now=new Date(),days=(8-now.getUTCDay())%7||7,next=new Date(Date.UTC(now.getUTCFullYear(),now.getUTCMonth(),now.getUTCDate()+days));return Math.max(0,Math.ceil((next-now)/86400000))+'d '+Math.floor((next-now)%86400000/3600000)+'h'}
-  function battleTelemetry(){let r=UltimateTeam.rank(),matches=Math.min(12,ut().matchesPlayed||0),deck=UltimateTeam.deck(),canReset=deck.length===4&&deck.every(d=>d.played);return '<div class="ut-battle-telemetry"><div><small>MATCHES PLAYED</small><b>'+matches+'<i>/12</i></b>'+(matches>=12?'<em class="ut-cap-badge">UNRANKED · CAP REACHED</em>':'')+'</div><div><small>WEEKLY POINTS</small><b>'+ut().points.toLocaleString()+'</b></div><div><small>WEEKLY RESET</small><b>'+resetCountdown()+'</b></div><div class="ut-current-rank">'+rankCrest(r)+'<span><small>CURRENT RANK</small><b>'+esc(r.name)+'</b></span></div><button data-ut="refresh" '+(canReset?'':'disabled title="Play all four opponents first"')+'>Reset Opponents ↻</button></div>'}
+  function resetCountdown(){let ms=Math.max(0,UltimateTeam.nextResetAt()-Date.now());return [Math.floor(ms/3600000),Math.floor(ms/60000)%60,Math.floor(ms/1000)%60].map(n=>String(n).padStart(2,'0')).join(':')}
+  function battleTelemetry(){UltimateTeam.rolloverDaily();let r=UltimateTeam.rank(),matches=Math.min(12,ut().matchesPlayed||0),deck=UltimateTeam.deck(),canReset=deck.length===4&&deck.every(d=>d.played),pending=ut().pendingDailyClaim;return '<div class="ut-battle-telemetry"><div><small>DAILY MATCHES</small><b>'+matches+'<i>/12</i></b>'+(matches>=12?'<em class="ut-cap-badge">UNRANKED · CAP REACHED</em>':'')+'</div><div><small>DAILY POINTS</small><b>'+Number(ut().dailyPoints||0).toLocaleString()+'</b></div><div><small>MIDNIGHT RESET</small><b id="ut-reset-countdown">'+resetCountdown()+'</b></div><div class="ut-current-rank">'+rankCrest(r)+'<span><small>CURRENT RANK</small><b>'+esc(r.name)+'</b></span></div>'+(pending?'<button data-ut="claim-daily">Claim previous day</button>':'')+'<button data-ut="refresh" '+(canReset?'':'disabled title="Play all four opponents first"')+'>Reset Opponents ↻</button></div>'}
   function opponentChemistry(cards){let xi=cards.slice(0,11),total=0;for(let c of xi){let club=xi.filter(x=>x.teamId===c.teamId).length,league=xi.filter(x=>x.league===c.league).length,nation=c.nation?xi.filter(x=>x.nation===c.nation).length:0;total+=Math.min(3,(club>=7?3:club>=4?2:club>=2?1:0)+(league>=8?3:league>=5?2:league>=3?1:0)+(nation>=8?3:nation>=5?2:nation>=2?1:0))}return Math.min(33,total)}
   function scouting(){
     let deck=UltimateTeam.deck(),selected=deck.find(d=>d.id===selectedOpponent)||deck.find(d=>!d.played)||deck[0];
@@ -179,6 +179,7 @@ globalThis.UltimateTeamUI=(()=>{
         walkoutPending=pulls.slice(before,reveal).find(p=>p.card.tier==='gold')?.card||null;
       }
       if(cmd==='refresh'){UltimateTeam.refresh();selectedOpponent='';notice='Opponent deck refreshed'}
+      if(cmd==='claim-daily'){let reward=UltimateTeam.claimDaily();notice=reward?'Previous day rewards claimed · '+reward.coins+' coins · '+reward.tokens+' Squad Battle Tokens':'No previous day rewards to claim'}
       if(cmd==='battle'){let teams=UltimateTeam.prepareBattle(value,difficulty);close();callbacks.battle(teams,difficulty);return}
       if(cmd==='toggleview'){squadView=value;page='squad'}
       if(cmd==='build'){if(!UltimateTeam.buildSquad(builderPreset,builderCap))throw Error('Not enough eligible unique players to build this XI');selectedSlot=0;page='squad';notice='Squad built and saved'}
@@ -194,6 +195,7 @@ globalThis.UltimateTeamUI=(()=>{
   }
   function init(cb){
     callbacks=cb;
+    if(typeof setInterval==='function')setInterval(()=>{let changed=UltimateTeam.rolloverDaily(),clock=$('ut-reset-countdown');if(clock)clock.textContent=resetCountdown();if(changed&&!$('ut-shell').hidden)render()},1000);
     UltimateTeamIconRenderer.canvas().catch(()=>{});
     let root=$('ut-shell');
     root.addEventListener('click',e=>{let b=e.target.closest('[data-ut]');if(b)click(b.dataset.ut,b.dataset.value,e.target)});

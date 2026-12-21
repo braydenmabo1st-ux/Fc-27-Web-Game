@@ -55,4 +55,5 @@ assert.throws(()=>ut.importCards({version:9,cards:[]}));
 let c=[...ut.pool.values()][0];assert.equal(ut.importCards({version:1,cards:[{teamId:c.teamId,playerId:c.playerId,league:c.league,overall:64}]}),1);
 assert.equal(ut.pool.get(c.key).tier,'bronze');
 let saved=JSON.parse([...storage.values()][0]);ut.restore(saved);assert.equal(ut.get().points,before);
+let keepInventory=ut.get().inventory.length,keepTokens=ut.get().squadBattleTokens;ut.get().dailyPoints=620;ut.get().dailyMatches=3;ut.get().cycleKey='2000-01-01';ut.get().matchesPlayed=7;assert.equal(ut.rolloverDaily(),true);assert.equal(ut.get().matchesPlayed,0);assert.equal(ut.get().dailyPoints,0);assert.equal(ut.get().inventory.length,keepInventory);assert.equal(ut.get().squadBattleTokens,keepTokens);let daily=ut.claimDaily();assert.equal(daily.coins,62);assert.equal(daily.tokens,1);assert.equal(ut.get().packTokens.bronze>0,true);assert(ut.nextResetAt()>new Date());
 console.log(JSON.stringify({result:'PASS',pool:ut.pool.size,tiers:counts,deck:deck.length,squad:s.squad.length,chemistry:ut.chemistry().total,reward,save:true,import:true,duplicates:true}));

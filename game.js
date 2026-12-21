@@ -9,6 +9,12 @@
   let mode='ut',utSlots=[],utPreview=false,coopSide=1,coopPad='second',coopPlayer=-1,coopCharge=null,coopPrev=[],coopMove=[0,0],coopSprint=false,coopFine=false,coopStrafe=false,coopStick=[0,0];
   const coopKeys=new Set(),coopActions={Numpad1:'pass',Numpad2:'shot',Numpad3:'through',Numpad0:'lob'};
   let state='home',device='keyboard',teams=[14,35],league='All clubs',focus=0,telemetry=false;
+  let padDiagnostic={connected:0,name:'No controller',last:'Waiting for input'};
+  function connectedPads(){return Array.from(navigator.getGamepads?.()||[]).filter(Boolean)}
+  function notePads(pads){padDiagnostic.connected=pads.length;padDiagnostic.name=pads.map(p=>p.id||'Standard controller').join(' · ')||'No controller'}
+  function controllerStatus(){return 'Controllers '+padDiagnostic.connected+' · '+padDiagnostic.name+' · '+padDiagnostic.last}
+  window.addEventListener('gamepadconnected',e=>{notePads(connectedPads());padDiagnostic.last='connected · '+(e.gamepad.id||'Gamepad')});
+  window.addEventListener('gamepaddisconnected',e=>{notePads(connectedPads());padDiagnostic.last='disconnected · '+(e.gamepad.id||'Gamepad')});
   let controlsReturn='home',pickerSide=0,previewIndex=null;
   let squadReturn='teams',squadSide=0,squadSelected=0,swapFrom=null;
   let subSide=0,subSelected=0,subFrom=null,subCounts=[0,0],subUsed=[new Set(),new Set()];
@@ -795,6 +801,7 @@
     }
     if(active||paused)updateHud();
     refreshDetails();
+    let controllerBadge=$('controller-status');if(controllerBadge)controllerBadge.textContent=controllerStatus();
     requestAnimationFrame(loop);
   }
   const btn=(label,cmd,primary=false)=>'<button '+(primary?'class="primary" ':'')+'data-cmd="'+cmd+'">'+label+'</button>';
@@ -871,8 +878,8 @@
       html='<section class="panel wide controls-panel dribble-guide">'+title('MATCHDAY GUIDE','Dribble moves & controls')+'<p>Right-stick moves are buffered briefly, use a short ball lock, and cool down before the next move. Only an equipped Trickster+ can display the gold overhead PlayStyle+ popup.</p><div class="dribble-moves">'+moves.map(m=>'<article><small>'+m[0]+'</small><h3>'+m[1]+'</h3><div><span>Keyboard</span><b>'+m[2]+'</b></div><div><span>PlayStation / Xbox</span><b>'+m[3]+'</b></div><p>'+m[4]+'</p></article>').join('')+'</div>'+back()+'</section>';
     }
     if(s==='settings')html='<section class="panel modal">'+title('MATCHDAY','Settings')+
-      '<div class="form">'+select('Camera',['Tele','Wide'],settings.camera)+select('Time',['Day','Night'],settings.time)+select('AI Defending',['FC 27 Nerfed','Balanced'],settings.defending)+select('Telemetry',['Off','On'],telemetry?'On':'Off')+'</div>'+back()+'</section>';
-    if(s==='pause')html='<section class="panel modal">'+title('MATCHDAY','Match paused')+'<p>'+(ROSTERS[teams[0]].displayId||ROSTERS[teams[0]].id)+' '+score[0]+' : '+score[1]+' '+(ROSTERS[teams[1]].displayId||ROSTERS[teams[1]].id)+'</p><div class="stack" style="margin-top:18px">'+btn('Resume match','resume',true)+btn('Substitutions / Team management','subs')+btn('Controls','controls')+btn('Controls & Dribble Moves','dribble-controls')+(mode==='ut'?'':btn('Restart match','restart'))+btn(mode==='ut'?'Forfeit / Return to Club':'Back to Menu','leave')+'</div></section>';
+      '<div class="form">'+select('Camera',['Tele','Wide'],settings.camera)+select('Time',['Day','Night'],settings.time)+select('AI Defending',['FC 27 Nerfed','Balanced'],settings.defending)+select('Telemetry',['Off','On'],telemetry?'On':'Off')+'</div><p class="controller-status" id="controller-status">'+controllerStatus()+'</p>'+back()+'</section>';
+    if(s==='pause')html='<section class="panel modal">'+title('MATCHDAY','Match paused')+'<p>'+(ROSTERS[teams[0]].displayId||ROSTERS[teams[0]].id)+' '+score[0]+' : '+score[1]+' '+(ROSTERS[teams[1]].displayId||ROSTERS[teams[1]].id)+'</p><p class="controller-status" id="controller-status">'+controllerStatus()+'</p><div class="stack" style="margin-top:18px">'+btn('Resume match','resume',true)+btn('Substitutions / Team management','subs')+btn('Controls','controls')+btn('Controls & Dribble Moves','dribble-controls')+(mode==='ut'?'':btn('Restart match','restart'))+btn(mode==='ut'?'Forfeit / Return to Club':'Back to Menu','leave')+'</div></section>';
     if(s==='subs')html=subView();
     if(s==='full'){
       let total=stats[0].possession+stats[1].possession||1;
@@ -1067,11 +1074,11 @@
   window.addEventListener('pointermove',e=>{if(e.movementX||e.movementY)setDevice('keyboard')});
   window.addEventListener('blur',()=>{coopKeys.clear();coopCharge=null;keys.clear();clearCharge();modDown=false;if(state==='match')backAction()});
   function pollPad(dt){
-    let pads=navigator.getGamepads?navigator.getGamepads():[],p=mode==='coop'&&coopPad==='first'&&state==='match'?null:Array.from(pads).find(Boolean);
+    let pads=connectedPads();notePads(pads);let p=mode==='coop'&&coopPad==='first'&&state==='match'?null:pads[0];
     if(!p){if(chargeSource.startsWith('pad'))clearCharge();padMove=[0,0];padSprint=false;padFine=false;padSpecial=false;padStrafe=false;padStick=[0,0];padPrev=[];return}
     let b=i=>!!p.buttons[i]?.pressed,axis=i=>Math.abs(p.axes[i]||0)>.15?p.axes[i]:0;
     let x=axis(0),z=axis(1),now=p.buttons.map(v=>v.pressed),edge=i=>now[i]&&!padPrev[i];
-    if(x||z||now.some(Boolean))setDevice('pad');
+    if(x||z||now.some(Boolean)){setDevice('pad');padDiagnostic.last=now.some(Boolean)?'button '+now.findIndex(Boolean):'axis '+(Math.abs(x)>Math.abs(z)?'X':'Y')}
     padMove=[x,z];padSprint=(p.buttons[7]?.value||0)>.15;padFine=b(5);padStrafe=b(4);padSpecial=b(6);
     let stick=[axis(2),axis(3)];if(state==='match'&&Math.hypot(...stick)>.72&&Math.hypot(...padStick)<.45)queueSkill(players[controlled],stick[0],stick[1],padFine);padStick=stick;
     if(PlayerShowcase.pad(x,edge)){padPrev=now;return}
