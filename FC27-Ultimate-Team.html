@@ -104607,7 +104607,7 @@ globalThis.AccountUI=(()=>{
   const playKeys=new Set(['KeyW','KeyA','KeyS','KeyD','ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Space','KeyK','KeyE','KeyF','KeyL','KeyC','KeyQ','KeyZ','KeyB','KeyN','KeyR','ShiftLeft','ShiftRight']);
   const editingTarget=el=>!!el&&(el.isContentEditable||['INPUT','TEXTAREA','SELECT'].includes(el.tagName));
   const editingEvent=e=>editingTarget(e.target)||editingTarget(document.activeElement);
-  document.addEventListener('focusin',e=>{if(editingEvent(e)){keys.clear();coopKeys.clear();clearCharge();coopCharge=null;padMove=[0,0];coopMove=[0,0]}},true);
+  document.addEventListener?.('focusin',e=>{if(editingEvent(e)){keys.clear();coopKeys.clear();clearCharge();coopCharge=null;padMove=[0,0];coopMove=[0,0]}},true);
   window.addEventListener('keydown',e=>{
     if(editingEvent(e)){if(e.target.closest?.('#account-dialog'))e.stopPropagation();return}
     if(PlayerShowcase.key(e))return;
