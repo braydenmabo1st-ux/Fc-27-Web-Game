@@ -1,10 +1,15 @@
-// Static-site-safe local profiles. No credentials are transmitted or stored.
 globalThis.AccountStore=(()=>{
-  const key='fc27-active-profile-v1';let profile;
-  try{profile=JSON.parse(localStorage.getItem(key)||'null')}catch{}
-  if(!profile||typeof profile.id!=='string')profile={id:'guest',name:'Guest',email:'',guest:true};
-  function save(){localStorage.setItem(key,JSON.stringify(profile))}
-  function activate(name,email,guest=false){let identity=guest?'guest':String(email||name).trim().toLowerCase();if(!identity)throw Error('Enter a username or email');let id=guest?'guest':'local-'+[...identity].reduce((n,c)=>(n*31+c.charCodeAt(0))>>>0,7).toString(16);profile={id,name:String(name||'Guest').trim()||'Guest',email:String(email||'').trim(),guest};save();return profile}
-  async function sync(){let adapter=globalThis.AccountCloudAdapter;if(!adapter)return {ok:false,offline:true,message:'Local save is active; no cloud adapter configured'};let local=UltimateTeam.exportSave(),remote=await adapter.load(profile.id);if(remote&&remote.updatedAt>local.updatedAt)UltimateTeam.importSave(remote);else if(local)await adapter.save(profile.id,local);return {ok:true}}
-  return {current:()=>profile,activate,signOut(){profile={id:'guest',name:'Guest',email:'',guest:true};save();return profile},sync,cloudConfigured:()=>!!globalThis.AccountCloudAdapter};
+  const activeKey='fc27-active-profile-v1',profilesKey='fc27-local-accounts-v1';let active;
+  try{active=JSON.parse(localStorage.getItem(activeKey)||'null')}catch{}
+  if(!active||typeof active.id!=='string')active={id:'guest',name:'Guest',signedIn:false};
+  const profiles=()=>{try{return JSON.parse(localStorage.getItem(profilesKey)||'{}')}catch{return {}}};
+  const persistProfiles=p=>localStorage.setItem(profilesKey,JSON.stringify(p));
+  function setActive(p){active={id:p.id,name:p.username,signedIn:true};localStorage.setItem(activeKey,JSON.stringify(active));return active}
+  async function hash(password,salt){let bytes=new TextEncoder().encode(salt+'|'+password);if(globalThis.crypto?.subtle){let digest=await crypto.subtle.digest('SHA-256',bytes);return Array.from(new Uint8Array(digest),x=>x.toString(16).padStart(2,'0')).join('')}let h=2166136261;for(let b of bytes)h=Math.imul(h^b,16777619);return 'local-'+(h>>>0).toString(16)}
+  async function create(username,password){username=username.trim();if(username.length<2||password.length<6)throw Error('Use a username (2+ characters) and password (6+ characters)');let p=profiles(),key=username.toLowerCase();if(p[key])throw Error('That username already exists on this device');let salt=key+'-'+Date.now(),id='account-'+key.replace(/[^a-z0-9_-]/g,'_');p[key]={username,id,salt,passwordHash:await hash(password,salt)};persistProfiles(p);return setActive(p[key])}
+  async function signIn(username,password){let entry=profiles()[username.trim().toLowerCase()];if(!entry||entry.passwordHash!==await hash(password,entry.salt))throw Error('Username or password is incorrect');return setActive(entry)}
+  function autosave(){if(!active.signedIn)return false;let snapshot=UltimateTeam.exportSave();snapshot.updatedAt=Date.now();localStorage.setItem('fc27-account-save-'+active.id,JSON.stringify(snapshot));return true}
+  function load(){if(!active.signedIn)return;let raw=localStorage.getItem('fc27-account-save-'+active.id);if(raw)UltimateTeam.importSave(JSON.parse(raw))}
+  function transition(id){active={...active,id,name:active.name||'Guest'};localStorage.setItem(activeKey,JSON.stringify(active));UltimateTeam.switchAccount(id);if(active.signedIn)load();autosave()}
+  return {current:()=>active,create,signIn,transition,autosave,load,isSignedIn:()=>!!active.signedIn};
 })();
