@@ -1,0 +1,542 @@
+[
+  {
+    "team": "AFC Bournemouth",
+    "source": "AFC Bournemouth",
+    "url": "https://a.espncdn.com/i/teamlogos/soccer/500/349.png"
+  },
+  {
+    "team": "Chelsea",
+    "source": "Chelsea",
+    "url": "https://a.espncdn.com/i/teamlogos/soccer/500/363.png"
+  },
+  {
+    "team": "Arsenal",
+    "source": "Arsenal",
+    "url": "https://a.espncdn.com/i/teamlogos/soccer/500/359.png"
+  },
+  {
+    "team": "Crystal Palace",
+    "source": "Crystal Palace",
+    "url": "https://a.espncdn.com/i/teamlogos/soccer/500/384.png"
+  },
+  {
+    "team": "Brighton & Hove Albion",
+    "source": "Brighton & Hove Albion",
+    "url": "https://a.espncdn.com/i/teamlogos/soccer/500/331.png"
+  },
+  {
+    "team": "Brentford",
+    "source": "Brentford",
+    "url": "https://a.espncdn.com/i/teamlogos/soccer/500/337.png"
+  },
+  {
+    "team": "Aston Villa",
+    "source": "Aston Villa",
+    "url": "https://a.espncdn.com/i/teamlogos/soccer/500/362.png"
+  },
+  {
+    "team": "Coventry City",
+    "source": "Coventry City",
+    "url": "https://a.espncdn.com/i/teamlogos/soccer/500/388.png"
+  },
+  {
+    "team": "Liverpool",
+    "source": "Liverpool",
+    "url": "https://a.espncdn.com/i/teamlogos/soccer/500/364.png"
+  },
+  {
+    "team": "Manchester United",
+    "source": "Manchester United",
+    "url": "https://a.espncdn.com/i/teamlogos/soccer/500/360.png"
+  },
+  {
+    "team": "Manchester City",
+    "source": "Manchester City",
+    "url": "https://a.espncdn.com/i/teamlogos/soccer/500/382.png"
+  },
+  {
+    "team": "Fulham",
+    "source": "Fulham",
+    "url": "https://a.espncdn.com/i/teamlogos/soccer/500/370.png"
+  },
+  {
+    "team": "Ipswich Town",
+    "source": "Ipswich Town",
+    "url": "https://a.espncdn.com/i/teamlogos/soccer/500/373.png"
+  },
+  {
+    "team": "Nottingham Forest",
+    "source": "Nottingham Forest",
+    "url": "https://a.espncdn.com/i/teamlogos/soccer/500/393.png"
+  },
+  {
+    "team": "Leeds United",
+    "source": "Leeds United",
+    "url": "https://a.espncdn.com/i/teamlogos/soccer/500/357.png"
+  },
+  {
+    "team": "Hull City",
+    "source": "Hull City",
+    "url": "https://a.espncdn.com/i/teamlogos/soccer/500/306.png"
+  },
+  {
+    "team": "Athletic Club",
+    "source": "Athletic Club",
+    "url": "https://a.espncdn.com/i/teamlogos/soccer/500/93.png"
+  },
+  {
+    "team": "Deportivo Alavés",
+    "source": "Alavés",
+    "url": "https://a.espncdn.com/i/teamlogos/soccer/500/96.png"
+  },
+  {
+    "team": "Tottenham Hotspur",
+    "source": "Tottenham Hotspur",
+    "url": "https://a.espncdn.com/i/teamlogos/soccer/500/367.png"
+  },
+  {
+    "team": "Everton",
+    "source": "Everton",
+    "url": "https://a.espncdn.com/i/teamlogos/soccer/500/368.png"
+  },
+  {
+    "team": "Atlético de Madrid",
+    "source": "Atlético Madrid",
+    "url": "https://a.espncdn.com/i/teamlogos/soccer/500/1068.png"
+  },
+  {
+    "team": "Sunderland",
+    "source": "Sunderland",
+    "url": "https://a.espncdn.com/i/teamlogos/soccer/500/366.png"
+  },
+  {
+    "team": "Newcastle United",
+    "source": "Newcastle United",
+    "url": "https://a.espncdn.com/i/teamlogos/soccer/500/361.png"
+  },
+  {
+    "team": "FC Barcelona",
+    "source": "Barcelona",
+    "url": "https://a.espncdn.com/i/teamlogos/soccer/500/83.png"
+  },
+  {
+    "team": "RC Celta de Vigo",
+    "source": "Celta Vigo",
+    "url": "https://a.espncdn.com/i/teamlogos/soccer/500/85.png"
+  },
+  {
+    "team": "RC Deportivo de La Coruña",
+    "source": "Deportivo",
+    "url": "https://a.espncdn.com/i/teamlogos/soccer/500/90.png"
+  },
+  {
+    "team": "Elche CF",
+    "source": "Elche",
+    "url": "https://a.espncdn.com/i/teamlogos/soccer/500/3751.png"
+  },
+  {
+    "team": "RCD Espanyol",
+    "source": "Espanyol",
+    "url": "https://a.espncdn.com/i/teamlogos/soccer/500/88.png"
+  },
+  {
+    "team": "Real Racing Club de Santander",
+    "source": "Racing Santander",
+    "url": "https://a.espncdn.com/i/teamlogos/soccer/500/87.png"
+  },
+  {
+    "team": "Real Betis Balompié",
+    "source": "Real Betis",
+    "url": "https://a.espncdn.com/i/teamlogos/soccer/500/244.png"
+  },
+  {
+    "team": "Real Madrid",
+    "source": "Real Madrid",
+    "url": "https://a.espncdn.com/i/teamlogos/soccer/500/86.png"
+  },
+  {
+    "team": "Getafe CF",
+    "source": "Getafe",
+    "url": "https://a.espncdn.com/i/teamlogos/soccer/500/2922.png"
+  },
+  {
+    "team": "Club Atlético Osasuna",
+    "source": "Osasuna",
+    "url": "https://a.espncdn.com/i/teamlogos/soccer/500/97.png"
+  },
+  {
+    "team": "Levante UD",
+    "source": "Levante",
+    "url": "https://a.espncdn.com/i/teamlogos/soccer/500/1538.png"
+  },
+  {
+    "team": "Real Sociedad",
+    "source": "Real Sociedad",
+    "url": "https://a.espncdn.com/i/teamlogos/soccer/500/89.png"
+  },
+  {
+    "team": "Rayo Vallecano",
+    "source": "Rayo Vallecano",
+    "url": "https://a.espncdn.com/i/teamlogos/soccer/500/101.png"
+  },
+  {
+    "team": "Sevilla FC",
+    "source": "Sevilla",
+    "url": "https://a.espncdn.com/i/teamlogos/soccer/500/243.png"
+  },
+  {
+    "team": "Valencia CF",
+    "source": "Valencia",
+    "url": "https://a.espncdn.com/i/teamlogos/soccer/500/94.png"
+  },
+  {
+    "team": "Borussia Mönchengladbach",
+    "source": "Borussia Mönchengladbach",
+    "url": "https://a.espncdn.com/i/teamlogos/soccer/500/268.png"
+  },
+  {
+    "team": "1. FC Union Berlin",
+    "source": "1. FC Union Berlin",
+    "url": "https://a.espncdn.com/i/teamlogos/soccer/500/598.png"
+  },
+  {
+    "team": "Bayer 04 Leverkusen",
+    "source": "Bayer Leverkusen",
+    "url": "https://a.espncdn.com/i/teamlogos/soccer/500/131.png"
+  },
+  {
+    "team": "Borussia Dortmund",
+    "source": "Borussia Dortmund",
+    "url": "https://a.espncdn.com/i/teamlogos/soccer/500/124.png"
+  },
+  {
+    "team": "Villarreal CF",
+    "source": "Villarreal",
+    "url": "https://a.espncdn.com/i/teamlogos/soccer/500/102.png"
+  },
+  {
+    "team": "FC Bayern München",
+    "source": "Bayern Munich",
+    "url": "https://a.espncdn.com/i/teamlogos/soccer/500/132.png"
+  },
+  {
+    "team": "Eintracht Frankfurt",
+    "source": "Eintracht Frankfurt",
+    "url": "https://a.espncdn.com/i/teamlogos/soccer/500/125.png"
+  },
+  {
+    "team": "Hamburger SV",
+    "source": "Hamburg SV",
+    "url": "https://a.espncdn.com/i/teamlogos/soccer/500/127.png"
+  },
+  {
+    "team": "Sport-Club Paderborn 07",
+    "source": "SC Paderborn 07",
+    "url": "https://a.espncdn.com/i/teamlogos/soccer/500/3307.png"
+  },
+  {
+    "team": "FC Augsburg",
+    "source": "FC Augsburg",
+    "url": "https://a.espncdn.com/i/teamlogos/soccer/500/3841.png"
+  },
+  {
+    "team": "SC Freiburg",
+    "source": "SC Freiburg",
+    "url": "https://a.espncdn.com/i/teamlogos/soccer/500/126.png"
+  },
+  {
+    "team": "RB Leipzig",
+    "source": "RB Leipzig",
+    "url": "https://a.espncdn.com/i/teamlogos/soccer/500/11420.png"
+  },
+  {
+    "team": "Málaga CF",
+    "source": "Málaga",
+    "url": "https://a.espncdn.com/i/teamlogos/soccer/500/99.png"
+  },
+  {
+    "team": "1. FSV Mainz 05",
+    "source": "Mainz",
+    "url": "https://a.espncdn.com/i/teamlogos/soccer/500/2950.png"
+  },
+  {
+    "team": "1. FC Köln",
+    "source": "FC Cologne",
+    "url": "https://a.espncdn.com/i/teamlogos/soccer/500/122.png"
+  },
+  {
+    "team": "FC Schalke 04",
+    "source": "Schalke 04",
+    "url": "https://a.espncdn.com/i/teamlogos/soccer/500/133.png"
+  },
+  {
+    "team": "TSG 1899 Hoffenheim",
+    "source": "TSG Hoffenheim",
+    "url": "https://a.espncdn.com/i/teamlogos/soccer/500/7911.png"
+  },
+  {
+    "team": "VfB Stuttgart",
+    "source": "VfB Stuttgart",
+    "url": "https://a.espncdn.com/i/teamlogos/soccer/500/134.png"
+  },
+  {
+    "team": "SV 07 Elversberg",
+    "source": "SV Elversberg",
+    "url": "https://a.espncdn.com/i/teamlogos/soccer/500/10388.png"
+  },
+  {
+    "team": "France",
+    "source": "France",
+    "url": "https://a.espncdn.com/i/teamlogos/countries/500/fra.png"
+  },
+  {
+    "team": "England",
+    "source": "England",
+    "url": "https://a.espncdn.com/i/teamlogos/countries/500/eng.png"
+  },
+  {
+    "team": "Spain",
+    "source": "Spain",
+    "url": "https://a.espncdn.com/i/teamlogos/countries/500/esp.png"
+  },
+  {
+    "team": "SV Werder Bremen",
+    "source": "Werder Bremen",
+    "url": "https://a.espncdn.com/i/teamlogos/soccer/500/137.png"
+  },
+  {
+    "team": "Germany",
+    "source": "Germany",
+    "url": "https://a.espncdn.com/i/teamlogos/countries/500/ger.png"
+  },
+  {
+    "team": "Argentina",
+    "source": "Argentina",
+    "url": "https://a.espncdn.com/i/teamlogos/countries/500/arg.png"
+  },
+  {
+    "team": "Brazil",
+    "source": "Brazil",
+    "url": "https://a.espncdn.com/i/teamlogos/countries/500/bra.png"
+  },
+  {
+    "team": "Portugal",
+    "source": "Portugal",
+    "url": "https://a.espncdn.com/i/teamlogos/countries/500/por.png"
+  },
+  {
+    "team": "Belgium",
+    "source": "Belgium",
+    "url": "https://a.espncdn.com/i/teamlogos/countries/500/bel.png"
+  },
+  {
+    "team": "Morocco",
+    "source": "Morocco",
+    "url": "https://a.espncdn.com/i/teamlogos/countries/500/mar.png"
+  },
+  {
+    "team": "Netherlands",
+    "source": "Netherlands",
+    "url": "https://a.espncdn.com/i/teamlogos/countries/500/ned.png"
+  },
+  {
+    "team": "Italy",
+    "source": "Italy",
+    "url": "https://a.espncdn.com/i/teamlogos/countries/500/ita.png"
+  },
+  {
+    "team": "Croatia",
+    "source": "Croatia",
+    "url": "https://a.espncdn.com/i/teamlogos/countries/500/cro.png"
+  },
+  {
+    "team": "Côte d’Ivoire",
+    "source": "Ivory Coast",
+    "url": "https://a.espncdn.com/i/teamlogos/countries/500/civ.png"
+  },
+  {
+    "team": "Denmark",
+    "source": "Denmark",
+    "url": "https://a.espncdn.com/i/teamlogos/countries/500/den.png"
+  },
+  {
+    "team": "Türkiye",
+    "source": "Türkiye",
+    "url": "https://a.espncdn.com/i/teamlogos/countries/500/tur.png"
+  },
+  {
+    "team": "Colombia",
+    "source": "Colombia",
+    "url": "https://a.espncdn.com/i/teamlogos/countries/500/col.png"
+  },
+  {
+    "team": "Uruguay",
+    "source": "Uruguay",
+    "url": "https://a.espncdn.com/i/teamlogos/countries/500/uru.png"
+  },
+  {
+    "team": "Norway",
+    "source": "Norway",
+    "url": "https://a.espncdn.com/i/teamlogos/countries/500/nor.png"
+  },
+  {
+    "team": "Austria",
+    "source": "Austria",
+    "url": "https://a.espncdn.com/i/teamlogos/countries/500/aut.png"
+  },
+  {
+    "team": "Senegal",
+    "source": "Senegal",
+    "url": "https://a.espncdn.com/i/teamlogos/countries/500/sen.png"
+  },
+  {
+    "team": "Switzerland",
+    "source": "Switzerland",
+    "url": "https://a.espncdn.com/i/teamlogos/countries/500/sui.png"
+  },
+  {
+    "team": "Japan",
+    "source": "Japan",
+    "url": "https://a.espncdn.com/i/teamlogos/countries/500/jpn.png"
+  },
+  {
+    "team": "Mexico",
+    "source": "Mexico",
+    "url": "https://a.espncdn.com/i/teamlogos/countries/500/mex.png"
+  },
+  {
+    "team": "United States",
+    "source": "United States",
+    "url": "https://a.espncdn.com/i/teamlogos/countries/500/usa.png"
+  },
+  {
+    "team": "Canada",
+    "source": "Canada",
+    "url": "https://a.espncdn.com/i/teamlogos/countries/500/can.png"
+  },
+  {
+    "team": "Korea Republic",
+    "source": "South Korea",
+    "url": "https://a.espncdn.com/i/teamlogos/countries/500/kors.png"
+  },
+  {
+    "team": "South Africa",
+    "source": "South Africa",
+    "url": "https://a.espncdn.com/i/teamlogos/countries/500/rsa.png"
+  },
+  {
+    "team": "Czechia",
+    "source": "Czechia",
+    "url": "https://a.espncdn.com/i/teamlogos/countries/500/cze.png"
+  },
+  {
+    "team": "Bosnia and Herzegovina",
+    "source": "Bosnia-Herzegovina",
+    "url": "https://a.espncdn.com/i/teamlogos/countries/500/bih.png"
+  },
+  {
+    "team": "Qatar",
+    "source": "Qatar",
+    "url": "https://a.espncdn.com/i/teamlogos/countries/500/qat.png"
+  },
+  {
+    "team": "Paraguay",
+    "source": "Paraguay",
+    "url": "https://a.espncdn.com/i/teamlogos/countries/500/par.png"
+  },
+  {
+    "team": "Haiti",
+    "source": "Haiti",
+    "url": "https://a.espncdn.com/i/teamlogos/countries/500/hai.png"
+  },
+  {
+    "team": "Scotland",
+    "source": "Scotland",
+    "url": "https://a.espncdn.com/i/teamlogos/countries/500/sco.png"
+  },
+  {
+    "team": "Australia",
+    "source": "Australia",
+    "url": "https://a.espncdn.com/i/teamlogos/countries/500/aus.png"
+  },
+  {
+    "team": "Ecuador",
+    "source": "Ecuador",
+    "url": "https://a.espncdn.com/i/teamlogos/countries/500/ecu.png"
+  },
+  {
+    "team": "Curaçao",
+    "source": "Curaçao",
+    "url": "https://a.espncdn.com/i/teamlogos/soccer/500/11678.png"
+  },
+  {
+    "team": "Tunisia",
+    "source": "Tunisia",
+    "url": "https://a.espncdn.com/i/teamlogos/countries/500/tun.png"
+  },
+  {
+    "team": "Sweden",
+    "source": "Sweden",
+    "url": "https://a.espncdn.com/i/teamlogos/countries/500/swe.png"
+  },
+  {
+    "team": "Egypt",
+    "source": "Egypt",
+    "url": "https://a.espncdn.com/i/teamlogos/countries/500/egy.png"
+  },
+  {
+    "team": "Iran",
+    "source": "Iran",
+    "url": "https://a.espncdn.com/i/teamlogos/countries/500/irn.png"
+  },
+  {
+    "team": "Cape Verde",
+    "source": "Cape Verde",
+    "url": "https://a.espncdn.com/i/teamlogos/countries/500/cpv.png"
+  },
+  {
+    "team": "Saudi Arabia",
+    "source": "Saudi Arabia",
+    "url": "https://a.espncdn.com/i/teamlogos/countries/500/ksa.png"
+  },
+  {
+    "team": "New Zealand",
+    "source": "New Zealand",
+    "url": "https://a.espncdn.com/i/teamlogos/countries/500/nzl.png"
+  },
+  {
+    "team": "Algeria",
+    "source": "Algeria",
+    "url": "https://a.espncdn.com/i/teamlogos/countries/500/alg.png"
+  },
+  {
+    "team": "Iraq",
+    "source": "Iraq",
+    "url": "https://a.espncdn.com/i/teamlogos/countries/500/irq.png"
+  },
+  {
+    "team": "Jordan",
+    "source": "Jordan",
+    "url": "https://a.espncdn.com/i/teamlogos/countries/500/jor.png"
+  },
+  {
+    "team": "Uzbekistan",
+    "source": "Uzbekistan",
+    "url": "https://a.espncdn.com/i/teamlogos/countries/500/uzb.png"
+  },
+  {
+    "team": "DR Congo",
+    "source": "Congo DR",
+    "url": "https://a.espncdn.com/i/teamlogos/countries/500/rdc.png"
+  },
+  {
+    "team": "Ghana",
+    "source": "Ghana",
+    "url": "https://a.espncdn.com/i/teamlogos/countries/500/gha.png"
+  },
+  {
+    "team": "Panama",
+    "source": "Panama",
+    "url": "https://a.espncdn.com/i/teamlogos/countries/500/pan.png"
+  }
+]

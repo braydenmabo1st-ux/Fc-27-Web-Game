@@ -1,0 +1,80 @@
+{
+  "status": "ready",
+  "hairCheck": {
+    "count": 34,
+    "invalid": []
+  },
+  "results": [
+    {
+      "playerId": "ea:252371",
+      "playerName": "Jude Bellingham",
+      "teamId": "RMA",
+      "kitSource": "RMA:home",
+      "faceMapSource": "player_base.glb / normalized face atlas",
+      "hairAttachment": "Head1 bone / taper_fade",
+      "skinToneHex": "#a96f4d",
+      "hairStyle": "taper_fade",
+      "hairColorHex": "#211b17",
+      "facialHair": "none",
+      "faceTextureUrl": null,
+      "headModelUrl": null
+    },
+    {
+      "playerId": "ea:231747",
+      "playerName": "Kylian Mbappé",
+      "teamId": "RMA",
+      "kitSource": "RMA:home",
+      "faceMapSource": "player_base.glb / normalized face atlas",
+      "hairAttachment": "Head1 bone / low_fade",
+      "skinToneHex": "#ca8865",
+      "hairStyle": "low_fade",
+      "hairColorHex": "#29221d",
+      "facialHair": "stubble",
+      "faceTextureUrl": null,
+      "headModelUrl": null
+    },
+    {
+      "playerId": "ea:203376",
+      "playerName": "Virgil van Dijk",
+      "teamId": "LIV",
+      "kitSource": "LIV:home",
+      "faceMapSource": "player_base.glb / normalized face atlas",
+      "hairAttachment": "Head1 bone / man_bun",
+      "skinToneHex": "#a77f69",
+      "hairStyle": "man_bun",
+      "hairColorHex": "#4b2710",
+      "facialHair": "goatee",
+      "faceTextureUrl": null,
+      "headModelUrl": null
+    },
+    {
+      "playerId": "ea:239085",
+      "playerName": "Erling Haaland",
+      "teamId": "MCI",
+      "kitSource": "MCI:home",
+      "faceMapSource": "player_base.glb / normalized face atlas",
+      "hairAttachment": "Head1 bone / man_bun",
+      "skinToneHex": "#d6928b",
+      "hairStyle": "man_bun",
+      "hairColorHex": "#a78b57",
+      "facialHair": "none",
+      "faceTextureUrl": null,
+      "headModelUrl": null
+    },
+    {
+      "playerId": "ea:247827",
+      "playerName": "Michael Olise",
+      "teamId": "FCB",
+      "kitSource": "FCB:home",
+      "faceMapSource": "player_base.glb / normalized face atlas",
+      "hairAttachment": "Head1 bone / locs_long",
+      "skinToneHex": "#d78d6f",
+      "hairStyle": "locs_long",
+      "hairColorHex": "#161619",
+      "facialHair": "none",
+      "faceTextureUrl": null,
+      "headModelUrl": null
+    }
+  ],
+  "errors": []
+}

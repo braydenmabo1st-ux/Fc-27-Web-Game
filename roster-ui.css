@@ -1,0 +1,61 @@
+#menu.controls-view{z-index:10;background:#071416b8;pointer-events:auto}
+.controls-panel{max-height:84vh}
+.device-head,.control-row{display:grid;grid-template-columns:1.15fr 1fr 1fr;gap:12px;align-items:center}
+.device-head{margin-top:20px;font-size:12px;color:#b5c7bc}
+.control-row{padding:10px 0;border-bottom:1px solid #ffffff20;font-size:14px}
+.mapping{margin-bottom:20px}
+.keymap,.padmap{color:#aabbb4;border-radius:4px;padding:5px}
+body[data-device="keyboard"] .keymap,body[data-device="pad"] .padmap{background:#b9f44a24;color:#caff67}
+#menu.team-view{align-items:center;justify-content:flex-start;padding-left:3vw}
+.team-view .panel{width:min(52vw,680px);margin:0;max-height:83vh;padding:22px}
+.team-view .team{background:linear-gradient(145deg,#142327bb,#142327 90%),var(--team)}
+.team-view .cards{gap:10px}
+.team-view .tabs{flex-wrap:wrap}
+.club-list{display:grid;gap:5px;max-height:48vh;overflow:auto;scrollbar-color:#6d8650 #142327;padding:4px}
+.club-list button{display:grid;grid-template-columns:38px 1fr auto;align-items:center;gap:10px;padding:7px 10px}
+.club-list small,.kitlabels small,#kitlabels small{display:block;font-size:10px;color:#b4c5bc;font-weight:600}
+.mini-crest{display:grid;place-items:center;border:2px solid var(--kit);border-radius:50%;width:34px;height:34px;font-size:10px}
+#kitlabels{position:fixed;z-index:3;right:5vw;bottom:14vh;width:33vw;display:flex;justify-content:space-around;pointer-events:none;text-align:center}
+#kitlabels span{font-size:23px;font-weight:900;text-shadow:0 2px 6px #000}
+#kitlabels small{letter-spacing:1px}
+button.focus,select.focus{outline:2px solid #b9f44a;outline-offset:1px}
+.hud-controls{border:0;border-radius:0;display:block;width:100%;padding:3px 8px;text-align:center;font-size:10px;color:#c3d2c9;background:#142327}
+#menu.squad-view{z-index:12;background:#071416bf;pointer-events:auto;justify-content:center}
+.squad-panel{width:min(1050px,94vw);max-height:88vh}
+.squad-grid{display:grid;grid-template-columns:1.55fr 1fr;gap:20px;margin:16px 0}
+.mini-pitch{height:min(56vh,490px);position:relative;border:2px solid #e5f4dc88;border-radius:5px;
+  background:repeating-linear-gradient(0deg,#286a43 0%,#286a43 10%,#307b4e 10%,#307b4e 20%)}
+.mini-pitch:before{content:"";position:absolute;inset:5%;border:1px solid #e4f0d588;
+  background:linear-gradient(transparent 49.8%,#e4f0d588 50%,transparent 50.2%)}
+.mini-pitch:after{content:"";position:absolute;left:40%;top:44%;width:20%;height:12%;
+  border:1px solid #e4f0d588;border-radius:50%;pointer-events:none}
+.pitch-player{position:absolute;transform:translate(-50%,-50%);z-index:1;width:clamp(58px,8vw,108px);
+  padding:4px;text-align:center;background:#13241eea;border-color:#ffffff55;font-size:10px;line-height:1.1}
+.pitch-player b,.sub-row>b{color:#caff67}
+.pitch-player span,.pitch-player small{display:block}
+.pitch-player span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pitch-player.selected,.sub-row.selected,.pitch-player.pending{border-color:#caff67;background:#31482b}
+.squad-detail{min-width:0}.sub-list{max-height:26vh;overflow:auto;display:grid;gap:5px;margin:8px 0}
+.sub-row{display:flex;align-items:center;gap:10px;padding:7px 10px}
+.sub-row small{display:block;color:#b9c8c0;font-size:10px}
+.player-detail{border-top:1px solid #ffffff30;padding:12px 0}
+.stat-chips{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px}
+.stat-chips span{padding:5px 7px;background:#ffffff12;border-radius:4px;font-size:11px}
+.stat-chips b{color:#caff67}
+button:disabled{opacity:.4;cursor:default}
+@media(max-width:800px){
+  #menu.team-view{padding:70px 3vw 30px;justify-content:center}
+  .team-view .panel{width:94vw;background:#142327ed}
+  #kitlabels{display:none}
+  .device-head,.control-row{grid-template-columns:1fr 1fr 1fr;gap:5px;font-size:11px}
+  .squad-grid{grid-template-columns:1fr}.mini-pitch{height:42vh}.sub-list{max-height:18vh}
+}
+#menu.team-view{
+  align-items:flex-start;
+  padding-top:calc(env(safe-area-inset-top, 0px) + clamp(76px, 11vh, 120px));
+  padding-bottom:calc(env(safe-area-inset-bottom, 0px) + 32px);
+}
+.team-view .panel{
+  max-height:calc(100dvh - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px) - clamp(76px, 11vh, 120px) - 32px);
+  overflow:auto;
+}

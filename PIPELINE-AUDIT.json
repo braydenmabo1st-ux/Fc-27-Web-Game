@@ -1,0 +1,29 @@
+{
+  "teams": 108,
+  "entries": 2228,
+  "uniqueIdentityCandidates": 1962,
+  "appearanceSources": {
+    "EA portrait sampled": 1616,
+    "unverified neutral": 483,
+    "EA portrait reviewed": 129
+  },
+  "hairStyles": {
+    "short_textured": 1651,
+    "none": 483,
+    "curly_top": 20,
+    "fade": 13,
+    "slick_back": 11,
+    "buzz": 35,
+    "bun": 4,
+    "braids": 3,
+    "long_curly": 2,
+    "dreadlocks": 2,
+    "afro": 2,
+    "headband": 1,
+    "long": 1
+  },
+  "missingHeight": 0,
+  "missingWeight": 1300,
+  "reviewedHair": 0,
+  "note": "Source labels and portrait samples do not establish independently verified likenesses. No new real-world verification was performed."
+}

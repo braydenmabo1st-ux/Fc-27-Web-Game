@@ -1,0 +1,318 @@
+{
+  "rosterEntries": 2228,
+  "neutralEntries": 483,
+  "rigCases": 2720,
+  "draws": 108497,
+  "invalid": 0,
+  "jointWarnings": [],
+  "materialIsolation": true,
+  "materialDisposal": true,
+  "geometry": {
+    "hair": [
+      {
+        "style": "short_textured",
+        "rootGapMin": -0.0015637717188878159,
+        "rootGapMax": 0.0011024482591800995,
+        "skullInsideVertices": 0,
+        "earOverlapVertices": 0,
+        "sampledVertices": 3888
+      },
+      {
+        "style": "short",
+        "rootGapMin": -0.0015637717188878159,
+        "rootGapMax": 0.0011024482591800995,
+        "skullInsideVertices": 0,
+        "earOverlapVertices": 0,
+        "sampledVertices": 3888
+      },
+      {
+        "style": "fade",
+        "rootGapMin": -0.0017109505517785388,
+        "rootGapMax": 3.0516460654272937e-7,
+        "skullInsideVertices": 0,
+        "earOverlapVertices": 0,
+        "sampledVertices": 3876
+      },
+      {
+        "style": "low_fade",
+        "rootGapMin": -0.0017109505517785388,
+        "rootGapMax": 3.0516460654272937e-7,
+        "skullInsideVertices": 0,
+        "earOverlapVertices": 0,
+        "sampledVertices": 4074
+      },
+      {
+        "style": "mid_fade",
+        "rootGapMin": -0.0018518641719532508,
+        "rootGapMax": 3.0516460654272937e-7,
+        "skullInsideVertices": 0,
+        "earOverlapVertices": 0,
+        "sampledVertices": 3876
+      },
+      {
+        "style": "high_fade",
+        "rootGapMin": -0.001954247658768943,
+        "rootGapMax": 3.0516460654272937e-7,
+        "skullInsideVertices": 0,
+        "earOverlapVertices": 0,
+        "sampledVertices": 3744
+      },
+      {
+        "style": "burst_fade",
+        "rootGapMin": -0.001711229105020192,
+        "rootGapMax": 3.0516460654272937e-7,
+        "skullInsideVertices": 0,
+        "earOverlapVertices": 0,
+        "sampledVertices": 3834
+      },
+      {
+        "style": "taper_fade",
+        "rootGapMin": -0.0018240824684577384,
+        "rootGapMax": 3.0516460654272937e-7,
+        "skullInsideVertices": 0,
+        "earOverlapVertices": 0,
+        "sampledVertices": 4026
+      },
+      {
+        "style": "buzz",
+        "rootGapMin": -0.0024155795273100023,
+        "rootGapMax": -0.000009614466846897052,
+        "skullInsideVertices": 6,
+        "earOverlapVertices": 0,
+        "sampledVertices": 4200
+      },
+      {
+        "style": "textured_crop",
+        "rootGapMin": -0.0016428415154132595,
+        "rootGapMax": 0.001095573999064992,
+        "skullInsideVertices": 0,
+        "earOverlapVertices": 0,
+        "sampledVertices": 3792
+      },
+      {
+        "style": "french_crop",
+        "rootGapMin": -0.00297913813964365,
+        "rootGapMax": 0.001095573999064992,
+        "skullInsideVertices": 3,
+        "earOverlapVertices": 0,
+        "sampledVertices": 3756
+      },
+      {
+        "style": "curly",
+        "rootGapMin": -0.0015637717188878159,
+        "rootGapMax": 0.0018696578775719212,
+        "skullInsideVertices": 0,
+        "earOverlapVertices": 0,
+        "sampledVertices": 3462
+      },
+      {
+        "style": "curly_top",
+        "rootGapMin": -0.0015637717188878159,
+        "rootGapMax": 0.0018696578775719212,
+        "skullInsideVertices": 0,
+        "earOverlapVertices": 0,
+        "sampledVertices": 3408
+      },
+      {
+        "style": "afro",
+        "rootGapMin": -0.0015637717188878159,
+        "rootGapMax": 0.0018696578775719212,
+        "skullInsideVertices": 0,
+        "earOverlapVertices": 0,
+        "sampledVertices": 2820
+      },
+      {
+        "style": "dreadlocks",
+        "rootGapMin": -0.0015637717188878159,
+        "rootGapMax": 0.0011024482591800995,
+        "skullInsideVertices": 0,
+        "earOverlapVertices": 0,
+        "sampledVertices": 3888
+      },
+      {
+        "style": "locs",
+        "rootGapMin": -0.0015637717188878159,
+        "rootGapMax": 0.0011024482591800995,
+        "skullInsideVertices": 0,
+        "earOverlapVertices": 0,
+        "sampledVertices": 3888
+      },
+      {
+        "style": "braids",
+        "rootGapMin": -0.0015637717188878159,
+        "rootGapMax": 0.0011024482591800995,
+        "skullInsideVertices": 0,
+        "earOverlapVertices": 0,
+        "sampledVertices": 3888
+      },
+      {
+        "style": "cornrows",
+        "rootGapMin": -0.0015637717188878159,
+        "rootGapMax": 0.0011024482591800995,
+        "skullInsideVertices": 0,
+        "earOverlapVertices": 0,
+        "sampledVertices": 3888
+      },
+      {
+        "style": "slick_back",
+        "rootGapMin": -0.0015637717188878159,
+        "rootGapMax": 0.0011024482591800995,
+        "skullInsideVertices": 0,
+        "earOverlapVertices": 0,
+        "sampledVertices": 3714
+      },
+      {
+        "style": "curtains",
+        "rootGapMin": -0.0027708394086028414,
+        "rootGapMax": 0.001095573999064992,
+        "skullInsideVertices": 3,
+        "earOverlapVertices": 0,
+        "sampledVertices": 3582
+      },
+      {
+        "style": "ponytail",
+        "rootGapMin": -0.0015637717188878159,
+        "rootGapMax": 0.0011024482591800995,
+        "skullInsideVertices": 0,
+        "earOverlapVertices": 0,
+        "sampledVertices": 3888
+      },
+      {
+        "style": "long",
+        "rootGapMin": -0.0015637717188878159,
+        "rootGapMax": 0.0011024482591800995,
+        "skullInsideVertices": 0,
+        "earOverlapVertices": 0,
+        "sampledVertices": 3888
+      },
+      {
+        "style": "long_curly",
+        "rootGapMin": -0.0015637717188878159,
+        "rootGapMax": 0.0011024482591800995,
+        "skullInsideVertices": 0,
+        "earOverlapVertices": 0,
+        "sampledVertices": 3888
+      },
+      {
+        "style": "long_wavy",
+        "rootGapMin": -0.0015637717188878159,
+        "rootGapMax": 0.00173650679734548,
+        "skullInsideVertices": 0,
+        "earOverlapVertices": 0,
+        "sampledVertices": 3366
+      },
+      {
+        "style": "bun",
+        "rootGapMin": -0.0015637717188878159,
+        "rootGapMax": 0.0011024482591800995,
+        "skullInsideVertices": 0,
+        "earOverlapVertices": 0,
+        "sampledVertices": 3888
+      },
+      {
+        "style": "headband",
+        "rootGapMin": -0.0015637717188878159,
+        "rootGapMax": 0.0011024482591800995,
+        "skullInsideVertices": 0,
+        "earOverlapVertices": 0,
+        "sampledVertices": 3888
+      },
+      {
+        "style": "locs",
+        "rootGapMin": -0.0015637717188878159,
+        "rootGapMax": 0.0011024482591800995,
+        "skullInsideVertices": 0,
+        "earOverlapVertices": 0,
+        "sampledVertices": 3888
+      },
+      {
+        "style": "locs_short",
+        "rootGapMin": -0.0015637717188878159,
+        "rootGapMax": 0.0011024482591800995,
+        "skullInsideVertices": 0,
+        "earOverlapVertices": 0,
+        "sampledVertices": 3888
+      },
+      {
+        "style": "locs_long",
+        "rootGapMin": -0.0015637717188878159,
+        "rootGapMax": 0.0011024482591800995,
+        "skullInsideVertices": 0,
+        "earOverlapVertices": 0,
+        "sampledVertices": 3888
+      },
+      {
+        "style": "box_braids",
+        "rootGapMin": -0.0015637717188878159,
+        "rootGapMax": 0.0011024482591800995,
+        "skullInsideVertices": 0,
+        "earOverlapVertices": 0,
+        "sampledVertices": 3888
+      },
+      {
+        "style": "side_part",
+        "rootGapMin": -0.0015637717188878159,
+        "rootGapMax": 0.0011473200032554177,
+        "skullInsideVertices": 0,
+        "earOverlapVertices": 0,
+        "sampledVertices": 3714
+      },
+      {
+        "style": "mullet",
+        "rootGapMin": -0.0015637717188878159,
+        "rootGapMax": 0.0011024482591800995,
+        "skullInsideVertices": 0,
+        "earOverlapVertices": 0,
+        "sampledVertices": 3708
+      },
+      {
+        "style": "man_bun",
+        "rootGapMin": -0.0015637717188878159,
+        "rootGapMax": 0.0011024482591800995,
+        "skullInsideVertices": 0,
+        "earOverlapVertices": 0,
+        "sampledVertices": 3888
+      },
+      {
+        "style": "top_knot",
+        "rootGapMin": -0.0015637717188878159,
+        "rootGapMax": 0.0011024482591800995,
+        "skullInsideVertices": 0,
+        "earOverlapVertices": 0,
+        "sampledVertices": 3888
+      }
+    ],
+    "beards": [
+      {
+        "name": "beard",
+        "samples": 3051,
+        "minFaceOffset": 0.000999999182360753,
+        "maxFaceOffset": 0.0093809491741632
+      },
+      {
+        "name": "fullBeard",
+        "samples": 2073,
+        "minFaceOffset": 0.000999999182360753,
+        "maxFaceOffset": 0.016457946389996685
+      },
+      {
+        "name": "goatee",
+        "samples": 192,
+        "minFaceOffset": -0.007999996945265833,
+        "maxFaceOffset": 0.010000002279873785
+      },
+      {
+        "name": "mustache",
+        "samples": 192,
+        "minFaceOffset": -0.0021588819032619666,
+        "maxFaceOffset": 0.004159963477253378
+      }
+    ],
+    "limitations": "Template-space proximity estimates. Ear volumes are approximate. Animated clipping and z-fighting require visual inspection."
+  },
+  "limitations": [
+    "Head and beard proximity checks use template vertices and approximate ear volumes.",
+    "Joint checks cover sampled pitch angles, not full mesh collision or continuous motion.",
+    "Mock rendering cannot validate GPU shading, actual Day/Night appearance, or z-fighting."
+  ]
+}

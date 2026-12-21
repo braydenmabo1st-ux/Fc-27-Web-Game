@@ -1,0 +1,29 @@
+{
+  "status": "ready",
+  "catalog": {
+    "count": 36,
+    "uniqueIcons": 36,
+    "missing": 0,
+    "plusCap": 3
+  },
+  "info": {
+    "playerId": "ea:277643",
+    "playerName": "Lamine Yamal",
+    "teamId": "BAR",
+    "kitSource": "BAR:home",
+    "faceMapSource": "player_base.glb / normalized face atlas",
+    "hairAttachment": "Head1 bone / curly_taper",
+    "skinToneHex": "#b87953",
+    "hairStyle": "curly_taper",
+    "hairColorHex": "#1b1715",
+    "facialHair": "none",
+    "faceTextureUrl": null,
+    "headModelUrl": null
+  },
+  "rapid": true,
+  "match": {
+    "active": 22,
+    "bones": 22
+  },
+  "errors": []
+}

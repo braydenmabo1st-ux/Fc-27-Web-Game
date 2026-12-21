@@ -1,0 +1,43 @@
+{
+  "catalog": {
+    "count": 36,
+    "groups": {
+      "Scoring & Finishing": 8,
+      "Passing & Ball Control": 11,
+      "Defending & Physical": 11,
+      "Goalkeeper": 6
+    },
+    "uniqueIcons": 36,
+    "colors": true,
+    "alias": "cross_claimer",
+    "standard": 0,
+    "plus": 1
+  },
+  "Lamine Yamal": {
+    "id": "ea:277643",
+    "team": "BAR"
+  },
+  "Jude Bellingham": {
+    "id": "ea:252371",
+    "team": "RMA"
+  },
+  "Kylian Mbappé": {
+    "id": "ea:231747",
+    "team": "RMA"
+  },
+  "coopMenu": "P1 · Keyboard  |  P2 · Keyboard / gamepad waiting",
+  "padMoved": true,
+  "p2Tag": "P2 · 17 FERNÁNDEZ",
+  "pause": true,
+  "standardSprintPopup": 0,
+  "rapid": true,
+  "match": {
+    "active": 22,
+    "bones": 22,
+    "morphs": {
+      "count": 22,
+      "distinct": 6
+    }
+  },
+  "errors": []
+}

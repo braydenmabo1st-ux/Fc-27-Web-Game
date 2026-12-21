@@ -1,0 +1,58 @@
+{
+  "home": [
+    "utopen",
+    "kickoff",
+    "coop",
+    "controls",
+    "settings"
+  ],
+  "modes": true,
+  "kickoff": true,
+  "coop": true,
+  "pool": 2228,
+  "walkout": true,
+  "gold": 5,
+  "slots": {
+    "xi": 11,
+    "subs": 7,
+    "reserves": 5,
+    "chem": "17 / 33Total Chemistry"
+  },
+  "management": {
+    "formation": "4-3-3",
+    "manager": "mgr:spain",
+    "unique": 23
+  },
+  "club": true,
+  "preview": true,
+  "restored": true,
+  "tokenStore": {
+    "offers": 5,
+    "balance": 1
+  },
+  "tokenReveal": 5,
+  "ranks": {
+    "nodes": 12,
+    "active": "3Bronze 3✓"
+  },
+  "allRewards": 12,
+  "opponents": {
+    "selectors": 4,
+    "tiers": [
+      "○Bad",
+      "○OK",
+      "○Decent",
+      "○Hard"
+    ],
+    "resetDisabled": true,
+    "play": 1
+  },
+  "match": {
+    "hud": "SQUAD BATTLES · 1ST HALFUT0 : 0SB00:00KICKOFF",
+    "rigs": 22,
+    "bones": 22
+  },
+  "returned": true,
+  "persisted": 33,
+  "errors": []
+}

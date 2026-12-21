@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>FC 27 • Ultimate Team</title><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="roster-ui.css"><link rel="stylesheet" href="match-ui.css"><script type="importmap">{"imports":{"three":"./vendor/three/three.module.js"}}</script><link rel="stylesheet" href="ut.css"></head>
+<body><div id="ut-shell" tabindex="-1" aria-label="Ultimate Team" hidden></div><canvas id="pitch" aria-label="Live 3D soccer stadium"></canvas>
+<div id="vignette"></div><div id="brand"><b>FC<span>27</span></b><small>ULTIMATE TEAM / CLUB</small></div>
+<div id="prompt"></div><main id="menu"></main><div id="hud" hidden><div id="hud-content"></div><button class="hud-controls" data-hud-controls>Controls</button></div><div id="telemetry" hidden></div>
+<div id="coop-live" role="status" hidden></div>
+<div id="coop-player-tag" aria-hidden="true" hidden></div>
+<div id="player-tag" aria-hidden="true" hidden></div>
+<button id="details-chip" hidden>R3 · Player details</button>
+<div id="details-overlay" hidden><section id="details-card" role="dialog" aria-label="Player details"></section></div>
+<aside id="showcase" hidden aria-label="3D player preview"><section class="showcase-panel">
+  <div class="eyebrow">PLAYER SHOWCASE</div><h2 id="showcase-name"></h2><p id="showcase-meta"></p>
+  <div id="showcase-styles" class="showcase-styles"></div>
+  <details class="showcase-debug"><summary>Render identity</summary><pre id="showcase-debug"></pre></details>
+  <div class="showcase-actions"><button data-showcase="left">Rotate left</button><button data-showcase="right">Rotate right</button>
+  <button id="showcase-view" data-showcase="view">Face close-up</button><button id="showcase-spin" data-showcase="spin">Auto rotate</button>
+  <button data-showcase="light">Toggle day/night</button><button data-showcase="lod">Toggle detail</button><button data-showcase="close">Back</button></div><div class="hint">DRAG TO ORBIT · ARROWS TO ROTATE · ESC TO BACK</div>
+</section></aside>
+<div id="player-hud" hidden>
+  <div class="player-bar">
+    <div id="player-card-slot" hidden></div>
+    <div class="stamina-track"><i id="stamina-fill"></i></div>
+    <div class="player-name"><b id="active-number"></b><strong id="active-name"></strong><span id="playstyle-badge" hidden></span></div>
+    <div class="charge-track"><i id="charge-fill"></i><span></span></div>
+  </div>
+  <div class="player-pill"><span class="skill-icon">➤</span><span id="skill-stars"></span><em></em><span id="weak-boots"></span><small id="weak-rating"></small></div>
+</div>
+<div id="ref-call" role="status" hidden><b id="ref-icon"></b><span id="ref-text"></span></div>
+<div id="kitlabels" hidden></div>
+<div id="footer">3D MATCH ENGINE <span>•</span> LOCAL EDITION <span>•</span> F3 TELEMETRY</div>
+<script src="rosters.js"></script><script src="likeness.js"></script><script src="playstyle-icons.js"></script><script src="playstyle-popups.js"></script><script src="playstyles.js"></script><script src="engine.js"></script><script src="hair-pack.js"></script><script src="crest-index.js"></script><script src="team-kit.js"></script><script src="head-detail.js"></script><script src="face-morphs.js"></script><script src="model-bridge.js"></script><script src="ball-visual.js"></script><script src="footballer-rig.js"></script><script src="tactics.js"></script><script src="players.js"></script><script src="showcase.js"></script><script src="squad.js"></script><script src="officiating.js"></script><script src="goalkeeper.js"></script><script src="player-details.js"></script><script src="player-hud.js"></script><script src="ut-core.js"></script><script src="ut-ui.js"></script><script src="game.js"></script></body></html>
+
+

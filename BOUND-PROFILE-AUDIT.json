@@ -1,0 +1,13 @@
+{
+  "entries": 2228,
+  "uniqueProfiles": 1963,
+  "identityErrors": [],
+  "sourceCounts": {
+    "EA portrait sampled": 1616,
+    "unverified neutral": 483,
+    "EA portrait reviewed": 129
+  },
+  "entriesWithSourcedMeasurements": 6,
+  "entriesWithArtistFaceGuide": 35,
+  "limitation": "Identity consistency and valid colors do not establish real-world likeness accuracy. Visual review and source verification remain necessary."
+}
