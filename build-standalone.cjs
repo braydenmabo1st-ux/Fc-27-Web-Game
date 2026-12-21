@@ -10,7 +10,7 @@ html=html.replace(/<link rel="stylesheet" href="([^"]+)">/g,(_,file)=>{
   const css=fs.readFileSync(path.join(root,file),'utf8');
   return '<style>\n'+css+'\n</style>';
 });
-html=html.replace(/<script src="([^"]+)"><\/script>/g,(_,file)=>{
+html=html.replace(/<script(?: defer)? src="([^"]+)"><\/script>/g,(_,file)=>{
   const js=fs.readFileSync(path.join(root,file),'utf8');
   if(/<\/script/i.test(js))throw Error('Cannot inline script closing tag in '+file);
   return '<script>\n'+js+'\n</script>';

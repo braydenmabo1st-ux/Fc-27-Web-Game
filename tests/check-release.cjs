@@ -18,10 +18,12 @@ const delay=n=>new Promise(r=>setTimeout(r,n));
   const ev=async expression=>{let r=await cmd('Runtime.evaluate',{expression,returnByValue:true});if(r.result?.exceptionDetails)throw Error(r.result.exceptionDetails.exception?.description||r.result.exceptionDetails.text);return r.result?.result?.value};
   const click=async selector=>{await ev("(()=>{let b=document.querySelector("+JSON.stringify(selector)+");if(!b)throw Error('Missing button '+"+JSON.stringify(selector)+"+' in '+document.querySelector('#menu')?.textContent);b.click()})()");await delay(150)};
   const shot=async name=>{let r=await cmd('Page.captureScreenshot',{format:'png'});fs.writeFileSync(path.join(project,'validation',name+'.png'),Buffer.from(r.result.data,'base64'))};
-  await cmd('Runtime.enable');await cmd('Page.enable');await cmd('Page.navigate',{url:'http://127.0.0.1:8091/'});
+  await cmd('Runtime.enable');await cmd('Page.enable');await cmd('Page.navigate',{url:'http://127.0.0.1:8091/'});await delay(100);
+  let bootMenu=await ev("({buttons:Array.from(document.querySelectorAll('#menu [data-boot-mode],#menu [data-cmd]')).map(b=>b.dataset.bootMode||b.dataset.cmd),favicon:!!document.querySelector('link[rel=icon]'),visible:!!document.querySelector('#menu .home')})");
+  if(bootMenu.buttons.join(',')!=='utopen,kickoff,coop,controls,settings'||!bootMenu.favicon||!bootMenu.visible)throw Error('Early menu did not paint before game boot: '+JSON.stringify(bootMenu));
   let ready=false;for(let i=0;i<80;i++){await delay(400);if(await ev("globalThis.ModelBridge?.status==='ready'&&!!document.querySelector('[data-cmd=utopen]')")){ready=true;break}}
   if(!ready)throw Error('Game did not initialize');
-  let result={home:await ev("Array.from(document.querySelectorAll('#menu [data-cmd]')).map(b=>b.dataset.cmd)")};
+  let result={bootMenu,home:await ev("Array.from(document.querySelectorAll('#menu [data-cmd]')).map(b=>b.dataset.cmd)")};
   await shot('ut-main-menu');
   result.modes=await ev("['utopen','kickoff','coop'].every(k=>document.querySelector('#menu [data-cmd='+k+']'))");
   await click('[data-cmd=kickoff]');result.kickoff=await ev("document.querySelector('#menu').textContent.includes('Team selection')");
@@ -44,7 +46,7 @@ const delay=n=>new Promise(r=>setTimeout(r,n));
   await click('[data-ut=tokenpack][data-value=bronze]');await click('[data-ut=revealall]');result.tokenReveal=await ev("document.querySelectorAll('.ut-reveals .ut-card').length");await click('[data-ut=nav][data-value=tokens]');
   await click('[data-ut=nav][data-value=battles]');await click('[data-ut=btab][data-value=rewards]');result.ranks=await ev("({nodes:document.querySelectorAll('.ut-rank-node').length,active:document.querySelector('.ut-rank-node.active')?.textContent})");await shot('ut-ranks');
   await click('[data-ut=allrewards]');result.allRewards=await ev("document.querySelectorAll('.ut-all-rewards article').length");await click('.ut-modal-close');await click('[data-ut=btab][data-value=scouting]');result.opponents=await ev("({selectors:document.querySelectorAll('.ut-opponent-choice').length,tiers:Array.from(document.querySelectorAll('.ut-opponent-choice')).map(b=>b.textContent.trim().split(' ')[0]),resetDisabled:document.querySelector('[data-ut=refresh]')?.disabled,play:document.querySelectorAll('[data-ut=battle]').length})");await shot('ut-scouting');
-  await click('[data-ut=battle]');await delay(800);
+  await click('[data-ut=battle]');for(let i=0;i<80;i++){await delay(250);if(await ev('ModelBridge.activeRigs===22'))break}
   result.match=await ev("({hud:document.querySelector('#hud-content').textContent,rigs:ModelBridge.activeRigs,bones:ModelBridge.uniquePelvisBones})");
   const key=(type,key,code,win)=>cmd('Input.dispatchKeyEvent',{type,key,code,windowsVirtualKeyCode:win});
   await key('keyDown','w','KeyW',87);await key('keyDown','Shift','ShiftLeft',16);await delay(600);

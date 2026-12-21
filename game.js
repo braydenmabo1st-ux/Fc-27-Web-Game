@@ -1003,6 +1003,7 @@
     if(n==='Camera')settings.camera=v;
     if(n==='Telemetry')setTelemetry(v==='On');
   });
+  globalThis.FC27App={launchMode(cmd){let b=menu.querySelector('[data-cmd="'+String(cmd).replace(/[^a-z]/g,'')+'"]');if(b)b.click()}};
   function setTelemetry(v){telemetry=v;tele.hidden=!v}
   function setDevice(d){if(device!==d){device=d;updatePrompt()}}
   function updatePrompt(){
@@ -1118,7 +1119,8 @@
   PlayStylePopups.setPlayerResolver(id=>players[id]?.roster);
   // Initialize a visible stadium tableau behind the main menu.
   PlayerShowcase.init();
-  start(false);active=false;paused=false;restart=0;show('home');updatePrompt();
+  active=false;paused=false;restart=0;show('home');updatePrompt();
+  if(window.__FC27_PENDING_MODE){let pending=window.__FC27_PENDING_MODE;window.__FC27_PENDING_MODE=null;FC27App.launchMode(pending)}
   requestAnimationFrame(loop);
 })();
 

@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en"><head><base href="./"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>FC 27 • Ultimate Team</title><style>
+<html lang="en"><head><base href="./"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="icon" href="data:,"><title>FC 27 • Ultimate Team</title><style>
 *{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#101a1c;color:#f3f6f2;font-family:Inter,Segoe UI,Arial,sans-serif}#pitch,#vignette{position:fixed;inset:0;width:100%;height:100%}#vignette{pointer-events:none;background:radial-gradient(ellipse at 65% 40%,transparent 40%,#07101475 100%)}#brand{position:fixed;top:25px;left:32px;display:flex;align-items:center;gap:16px;z-index:3}#brand b{font-size:35px;letter-spacing:-3px;font-style:italic;line-height:1}#brand b span{color:#b9f44a}#brand small,#footer,#prompt,.eyebrow,.tag,.hint{font-size:11px;font-weight:700;letter-spacing:1.8px}#brand small{border-left:1px solid #ffffff60;padding-left:15px}#prompt{position:fixed;right:28px;top:32px;background:#10201ed9;border:1px solid #ffffff30;border-radius:30px;padding:9px 14px;z-index:4}#footer{position:fixed;bottom:18px;left:32px;color:#d9e5db;opacity:.75;font-size:9px}#footer span{color:#b9f44a}#menu{position:fixed;inset:0;display:flex;align-items:center;padding:85px 6vw 55px;pointer-events:none;z-index:2}#menu>*{pointer-events:auto}.panel{background:linear-gradient(135deg,#101e20f5,#142727e8);border:1px solid #ffffff26;box-shadow:0 18px 55px #0005;border-radius:12px;padding:30px;backdrop-filter:blur(12px);max-height:90vh;overflow:auto}.home{width:min(460px,90vw);padding:34px}.eyebrow{color:#b9f44a;margin:0 0 12px}h1,h2,h3,p{margin:0}h1{font-size:clamp(48px,6vw,86px);line-height:.9;letter-spacing:-5px;font-style:italic;text-transform:uppercase}h2{font-size:32px;letter-spacing:-1.5px}h3{font-size:19px}p{color:#c2cfca;line-height:1.5}.home p{margin:16px 0 24px}.stack{display:grid;gap:9px}button,select{font:inherit;color:inherit}button{background:#ffffff0e;border:1px solid #ffffff27;border-radius:6px;cursor:pointer;text-align:left;padding:13px 16px;font-weight:700;transition:background .15s,border .15s,transform .15s}button:hover,button:focus-visible,button.focus{border-color:#b9f44a;background:#b9f44a20;outline:none}button:active{transform:scale(.985)}button.primary{background:#b9f44a;color:#152019;border-color:#b9f44a}button.primary:hover,button.primary.focus{background:#d0ff76}.row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.between{justify-content:space-between}.wide{width:min(900px,94vw);margin:auto}.tabs{display:flex;gap:7px;margin:18px 0}.tabs button{font-size:12px;padding:8px 12px}.cards{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:18px 0}.team{background:linear-gradient(135deg,var(--team),#142327 90%);border:1px solid #ffffff35;border-radius:9px;padding:20px;min-width:0}.crest{width:57px;height:57px;border-radius:50%;border:3px solid #e8eee9;background:#142327;display:grid;place-items:center;font-weight:900;font-size:18px;margin-bottom:12px}.ratings{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin:14px 0}.ratings div{font-size:11px;color:#b9c9c3}.ratings b{display:block;color:white;font-size:20px}.hint{color:#adbbb6;font-size:10px;letter-spacing:.7px;margin-top:15px}.controls{display:grid;grid-template-columns:1fr 1fr;gap:8px 24px;margin:18px 0}.control{display:flex;justify-content:space-between;gap:10px;border-bottom:1px solid #ffffff19;padding:9px 0;font-size:14px}.control b{color:#b9f44a;text-align:right}select{background:#203330;border:1px solid #ffffff38;border-radius:5px;padding:9px;width:100%}label{display:grid;gap:8px;color:#c5d1ca;font-size:13px;font-weight:600}.form{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:18px 0}#hud{position:fixed;left:50%;top:20px;transform:translateX(-50%);z-index:2;background:#10201fe8;border:1px solid #ffffff32;border-radius:8px;box-shadow:0 5px 18px #0005;overflow:hidden;min-width:270px;text-align:center}.score{display:flex;align-items:center;justify-content:center;gap:13px;padding:9px 16px;font-weight:800}.score b{font-size:23px;color:#b9f44a}.clock{background:#0a1415;color:#dce7df;font-size:12px;letter-spacing:1.5px;padding:5px}.power{height:5px;background:#334541}.power i{display:block;height:100%;background:#b9f44a}.notice{font-size:11px;color:#c4f16b;padding:4px}#telemetry{position:fixed;right:18px;bottom:30px;background:#071211e8;color:#c6ff8a;padding:12px;font:12px/1.6 Consolas,monospace;z-index:5;border:1px solid #b9f44a66;white-space:pre}body.playing #brand{top:22px;left:22px}body.playing #brand small{display:none}body.playing #footer{display:none}body.playing #prompt{top:auto;bottom:18px;right:18px;font-size:9px}.statrow{display:flex;justify-content:space-between;padding:12px 0;border-bottom:1px solid #ffffff22}.center{text-align:center}.modal{width:min(530px,90vw);margin:auto}.overlay{position:fixed;inset:0;background:#07141677;z-index:1;pointer-events:none}#menu:empty{display:none}[hidden]{display:none!important}@media(max-width:650px){#brand small{display:none}.panel{padding:18px}.cards,.form,.controls{grid-template-columns:1fr}.team{padding:12px}.home{width:90vw}#menu{padding:70px 3vw 35px}#hud{top:65px}h1{font-size:50px}}
 
 .showcase-debug{font-size:11px;margin:8px 0;max-height:190px;overflow:auto}.showcase-debug pre{white-space:pre-wrap;overflow-wrap:anywhere}.showcase-panel{max-height:90vh;overflow:auto}
@@ -191,7 +191,7 @@ body:not(.playing) .panel.home{width:min(790px,94vw)}.home .mode-options{display
 </style></head>
 <body><div id="ut-shell" tabindex="-1" aria-label="Ultimate Team" hidden></div><canvas id="pitch" aria-label="Live 3D soccer stadium"></canvas>
 <div id="vignette"></div><div id="brand"><b>FC<span>27</span></b><small>ULTIMATE TEAM / CLUB</small></div>
-<div id="prompt"></div><main id="menu"></main><div id="hud" hidden><div id="hud-content"></div><button class="hud-controls" data-hud-controls>Controls</button></div><div id="telemetry" hidden></div>
+<div id="prompt"></div><main id="menu"><section class="panel home"><div class="eyebrow">EA SPORTS · FC 27</div><h1>It’s Your<br>Game.</h1><p>Choose how you want to play.</p><div class="mode-options"><button class="primary ut-entry" data-boot-mode="utopen"><span class="ut-entry-icon">◈</span><span><strong>Ultimate Team</strong><small>Build your club</small></span></button><button class="primary ut-entry" data-boot-mode="kickoff"><span class="ut-entry-icon kickoff-icon">⚽</span><span><strong>Kickoff</strong><small>Classic match</small></span></button><button class="primary ut-entry" data-boot-mode="coop"><span class="ut-entry-icon coop-icon">⌘</span><span><strong>Co-op</strong><small>Play with a friend</small></span></button></div><div class="home-tools"><button data-boot-mode="controls">Controls</button><button data-boot-mode="settings">Settings</button></div></section></main><div id="hud" hidden><div id="hud-content"></div><button class="hud-controls" data-hud-controls>Controls</button></div><div id="telemetry" hidden></div>
 <div id="coop-live" role="status" hidden></div>
 <div id="coop-player-tag" aria-hidden="true" hidden></div>
 <div id="player-tag" aria-hidden="true" hidden></div>
@@ -217,7 +217,7 @@ body:not(.playing) .panel.home{width:min(790px,94vw)}.home .mode-options{display
 <div id="ref-call" role="status" hidden><b id="ref-icon"></b><span id="ref-text"></span></div>
 <div id="kitlabels" hidden></div>
 <div id="footer">3D MATCH ENGINE <span>•</span> LOCAL EDITION <span>•</span> F3 TELEMETRY</div>
-<script>
+<script>document.addEventListener('click',e=>{let b=e.target.closest('[data-boot-mode]');if(b){window.__FC27_PENDING_MODE=b.dataset.bootMode;b.setAttribute('aria-busy','true')}})</script><script>
 // Squad data. See DATA-SOURCES.md.
 const ROSTERS = [
   {
@@ -100574,6 +100574,14 @@ const Engine = (() => {
   const canvas=document.getElementById('pitch');
   const gl=canvas.getContext('webgl2',{antialias:true,alpha:false})||canvas.getContext('webgl',{antialias:true,alpha:false});
   if(!gl) throw Error('WebGL is required. Enable hardware acceleration in your browser.');
+  function resizeCanvas(){
+    let dpr=Math.min(window.devicePixelRatio||1,1.6),rect=canvas.getBoundingClientRect();
+    let cssWidth=rect.width||window.innerWidth||640,cssHeight=rect.height||window.innerHeight||360;
+    let w=Math.max(1,Math.round(cssWidth*dpr)),h=Math.max(1,Math.round(cssHeight*dpr));
+    if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h}
+    gl.viewport(0,0,w,h);return [w,h];
+  }
+  window.addEventListener('resize',resizeCanvas,{passive:true});resizeCanvas();
   const V={
     add:(a,b)=>a.map((v,i)=>v+b[i]), sub:(a,b)=>a.map((v,i)=>v-b[i]),
     mul:(a,s)=>a.map(v=>v*s), dot:(a,b)=>a.reduce((s,v,i)=>s+v*b[i],0),
@@ -100904,11 +100912,25 @@ const Engine = (() => {
     bake('box',[x,y+.28,z],[0,side?Math.PI/2:0,0],[.35,.45,.23],c);
     bake('oct',[x,y+.62,z],[0,0,0],[.13,.15,.13],c);
   }
+  let crowdMeshes=[],crowdSpecs=[];
   for(let side of [-1,1]){
-    for(let i=0;i<12;i++)for(let x=-61;x<62;x+=.57)spectator(x,.35+i*.48,side*(40+i*1.1),false);
-    for(let i=0;i<9;i++)for(let z=-38;z<39;z+=.6)spectator(side*(59+i*1.05),.35+i*.48,z,true);
+    for(let i=0;i<12;i++)for(let x=-61;x<62;x+=.57)crowdSpecs.push([x,.35+i*.48,side*(40+i*1.1),false]);
+    for(let i=0;i<9;i++)for(let z=-38;z<39;z+=.6)crowdSpecs.push([side*(59+i*1.05),.35+i*.48,z,true]);
   }
-  let crowdMesh=upload(batch);batch=[];
+  let crowdCursor=0,crowdScheduled=false;
+  function buildCrowdSlice(){
+    crowdScheduled=false;if(crowdCursor>=crowdSpecs.length)return;
+    batch=[];let stop=Math.min(crowdCursor+180,crowdSpecs.length);
+    for(;crowdCursor<stop;crowdCursor++)spectator(...crowdSpecs[crowdCursor]);
+    if(batch.length)crowdMeshes.push(upload(batch));batch=[];
+    if(crowdCursor<crowdSpecs.length)scheduleCrowdSlice();else crowdSpecs=[];
+  }
+  function scheduleCrowdSlice(){
+    if(crowdScheduled)return;crowdScheduled=true;
+    if(window.requestIdleCallback)window.requestIdleCallback(buildCrowdSlice,{timeout:700});
+    else setTimeout(buildCrowdSlice,0);
+  }
+  batch=[];scheduleCrowdSlice();
   for(let [p,s,c] of [...ledPanels,...floodPanels])block(p,s,c);
   for(let [p,s] of ledPanels){
     block([p[0],.07,p[2]],[s[0]+.015,.06,s[2]+.015],'#61c8d2');
@@ -100920,9 +100942,7 @@ const Engine = (() => {
   function beginScene(eye,at,night,atmos={}){
     globalThis.ModelBridge?.begin();gl.useProgram(prog);
     cameraEye=eye;
-    let dpr=Math.min(devicePixelRatio||1,1.6),w=Math.round(canvas.clientWidth*dpr),h=Math.round(canvas.clientHeight*dpr);
-    if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h}
-    gl.viewport(0,0,w,h);gl.enable(gl.DEPTH_TEST);
+    let [w,h]=resizeCanvas();gl.enable(gl.DEPTH_TEST);
     gl.clearColor(...(night?[.035,.065,.12,1]:[.32,.47,.56,1]));gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
     viewProjection=mm(perspective(atmos.fov||.78,w/h,.15,350),look(eye,at));
     gl.uniformMatrix4fv(uni.vp,false,viewProjection);
@@ -100934,7 +100954,7 @@ const Engine = (() => {
   }
   function frame(eye,at,night,atmos={}){
     beginScene(eye,at,night,atmos);
-    draw(stadium);draw(nets,identity,'#ffffff',8);draw(crowdMesh,identity,'#ffffff',5);
+    draw(stadium);draw(nets,identity,'#ffffff',8);for(let crowd of crowdMeshes)draw(crowd,identity,'#ffffff',5);
     draw(lights,identity,'#ffffff',7);
     for(let x of [-52.2,52.2])for(let z of [-33.7,33.7])
       draw('flag',model([x,1.24,z],[0,x>0?Math.PI:0,0],[.76,.43,1]),'#f5cf38',6);
@@ -100959,7 +100979,7 @@ const Engine = (() => {
     bound=null;lastTint='';lastAccent='';lastSurface=-1;lastMaterial='';lastTexture=undefined;
   }
   function getRenderState(){return {gl,canvas,viewProjection,cameraEye}}
-  return {getRenderState,resumeNative,V,mm,model,transform,draw,shadow,frame,showcaseFrame,rgb,createMesh:upload,releaseMesh,createTexture,releaseTexture,cameraDistance,project};
+  return {getRenderState,resumeNative,resizeCanvas,V,mm,model,transform,draw,shadow,frame,showcaseFrame,rgb,createMesh:upload,releaseMesh,createTexture,releaseTexture,cameraDistance,project};
 })();
 
 </script><script>
@@ -101451,7 +101471,20 @@ globalThis.prepareFaceMorphs=function(T,root){
 globalThis.ModelBridge=(()=>{
   let panelInfo;
   let T,clone,template,renderer,scene,camera,details,kitPanels,units=1,baseY=0,ready=false,failed=false;
-  const rigs=new Map(),queue=new Map(),maps=new Map();
+  const rigs=new Map(),queue=new Map(),pending=new Map(),maps=new Map();
+  let buildScheduled=false;
+  const yieldFrame=()=>new Promise(resolve=>requestAnimationFrame(()=>setTimeout(resolve,0)));
+  function scheduleBuild(){
+    if(buildScheduled||!pending.size||!ready)return;buildScheduled=true;
+    let run=()=>{
+      buildScheduled=false;if(!ready||!pending.size)return;
+      let [key,job]=pending.entries().next().value;pending.delete(key);
+      try{if(!rigs.has(key)){let r=makeRig(job.p.roster,job.team);r.entityId=job.p.id;rigs.set(key,r)}}
+      catch(e){console.warn('Deferred player rig fallback',e)}
+      if(pending.size)scheduleBuild();
+    };
+    if(window.requestIdleCallback)window.requestIdleCallback(run,{timeout:500});else setTimeout(run,16);
+  }
   const roles={texture_8:'socks',texture_5:'eyes',texture_3:'skin',texture_4:'skin',
     texture_6:'jersey',texture_1:'face',texture_7:'shorts',texture_9:'boots',texture_2:'hair'};
   function textureFor(mat,role,a,team,p){
@@ -101697,9 +101730,10 @@ globalThis.ModelBridge=(()=>{
         import('./vendor/three/addons/loaders/GLTFLoader.js'),import('./vendor/three/addons/utils/SkeletonUtils.js')]);
       clone=utils.clone;
       let gltf=await new GLTFLoader().loadAsync(new URL('./assets/models/player_base.glb',document.baseURI).href);
-      template=gltf.scene;template.updateMatrixWorld(true);prepareKitUV(template);
+      template=gltf.scene;await yieldFrame();template.updateMatrixWorld(true);prepareKitUV(template);await yieldFrame();
       try{globalThis.prepareFaceMorphs?.(T,template)}catch(e){console.warn("Face morph preparation unavailable",e)}
-      try{kitPanels=prepareKitPanels(template)}catch(e){console.warn('Kit panels unavailable',e)}
+      await yieldFrame();try{kitPanels=prepareKitPanels(template)}catch(e){console.warn('Kit panels unavailable',e)}
+      await yieldFrame();
       try{details=globalThis.createHeadDetailSystem(T,template)}
       catch(e){console.warn('Procedural head details unavailable',e)}
       let box=new T.Box3().setFromObject(template,true);baseY=box.min.y;units=1.8/(box.max.y-box.min.y);
@@ -101713,8 +101747,8 @@ globalThis.ModelBridge=(()=>{
       scene.add(new T.HemisphereLight(0xfff1df,0xb3c9e0,2.0));
       let key=new T.DirectionalLight(0xfff1df,2.2);key.position.set(-.45,.9,.35);scene.add(key);
       let rim=new T.DirectionalLight(0xc8ddff,1.0);rim.position.set(.55,.4,-.74);scene.add(rim);
-      Engine.resumeNative();ready=true;
-    }catch(e){failed=true;console.warn('GLB unavailable; using procedural players.',e);Engine.resumeNative()}
+      Engine.resumeNative();ready=true;scheduleBuild();
+    }catch(e){failed=true;pending.clear();console.warn('GLB unavailable; using procedural players.',e);Engine.resumeNative()}
   }
   function begin(){queue.clear()}
   function submit(p,team,lod){
@@ -101723,7 +101757,8 @@ globalThis.ModelBridge=(()=>{
     let r=rigs.get(key);
     if(r&&(r.player!==p.roster||r.team.id!==team.id||r.team.kitSource!==team.kitSource||r.team.color!==team.color||r.team.trim!==team.trim||r.team.short!==team.short||r.team.sponsor!==team.sponsor)){dispose(r);rigs.delete(key);r=null}
     try{
-      if(!r){r=makeRig(p.roster,team);rigs.set(key,r)}
+      if(!r){pending.set(key,{p,team,lod});scheduleBuild();return false}
+      pending.delete(key);
       r.entityId=p.id;pose(r,p);queue.set(key,r);return true;
     }catch(e){console.warn('Player rig fallback',e);if(r){dispose(r);rigs.delete(key)}return false}
   }
@@ -104487,6 +104522,7 @@ globalThis.UltimateTeamUI=(()=>{
     if(n==='Camera')settings.camera=v;
     if(n==='Telemetry')setTelemetry(v==='On');
   });
+  globalThis.FC27App={launchMode(cmd){let b=menu.querySelector('[data-cmd="'+String(cmd).replace(/[^a-z]/g,'')+'"]');if(b)b.click()}};
   function setTelemetry(v){telemetry=v;tele.hidden=!v}
   function setDevice(d){if(device!==d){device=d;updatePrompt()}}
   function updatePrompt(){
@@ -104602,7 +104638,8 @@ globalThis.UltimateTeamUI=(()=>{
   PlayStylePopups.setPlayerResolver(id=>players[id]?.roster);
   // Initialize a visible stadium tableau behind the main menu.
   PlayerShowcase.init();
-  start(false);active=false;paused=false;restart=0;show('home');updatePrompt();
+  active=false;paused=false;restart=0;show('home');updatePrompt();
+  if(window.__FC27_PENDING_MODE){let pending=window.__FC27_PENDING_MODE;window.__FC27_PENDING_MODE=null;FC27App.launchMode(pending)}
   requestAnimationFrame(loop);
 })();
 

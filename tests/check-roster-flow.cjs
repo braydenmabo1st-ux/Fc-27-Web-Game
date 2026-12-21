@@ -1,5 +1,5 @@
 const fs=require('node:fs'),vm=require('node:vm'),root=process.argv[2]||require('node:path').resolve(__dirname,'..');
-let listeners={},callbacks=[],pad=null,draws=0,currentSurface=0,currentTint='',surfaceCounts=new Map(),skinTints=new Set(),uniforms={};
+let listeners={},callbacks=[],idleCallbacks=[],pad=null,draws=0,currentSurface=0,currentTint='',surfaceCounts=new Map(),skinTints=new Set(),uniforms={};
 const gl=new Proxy({}, {get(o,k){
   if(k==='getShaderParameter'||k==='getProgramParameter')return ()=>true;
   if(k==='getAttribLocation')return ()=>0;
@@ -14,7 +14,7 @@ const gl=new Proxy({}, {get(o,k){
 }});
 function element(id){
   let html='',events={},items=[];
-  return {id,hidden:false,style:{},dataset:{},classList:{toggle(){}},clientWidth:1280,clientHeight:720,
+  return {id,hidden:false,style:{},dataset:{},classList:{toggle(){}},clientWidth:1280,clientHeight:720,getBoundingClientRect(){return {width:this.clientWidth,height:this.clientHeight}},
     getContext:()=>gl,addEventListener:(n,f)=>events[n]=f,dispatch:(n,e)=>events[n]?.(e),
     set innerHTML(v){html=v;items=[];
       if(id==='menu'){
@@ -32,11 +32,11 @@ let elements={},document={getElementById:id=>elements[id]??=element(id),body:ele
 let testConsole={...console,info(){},table(){}};
 let storage=new Map();
 let ctx=vm.createContext({document,localStorage:{getItem:k=>storage.get(k)||null,setItem:(k,v)=>storage.set(k,v)},console:testConsole,Math,Float32Array,devicePixelRatio:1,
-  location:{protocol:"file:"},navigator:{getGamepads:()=>pad?[pad]:[]},window:{addEventListener:(n,f)=>listeners[n]=f},
-  requestAnimationFrame:f=>callbacks.push(f),Event:class{}});
+  location:{protocol:"file:"},navigator:{getGamepads:()=>pad?[pad]:[]},window:{addEventListener:(n,f)=>listeners[n]=f,requestIdleCallback:f=>idleCallbacks.push(f)},
+  requestAnimationFrame:f=>callbacks.push(f),setTimeout:()=>0,Event:class{}});
 for(let file of ['rosters.js','likeness.js','playstyle-icons.js','playstyle-popups.js','playstyles.js','engine.js','ball-visual.js','footballer-rig.js','tactics.js','players.js','showcase.js','squad.js','officiating.js','goalkeeper.js','player-details.js','player-hud.js','ut-core.js','ut-ui.js','game.js']){
   let src=fs.readFileSync(root+'/'+file,'utf8');
-  if(file==='game.js')src=src.replace("  start(false);active=false;","  mode='kickoff';globalThis.test={pollPad,simulate,start,show,replayView,isReplaying,startTackle,resolveTackle,foul,placeSetPiece,kick,renderPlayer,updateHud,get:()=>({state,paused,active,half,elapsed,teams:[...teams],focus,players,matchSquads,controlsReturn,ball,controlled,charge,charging,pendingShot,settings,referee,advantage,setPiece,goalPause,replayFrames,detailsOpen,subCounts,stats}),beginUT(){let op=UltimateTeam.deck()[0],vs=UltimateTeam.prepareBattle(op.id, 'Beginner' ),n=ROSTERS.length;ROSTERS.push(...vs);teams=[n,n+1];mode='ut';start(false)},setTeams:t=>teams=t,setControl:i=>controlled=i,prime:()=>{resetPositions(0);restart=0;pendingShot=null;clearCharge();modDown=false;keys.clear();setPiece=null;advantage=null;}};\n  start(false);active=false;");
+  if(file==='game.js')src=src.replace("  // Initialize a visible stadium tableau behind the main menu.\n  PlayerShowcase.init();","  mode='kickoff';globalThis.test={pollPad,simulate,start,show,replayView,isReplaying,startTackle,resolveTackle,foul,placeSetPiece,kick,renderPlayer,updateHud,get:()=>({state,paused,active,half,elapsed,teams:[...teams],focus,players,matchSquads,controlsReturn,ball,controlled,charge,charging,pendingShot,settings,referee,advantage,setPiece,goalPause,replayFrames,detailsOpen,subCounts,stats}),beginUT(){let op=UltimateTeam.deck()[0],vs=UltimateTeam.prepareBattle(op.id, 'Beginner' ),n=ROSTERS.length;ROSTERS.push(...vs);teams=[n,n+1];mode='ut';start(false)},setTeams:t=>teams=t,setControl:i=>controlled=i,prime:()=>{resetPositions(0);restart=0;pendingShot=null;clearCharge();modDown=false;keys.clear();setPiece=null;advantage=null;}};\n  PlayerShowcase.init();");
   vm.runInContext(src,ctx,{filename:file,timeout:30000});
 }
 const assert=(v,m)=>{if(!v)throw Error(m)};
@@ -219,6 +219,7 @@ hud.render(S().players[S().controlled],.5,true);
 assert(document.getElementById('charge-fill').style.width==='50%','HUD charge');
 assert(document.getElementById('skill-stars').innerHTML.includes('★'),'HUD skill stars');
 let engine=vm.runInContext('Engine',ctx);
+while(idleCallbacks.length)idleCallbacks.shift()({timeRemaining:()=>20});
 engine.frame([10,24,35],[0,1,0],true,{time:3,energy:1,goal:1,home:'#ff0000',away:'#0000ff',netPoint:[53,1,0],netForce:1});
 for(let surface of [5,6,7,8])assert(surfaceCounts.get(surface)>0,'Stadium batch '+surface);
 assert(uniforms.goalWave===1&&uniforms.netForce===1,'Crowd and net reaction uniforms');

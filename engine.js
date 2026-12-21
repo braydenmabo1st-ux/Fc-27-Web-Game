@@ -3,6 +3,14 @@ const Engine = (() => {
   const canvas=document.getElementById('pitch');
   const gl=canvas.getContext('webgl2',{antialias:true,alpha:false})||canvas.getContext('webgl',{antialias:true,alpha:false});
   if(!gl) throw Error('WebGL is required. Enable hardware acceleration in your browser.');
+  function resizeCanvas(){
+    let dpr=Math.min(window.devicePixelRatio||1,1.6),rect=canvas.getBoundingClientRect();
+    let cssWidth=rect.width||window.innerWidth||640,cssHeight=rect.height||window.innerHeight||360;
+    let w=Math.max(1,Math.round(cssWidth*dpr)),h=Math.max(1,Math.round(cssHeight*dpr));
+    if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h}
+    gl.viewport(0,0,w,h);return [w,h];
+  }
+  window.addEventListener('resize',resizeCanvas,{passive:true});resizeCanvas();
   const V={
     add:(a,b)=>a.map((v,i)=>v+b[i]), sub:(a,b)=>a.map((v,i)=>v-b[i]),
     mul:(a,s)=>a.map(v=>v*s), dot:(a,b)=>a.reduce((s,v,i)=>s+v*b[i],0),
@@ -333,11 +341,25 @@ const Engine = (() => {
     bake('box',[x,y+.28,z],[0,side?Math.PI/2:0,0],[.35,.45,.23],c);
     bake('oct',[x,y+.62,z],[0,0,0],[.13,.15,.13],c);
   }
+  let crowdMeshes=[],crowdSpecs=[];
   for(let side of [-1,1]){
-    for(let i=0;i<12;i++)for(let x=-61;x<62;x+=.57)spectator(x,.35+i*.48,side*(40+i*1.1),false);
-    for(let i=0;i<9;i++)for(let z=-38;z<39;z+=.6)spectator(side*(59+i*1.05),.35+i*.48,z,true);
+    for(let i=0;i<12;i++)for(let x=-61;x<62;x+=.57)crowdSpecs.push([x,.35+i*.48,side*(40+i*1.1),false]);
+    for(let i=0;i<9;i++)for(let z=-38;z<39;z+=.6)crowdSpecs.push([side*(59+i*1.05),.35+i*.48,z,true]);
   }
-  let crowdMesh=upload(batch);batch=[];
+  let crowdCursor=0,crowdScheduled=false;
+  function buildCrowdSlice(){
+    crowdScheduled=false;if(crowdCursor>=crowdSpecs.length)return;
+    batch=[];let stop=Math.min(crowdCursor+180,crowdSpecs.length);
+    for(;crowdCursor<stop;crowdCursor++)spectator(...crowdSpecs[crowdCursor]);
+    if(batch.length)crowdMeshes.push(upload(batch));batch=[];
+    if(crowdCursor<crowdSpecs.length)scheduleCrowdSlice();else crowdSpecs=[];
+  }
+  function scheduleCrowdSlice(){
+    if(crowdScheduled)return;crowdScheduled=true;
+    if(window.requestIdleCallback)window.requestIdleCallback(buildCrowdSlice,{timeout:700});
+    else setTimeout(buildCrowdSlice,0);
+  }
+  batch=[];scheduleCrowdSlice();
   for(let [p,s,c] of [...ledPanels,...floodPanels])block(p,s,c);
   for(let [p,s] of ledPanels){
     block([p[0],.07,p[2]],[s[0]+.015,.06,s[2]+.015],'#61c8d2');
@@ -349,9 +371,7 @@ const Engine = (() => {
   function beginScene(eye,at,night,atmos={}){
     globalThis.ModelBridge?.begin();gl.useProgram(prog);
     cameraEye=eye;
-    let dpr=Math.min(devicePixelRatio||1,1.6),w=Math.round(canvas.clientWidth*dpr),h=Math.round(canvas.clientHeight*dpr);
-    if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h}
-    gl.viewport(0,0,w,h);gl.enable(gl.DEPTH_TEST);
+    let [w,h]=resizeCanvas();gl.enable(gl.DEPTH_TEST);
     gl.clearColor(...(night?[.035,.065,.12,1]:[.32,.47,.56,1]));gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
     viewProjection=mm(perspective(atmos.fov||.78,w/h,.15,350),look(eye,at));
     gl.uniformMatrix4fv(uni.vp,false,viewProjection);
@@ -363,7 +383,7 @@ const Engine = (() => {
   }
   function frame(eye,at,night,atmos={}){
     beginScene(eye,at,night,atmos);
-    draw(stadium);draw(nets,identity,'#ffffff',8);draw(crowdMesh,identity,'#ffffff',5);
+    draw(stadium);draw(nets,identity,'#ffffff',8);for(let crowd of crowdMeshes)draw(crowd,identity,'#ffffff',5);
     draw(lights,identity,'#ffffff',7);
     for(let x of [-52.2,52.2])for(let z of [-33.7,33.7])
       draw('flag',model([x,1.24,z],[0,x>0?Math.PI:0,0],[.76,.43,1]),'#f5cf38',6);
@@ -388,5 +408,5 @@ const Engine = (() => {
     bound=null;lastTint='';lastAccent='';lastSurface=-1;lastMaterial='';lastTexture=undefined;
   }
   function getRenderState(){return {gl,canvas,viewProjection,cameraEye}}
-  return {getRenderState,resumeNative,V,mm,model,transform,draw,shadow,frame,showcaseFrame,rgb,createMesh:upload,releaseMesh,createTexture,releaseTexture,cameraDistance,project};
+  return {getRenderState,resumeNative,resizeCanvas,V,mm,model,transform,draw,shadow,frame,showcaseFrame,rgb,createMesh:upload,releaseMesh,createTexture,releaseTexture,cameraDistance,project};
 })();

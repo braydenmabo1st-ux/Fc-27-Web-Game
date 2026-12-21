@@ -3,7 +3,20 @@
 globalThis.ModelBridge=(()=>{
   let panelInfo;
   let T,clone,template,renderer,scene,camera,details,kitPanels,units=1,baseY=0,ready=false,failed=false;
-  const rigs=new Map(),queue=new Map(),maps=new Map();
+  const rigs=new Map(),queue=new Map(),pending=new Map(),maps=new Map();
+  let buildScheduled=false;
+  const yieldFrame=()=>new Promise(resolve=>requestAnimationFrame(()=>setTimeout(resolve,0)));
+  function scheduleBuild(){
+    if(buildScheduled||!pending.size||!ready)return;buildScheduled=true;
+    let run=()=>{
+      buildScheduled=false;if(!ready||!pending.size)return;
+      let [key,job]=pending.entries().next().value;pending.delete(key);
+      try{if(!rigs.has(key)){let r=makeRig(job.p.roster,job.team);r.entityId=job.p.id;rigs.set(key,r)}}
+      catch(e){console.warn('Deferred player rig fallback',e)}
+      if(pending.size)scheduleBuild();
+    };
+    if(window.requestIdleCallback)window.requestIdleCallback(run,{timeout:500});else setTimeout(run,16);
+  }
   const roles={texture_8:'socks',texture_5:'eyes',texture_3:'skin',texture_4:'skin',
     texture_6:'jersey',texture_1:'face',texture_7:'shorts',texture_9:'boots',texture_2:'hair'};
   function textureFor(mat,role,a,team,p){
@@ -249,9 +262,10 @@ globalThis.ModelBridge=(()=>{
         import('./vendor/three/addons/loaders/GLTFLoader.js'),import('./vendor/three/addons/utils/SkeletonUtils.js')]);
       clone=utils.clone;
       let gltf=await new GLTFLoader().loadAsync(new URL('./assets/models/player_base.glb',document.baseURI).href);
-      template=gltf.scene;template.updateMatrixWorld(true);prepareKitUV(template);
+      template=gltf.scene;await yieldFrame();template.updateMatrixWorld(true);prepareKitUV(template);await yieldFrame();
       try{globalThis.prepareFaceMorphs?.(T,template)}catch(e){console.warn("Face morph preparation unavailable",e)}
-      try{kitPanels=prepareKitPanels(template)}catch(e){console.warn('Kit panels unavailable',e)}
+      await yieldFrame();try{kitPanels=prepareKitPanels(template)}catch(e){console.warn('Kit panels unavailable',e)}
+      await yieldFrame();
       try{details=globalThis.createHeadDetailSystem(T,template)}
       catch(e){console.warn('Procedural head details unavailable',e)}
       let box=new T.Box3().setFromObject(template,true);baseY=box.min.y;units=1.8/(box.max.y-box.min.y);
@@ -265,8 +279,8 @@ globalThis.ModelBridge=(()=>{
       scene.add(new T.HemisphereLight(0xfff1df,0xb3c9e0,2.0));
       let key=new T.DirectionalLight(0xfff1df,2.2);key.position.set(-.45,.9,.35);scene.add(key);
       let rim=new T.DirectionalLight(0xc8ddff,1.0);rim.position.set(.55,.4,-.74);scene.add(rim);
-      Engine.resumeNative();ready=true;
-    }catch(e){failed=true;console.warn('GLB unavailable; using procedural players.',e);Engine.resumeNative()}
+      Engine.resumeNative();ready=true;scheduleBuild();
+    }catch(e){failed=true;pending.clear();console.warn('GLB unavailable; using procedural players.',e);Engine.resumeNative()}
   }
   function begin(){queue.clear()}
   function submit(p,team,lod){
@@ -275,7 +289,8 @@ globalThis.ModelBridge=(()=>{
     let r=rigs.get(key);
     if(r&&(r.player!==p.roster||r.team.id!==team.id||r.team.kitSource!==team.kitSource||r.team.color!==team.color||r.team.trim!==team.trim||r.team.short!==team.short||r.team.sponsor!==team.sponsor)){dispose(r);rigs.delete(key);r=null}
     try{
-      if(!r){r=makeRig(p.roster,team);rigs.set(key,r)}
+      if(!r){pending.set(key,{p,team,lod});scheduleBuild();return false}
+      pending.delete(key);
       r.entityId=p.id;pose(r,p);queue.set(key,r);return true;
     }catch(e){console.warn('Player rig fallback',e);if(r){dispose(r);rigs.delete(key)}return false}
   }
