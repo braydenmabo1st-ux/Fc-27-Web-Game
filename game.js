@@ -1019,7 +1019,11 @@
     $('details-chip').textContent=device==='pad'?'R3 · Player details':'Tab / V · Player details';
   }
   const playKeys=new Set(['KeyW','KeyA','KeyS','KeyD','ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Space','KeyK','KeyE','KeyF','KeyL','KeyC','KeyQ','KeyZ','KeyB','KeyN','KeyR','ShiftLeft','ShiftRight']);
+  const editingTarget=el=>!!el&&(el.isContentEditable||['INPUT','TEXTAREA','SELECT'].includes(el.tagName));
+  const editingEvent=e=>editingTarget(e.target)||editingTarget(document.activeElement);
+  document.addEventListener('focusin',e=>{if(editingEvent(e)){keys.clear();coopKeys.clear();clearCharge();coopCharge=null;padMove=[0,0];coopMove=[0,0]}},true);
   window.addEventListener('keydown',e=>{
+    if(editingEvent(e)){if(e.target.closest?.('#account-dialog'))e.stopPropagation();return}
     if(PlayerShowcase.key(e))return;
     if((e.code==='Tab'||e.code==='KeyV')&&(detailAvailable()||detailsOpen)){e.preventDefault();if(!e.repeat)toggleDetails();return}
     if(detailsOpen&&(e.code==='Escape'||state!=='match'||['PageUp','PageDown'].includes(e.code))){
@@ -1064,7 +1068,7 @@
       else navigate(['ArrowUp','KeyW','ArrowLeft','KeyA'].includes(e.code)?-1:1);
     }
   });
-  window.addEventListener('keyup',e=>{coopKeys.delete(e.code);if(coopActions[e.code])coopAction(coopActions[e.code],e.code,false);keys.delete(e.code);endCharge(e.code);if(e.code==='KeyQ')modEnd()});
+  window.addEventListener('keyup',e=>{if(editingEvent(e)){e.stopPropagation();return}coopKeys.delete(e.code);if(coopActions[e.code])coopAction(coopActions[e.code],e.code,false);keys.delete(e.code);endCharge(e.code);if(e.code==='KeyQ')modEnd()});
   window.addEventListener('pointerdown',e=>{
     if(state==='match'&&e.button===0&&!e.target.closest('button')){setDevice('keyboard');beginCharge('shot','mouse')}
     if(state==='match'&&e.button===2&&!e.target.closest('button')){e.preventDefault?.();setDevice('keyboard');startTackle('stand')}
@@ -1074,6 +1078,7 @@
   window.addEventListener('pointermove',e=>{if(e.movementX||e.movementY)setDevice('keyboard')});
   window.addEventListener('blur',()=>{coopKeys.clear();coopCharge=null;keys.clear();clearCharge();modDown=false;if(state==='match')backAction()});
   function pollPad(dt){
+    if(editingTarget(document.activeElement))return true;
     let pads=connectedPads();notePads(pads);let p=mode==='coop'&&coopPad==='first'&&state==='match'?null:pads[0];
     if(!p){if(chargeSource.startsWith('pad'))clearCharge();padMove=[0,0];padSprint=false;padFine=false;padSpecial=false;padStrafe=false;padStick=[0,0];padPrev=[];return}
     let b=i=>!!p.buttons[i]?.pressed,axis=i=>Math.abs(p.axes[i]||0)>.15?p.axes[i]:0;
