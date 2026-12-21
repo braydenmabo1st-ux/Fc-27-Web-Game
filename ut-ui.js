@@ -44,9 +44,10 @@ globalThis.UltimateTeamUI=(()=>{
   }
   function nav(){
     return '<header class="ut-header"><div class="ut-brand">'+UltimateTeamIconRenderer.svg()+'<div><small>FC 27</small><b>Ultimate Team</b></div></div>'+
-      '<div class="ut-wallet">'+ut().coins.toLocaleString()+' <small>COINS</small><span class="ut-token-wallet">◈ '+ut().squadBattleTokens+' <small>SB TOKENS</small></span></div>'+btn('Exit','exit')+'</header>'+
-      '<nav class="ut-nav">'+[['hub','Club'],['squad','Squad'],['store','Packs'],['tokens','Token Store'],['battles','Squad Battles']].map(([p,n])=>btn(n,'nav',p,page===p?'selected':'')).join('')+'</nav>';
+      '<div class="ut-wallet">'+ut().coins.toLocaleString()+' <small>COINS</small><span class="ut-token-wallet">◈ '+ut().squadBattleTokens+' <small>SB TOKENS</small></span><span>✦ '+(ut().sp||0)+' <small>SP</small></span></div>'+btn('Account','account')+btn('Exit','exit')+'</header>'+
+      '<nav class="ut-nav">'+[['hub','Club'],['squad','Squad'],['store','Packs'],['tokens','Token Store'],['pass','Season Pass'],['battles','Squad Battles']].map(([p,n])=>btn(n,'nav',p,page===p?'selected':'')).join('')+'</nav>';
   }
+  function seasonPass(){let rows=UltimateTeam.seasonTrack(),promos=UltimateTeam.promoCatalog(),level=Math.min(30,Math.floor((ut().sp||0)/100));return '<section class="ut-panel"><small>SEASON PROGRESSION</small><h1>Season Pass</h1><p>✦ '+(ut().sp||0)+' SP · Level '+level+' / 30</p><div class="ut-rank"><div><i style="width:'+((ut().sp%100))+'%"></i></div></div><h2>AI promo draft · offline curated</h2><div class="ut-season-promos">'+promos.map(p=>'<article><b>'+esc(p.name)+'</b><small>'+esc(p.tag)+' · '+p.overall+' OVR · '+esc(p.playstylePlus)+'+</small><p>'+esc(p.lore)+'</p></article>').join('')+'</div><div class="ut-season-track">'+rows.map(r=>'<article><b>LEVEL '+r.level+'</b><small>'+r.sp+' SP</small><p>Free: '+(r.free.type==='promo'?promos[r.free.index].name:r.free.type==='coins'?r.free.amount+' Coins':r.free.type==='tokens'?r.free.amount+' Tokens':r.free.pack+' Pack')+'</p><p>Club: '+(r.club.pack||r.club.amount)+' '+(r.club.type==='pack'?'Pack':'Coins')+'</p>'+btn(ut().seasonPassClaims.includes(r.level+':free')?'Claimed':'Claim Free','claimpass',r.level)+btn(ut().seasonPassClaims.includes(r.level+':club')?'Claimed':'Claim Club','claimpassclub',r.level)+'</article>').join('')+'</div></section>'}
   function hub(){
     return '<section class="ut-hero"><div><small>YOUR CLUB</small><h1>Ultimate Team</h1><p>Build your XI, open packs and earn rewards in Squad Battles.</p><div class="ut-actions">'+btn('Play Squad Battles','nav','battles','primary')+btn('Manage squad','nav','squad')+'</div></div><div class="ut-hero-mark">'+UltimateTeamIconRenderer.svg()+'</div></section>'+
       '<div class="ut-grid-two"><section class="ut-panel"><h2>Weekly rank</h2>'+rankBar()+'</section><section class="ut-panel"><h2>Club storage</h2><p>'+ut().inventory.length+' items · '+Object.values(ut().packTokens).reduce((a,b)=>a+b,0)+' reward packs</p>'+
@@ -135,7 +136,7 @@ globalThis.UltimateTeamUI=(()=>{
   }
   function render(focus=true){
     let root=$('ut-shell');root.hidden=false;
-    let content=page==='hub'?hub():page==='squad'?squad():page==='management'?management():page==='club'?club():page==='store'?store():page==='tokens'?tokenStore():page==='battles'?battles():page==='reveal'?revealPage():page==='results'?results():'';
+    let content=page==='hub'?hub():page==='squad'?squad():page==='management'?management():page==='club'?club():page==='store'?store():page==='tokens'?tokenStore():page==='pass'?seasonPass():page==='battles'?battles():page==='reveal'?revealPage():page==='results'?results():'';
     root.innerHTML='<div class="ut-wrap">'+nav()+(notice?'<div role="status" class="ut-notice">'+esc(notice)+'</div>':'')+content+'</div>';
     if(focus)root.focus({preventScroll:true});
     if(walkoutPending){
@@ -160,6 +161,7 @@ globalThis.UltimateTeamUI=(()=>{
       if(cmd==='nav'){if(value==='club'){duplicateOnly=false;query='';tierFilter='all'}if(value==='battles'){battlesTab='scouting';selectedOpponent=''}navigate(value);return}
       if(cmd==='duplicates'){duplicateOnly=true;query='';tierFilter='all';navigate('club');return}
       if(cmd==='exit'){close();callbacks.exit?.();return}
+      if(cmd==='account'){AccountUI.open();return}
       if(cmd==='manage'){navigate('management');return}
       if(cmd==='selectslot'){selectedSlot=+value;page='squad';render();return}
       if(cmd==='btab'){battlesTab=value;page='battles';allRewardsOpen=false;render();return}
@@ -180,6 +182,7 @@ globalThis.UltimateTeamUI=(()=>{
       }
       if(cmd==='refresh'){UltimateTeam.refresh();selectedOpponent='';notice='Opponent deck refreshed'}
       if(cmd==='claim-daily'){let reward=UltimateTeam.claimDaily();notice=reward?'Previous day rewards claimed · '+reward.coins+' coins · '+reward.tokens+' Squad Battle Tokens':'No previous day rewards to claim'}
+      if(cmd==='claimpass'||cmd==='claimpassclub'){if(!UltimateTeam.claimSeason(+value,cmd==='claimpassclub'))throw Error('Reach this Season Pass level before claiming');page='pass'}
       if(cmd==='battle'){let teams=UltimateTeam.prepareBattle(value,difficulty);close();callbacks.battle(teams,difficulty);return}
       if(cmd==='toggleview'){squadView=value;page='squad'}
       if(cmd==='build'){if(!UltimateTeam.buildSquad(builderPreset,builderCap))throw Error('Not enough eligible unique players to build this XI');selectedSlot=0;page='squad';notice='Squad built and saved'}

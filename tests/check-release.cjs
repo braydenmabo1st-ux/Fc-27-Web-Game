@@ -53,7 +53,7 @@ const delay=n=>new Promise(r=>setTimeout(r,n));
   await key('keyUp','Shift','ShiftLeft',16);await key('keyUp','w','KeyW',87);
   await key('keyDown','Escape','Escape',27);await key('keyUp','Escape','Escape',27);await delay(150);
   if(await ev("!!document.querySelector('#menu [data-cmd=leave]')"))await click('[data-cmd=leave]');result.returned=await ev("!document.querySelector('#ut-shell').hidden||document.querySelector('#menu').textContent.includes('Ultimate Team')");
-  result.persisted=await ev("JSON.parse(localStorage.getItem('fc27-ultimate-team-v1')).inventory.length");
+  result.persisted=await ev("JSON.parse(localStorage.getItem('fc27-ultimate-team-v1-guest')).inventory.length");
   result.errors=errors;fs.writeFileSync(path.join(project,'validation','ut-browser.json'),JSON.stringify(result,null,2));console.log(JSON.stringify(result));ws.close();
   if(!result.modes||!result.kickoff||!result.coop||!result.walkout||result.gold!==5||result.slots.xi!==11||result.slots.subs!==7||result.slots.reserves!==5||result.management.formation!=='4-3-3'||result.management.manager!=='mgr:spain'||result.management.unique!==23||!result.club||!result.preview||!result.restored||result.tokenStore.offers!==5||result.tokenReveal!==5||result.ranks.nodes!==12||result.allRewards!==12||result.opponents.selectors!==4||result.opponents.resetDisabled!==true||result.opponents.play!==1||result.match.rigs!==22||result.match.bones!==22||!result.returned||errors.length)process.exitCode=1;
 })().catch(e=>{console.error(e);process.exitCode=1}).finally(()=>{server.kill();chrome.kill()});

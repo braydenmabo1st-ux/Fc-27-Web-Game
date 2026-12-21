@@ -413,7 +413,7 @@
     if(elapsed>=settings.minutes*60&&half===1){
       half=2;direction=-1;resetPositions(1);restart=1.4;announce('HALF TIME · SECOND HALF');return;
     }
-    if(elapsed>=settings.minutes*120){active=false;paused=false;if(mode==='ut'){let reward=UltimateTeam.finish(score);show('home');UltimateTeamUI.finish(reward)}else{paused=true;show('full')}return}
+    if(elapsed>=settings.minutes*120){active=false;paused=false;if(mode==='ut'){let reward=UltimateTeam.finish(score);show('home');UltimateTeamUI.finish(reward)}else{let reward=UltimateTeam.awardMatch(score,settings.difficulty);stats.economy=reward;paused=true;show('full')}return}
     if(pendingShot){
       pendingShot.delay-=dt;
       if(pendingShot.delay<=0){
@@ -883,7 +883,7 @@
     if(s==='subs')html=subView();
     if(s==='full'){
       let total=stats[0].possession+stats[1].possession||1;
-      html='<section class="panel modal">'+title('MATCH REPORT','Full time')+'<div class="score" style="font-size:24px;padding:18px">'+(ROSTERS[teams[0]].displayId||ROSTERS[teams[0]].id)+' <b>'+score[0]+' : '+score[1]+'</b> '+(ROSTERS[teams[1]].displayId||ROSTERS[teams[1]].id)+'</div>'+
+      html='<section class="panel modal">'+title('MATCH REPORT','Full time')+'<div class="score" style="font-size:24px;padding:18px">'+(ROSTERS[teams[0]].displayId||ROSTERS[teams[0]].id)+' <b>'+score[0]+' : '+score[1]+'</b> '+(ROSTERS[teams[1]].displayId||ROSTERS[teams[1]].id)+'</div><p>+'+(stats.economy?.coins||0)+' Coins · +'+(stats.economy?.sp||0)+' Season XP</p>'+
         ['Possession','Shots','Passes','Tackles'].map((n,i)=>{
           let v=i===0?stats.map(t=>Math.round(t.possession/total*100)+'%'):stats.map(t=>t[['','shots','passes','tackles'][i]]);
           return '<div class="statrow"><b>'+v[0]+'</b><span>'+n+'</span><b>'+v[1]+'</b></div>';

@@ -10,6 +10,7 @@
 
 .mode-options{display:grid;gap:10px}.mode-choice{display:flex;justify-content:space-between;align-items:center;gap:10px;min-height:62px}.mode-choice strong{font-size:21px;letter-spacing:-.5px}.mode-choice small{font-size:11px;font-weight:600;opacity:.85}.home-tools{display:flex;gap:8px;margin-top:16px}.home-tools button{padding:8px 12px;font-size:12px}
 body:not(.playing):has(.home) #vignette{background:linear-gradient(90deg,#07100ee0 0%,#08110d9c 37%,#07100d2b 100%),radial-gradient(ellipse at 65% 40%,transparent 38%,#0710147a 100%)}body:not(.playing):has(.home)::before{content:"";position:fixed;inset:0;z-index:1;pointer-events:none;background:radial-gradient(ellipse at 72% 22%,#d4be5a14,transparent 38%),radial-gradient(ellipse at 78% 72%,#5ac97013,transparent 44%);animation:homeStadiumGlow 14s ease-in-out infinite alternate}@keyframes homeStadiumGlow{from{opacity:.55;transform:scale(1)}to{opacity:1;transform:scale(1.04)}}.home .ut-entry{transform:translateY(0);transition:transform .16s ease,background .16s ease,border-color .16s ease,box-shadow .16s ease}.home .ut-entry:hover,.home .ut-entry:focus-visible,.home .ut-entry.focus{transform:translateY(-2px)}.home .mode-options{gap:12px}.home-tools{padding-top:12px;border-top:1px solid #ffffff18}
+ .account-open{position:fixed;z-index:100;right:18px;top:16px;padding:9px 14px;border:1px solid #bd995a;border-radius:5px;background:#101a20;color:#fff;font-weight:800;cursor:pointer}.account-card{min-width:min(520px,88vw);padding:24px;background:#101a20;color:#f5f3e9;border:1px solid #b89b5a;border-radius:12px}.account-card label{display:grid;gap:6px;margin:12px 0}.account-card input{padding:10px;background:#19272d;color:white;border:1px solid #536168;border-radius:4px}.account-card button,.account-import{padding:9px 12px;background:#283940;color:white;border:1px solid #75878a;border-radius:4px;cursor:pointer}.account-actions{display:flex;flex-wrap:wrap;gap:8px}.account-note{font-size:12px;opacity:.75}.account-close{float:right}.account-card::backdrop{background:#020609bb}.ut-season-track,.ut-season-promos{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin:16px 0}.ut-season-track article,.ut-season-promos article{padding:13px;border:1px solid #526068;border-radius:8px;background:#18262c}.ut-season-track article p,.ut-season-promos article p{font-size:12px}.ut-season-track article button{margin:3px;padding:5px 8px}
 
 </style><style>
 #menu.controls-view{z-index:10;background:#071416b8;pointer-events:auto}
@@ -189,7 +190,7 @@ body:not(.playing) .panel.home{width:min(790px,94vw)}.home .mode-options{display
 .ut-cap-badge{display:inline-block;margin-left:7px;padding:3px 6px;border:1px solid #dfb64d;border-radius:3px;color:#ffd76a;font-size:8px;font-weight:900;letter-spacing:.6px;vertical-align:middle}.ut-battle-telemetry>button:disabled,.ut-opponent-choice:disabled{opacity:.48;cursor:not-allowed;border-color:#ffffff24!important}.ut-opponent-choice.bad{border-left:3px solid #7c8b84!important}.ut-opponent-choice.ok{border-left:3px solid #7ca7bf!important}.ut-opponent-choice.decent{border-left:3px solid #a6bf69!important}.ut-opponent-choice.hard{border-left:3px solid #d9a34e!important}.ut-points-preview{display:block;color:#c7d0ca;font-size:9px!important;letter-spacing:0!important;line-height:1.45}.controls-panel.dribble-guide{width:min(960px,94vw)}.dribble-guide>p{margin:9px 0 15px;font-size:12px}.dribble-moves{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin-bottom:14px}.dribble-moves article{padding:12px;background:#0b1618;border:1px solid #ffffff20;border-radius:6px}.dribble-moves article>small{color:#e4cf7d;font-size:8px;letter-spacing:1px;font-weight:900}.dribble-moves h3{margin:5px 0 8px;font-size:15px}.dribble-moves article>div{display:flex;justify-content:space-between;gap:8px;padding:4px 0;border-top:1px solid #ffffff12;font-size:10px}.dribble-moves article>div span{color:#aebbb4}.dribble-moves article>div b{text-align:right;color:#c5ee83}.dribble-moves article>p{margin-top:7px;font-size:10px}@media(max-width:650px){.dribble-moves{grid-template-columns:1fr}}
 
 </style></head>
-<body><div id="ut-shell" tabindex="-1" aria-label="Ultimate Team" hidden></div><canvas id="pitch" aria-label="Live 3D soccer stadium"></canvas>
+<body><button class="account-open" data-account-open>Account / Save</button><div id="ut-shell" tabindex="-1" aria-label="Ultimate Team" hidden></div><canvas id="pitch" aria-label="Live 3D soccer stadium"></canvas>
 <div id="vignette"></div><div id="brand"><b>FC<span>27</span></b><small>ULTIMATE TEAM / CLUB</small></div>
 <div id="prompt"></div><main id="menu"><section class="panel home"><div class="eyebrow">EA SPORTS · FC 27</div><h1>It’s Your<br>Game.</h1><p>Choose how you want to play.</p><div class="mode-options"><button class="primary ut-entry" data-boot-mode="utopen"><span class="ut-entry-icon">◈</span><span><strong>Ultimate Team</strong><small>Build your club</small></span></button><button class="primary ut-entry" data-boot-mode="kickoff"><span class="ut-entry-icon kickoff-icon">⚽</span><span><strong>Kickoff</strong><small>Classic match</small></span></button><button class="primary ut-entry" data-boot-mode="coop"><span class="ut-entry-icon coop-icon">⌘</span><span><strong>Co-op</strong><small>Play with a friend</small></span></button></div><div class="home-tools"><button data-boot-mode="controls">Controls</button><button data-boot-mode="settings">Settings</button></div></section></main><div id="hud" hidden><div id="hud-content"></div><button class="hud-controls" data-hud-controls>Controls</button></div><div id="telemetry" hidden></div>
 <div id="coop-live" role="status" hidden></div>
@@ -103039,6 +103040,30 @@ const PlayerHud=(()=>{
 })();
 
 </script><script>
+// Static-site-safe local profiles. No credentials are transmitted or stored.
+globalThis.AccountStore=(()=>{
+  const key='fc27-active-profile-v1';let profile;
+  try{profile=JSON.parse(localStorage.getItem(key)||'null')}catch{}
+  if(!profile||typeof profile.id!=='string')profile={id:'guest',name:'Guest',email:'',guest:true};
+  function save(){localStorage.setItem(key,JSON.stringify(profile))}
+  function activate(name,email,guest=false){let identity=guest?'guest':String(email||name).trim().toLowerCase();if(!identity)throw Error('Enter a username or email');let id=guest?'guest':'local-'+[...identity].reduce((n,c)=>(n*31+c.charCodeAt(0))>>>0,7).toString(16);profile={id,name:String(name||'Guest').trim()||'Guest',email:String(email||'').trim(),guest};save();return profile}
+  async function sync(){let adapter=globalThis.AccountCloudAdapter;if(!adapter)return {ok:false,offline:true,message:'Local save is active; no cloud adapter configured'};let local=UltimateTeam.exportSave(),remote=await adapter.load(profile.id);if(remote&&remote.updatedAt>local.updatedAt)UltimateTeam.importSave(remote);else if(local)await adapter.save(profile.id,local);return {ok:true}}
+  return {current:()=>profile,activate,signOut(){profile={id:'guest',name:'Guest',email:'',guest:true};save();return profile},sync,cloudConfigured:()=>!!globalThis.AccountCloudAdapter};
+})();
+
+</script><script>
+// Static-site-safe local profiles. No credentials are transmitted or stored.
+globalThis.AccountStore=(()=>{
+  const key='fc27-active-profile-v1';let profile;
+  try{profile=JSON.parse(localStorage.getItem(key)||'null')}catch{}
+  if(!profile||typeof profile.id!=='string')profile={id:'guest',name:'Guest',email:'',guest:true};
+  function save(){localStorage.setItem(key,JSON.stringify(profile))}
+  function activate(name,email,guest=false){let identity=guest?'guest':String(email||name).trim().toLowerCase();if(!identity)throw Error('Enter a username or email');let id=guest?'guest':'local-'+[...identity].reduce((n,c)=>(n*31+c.charCodeAt(0))>>>0,7).toString(16);profile={id,name:String(name||'Guest').trim()||'Guest',email:String(email||'').trim(),guest};save();return profile}
+  async function sync(){let adapter=globalThis.AccountCloudAdapter;if(!adapter)return {ok:false,offline:true,message:'Local save is active; no cloud adapter configured'};let local=UltimateTeam.exportSave(),remote=await adapter.load(profile.id);if(remote&&remote.updatedAt>local.updatedAt)UltimateTeam.importSave(remote);else if(local)await adapter.save(profile.id,local);return {ok:true}}
+  return {current:()=>profile,activate,signOut(){profile={id:'guest',name:'Guest',email:'',guest:true};save();return profile},sync,cloudConfigured:()=>!!globalThis.AccountCloudAdapter};
+})();
+
+</script><script>
 // Local Ultimate Team progression. Player identities always resolve to the existing roster.
 globalThis.UltimateTeam=(()=>{
   const leagues={"Premier League":"premier_league","La Liga":"laliga",Bundesliga:"bundesliga",International:"international"};
@@ -103096,7 +103121,7 @@ globalThis.UltimateTeam=(()=>{
   ];
   const related={CB:['CDM','LB','RB'],LB:['LWB','CB','LM'],RB:['RWB','CB','RM'],CDM:['CM','CB','CAM'],CM:['CDM','CAM','LM','RM'],CAM:['CM','CF','LW','RW'],LM:['LW','CM','LB'],RM:['RW','CM','RB'],ST:['CF','LW','RW'],CF:['ST','CAM'],RW:['RM','CF','ST']};
   function fitsPosition(card,role){let positions=[card?.position,...(card?.player?.alternatePositions||card?.player?.altPositions||[])].filter(Boolean);return positions.some(pos=>pos===role||(related[role]||[]).includes(pos)||(related[pos]||[]).includes(role))}
-  const storageKey='fc27-ultimate-team-v1';
+  let storageKey='fc27-ultimate-team-v1-'+(globalThis.AccountStore?.current().id||'guest');
   const pool=new Map(), byTier={bronze:[],silver:[],gold:[]};
   let state=null,session=null,importStatus='Local roster pool';
   const tier=ovr=>ovr<=64?'bronze':ovr<=74?'silver':'gold';
@@ -103142,7 +103167,7 @@ globalThis.UltimateTeam=(()=>{
     return out;
   }
   function fresh(){
-    let s={version:1,week:week(),cycleKey:localDay(),dailyPoints:0,dailyMatches:0,pendingDailyClaim:null,coins:3000,points:0,claimed:[],claimedRanks:['bronze_3'],previewedRanks:[],highestRank:'bronze_3',matchesPlayed:0,squadBattleTokens:1,inventory:[],squad:[],formation:'4-2-3-1',managerId:'mgr:england',serial:0,deckRevision:0,played:[],packTokens:{bronze:1,silver:0,gold:0,players:0,elite:0}};
+    let s={version:1,week:week(),cycleKey:localDay(),dailyPoints:0,dailyMatches:0,pendingDailyClaim:null,sp:0,seasonPassClaims:[],updatedAt:Date.now(),coins:3000,points:0,claimed:[],claimedRanks:['bronze_3'],previewedRanks:[],highestRank:'bronze_3',matchesPlayed:0,squadBattleTokens:1,inventory:[],squad:[],formation:'4-2-3-1',managerId:'mgr:england',serial:0,deckRevision:0,played:[],packTokens:{bronze:1,silver:0,gold:0,players:0,elite:0}};
     let candidates=[...pool.values()].filter(c=>c.overall>=65&&c.overall<=78);
     let starters=lineup(candidates,rng(27),11,slots);
     let extras=lineup(candidates.filter(c=>!starters.some(x=>x.playerId===c.playerId)),rng(71),12,benchRoles.concat(['CM','ST','CB','RW','CDM']));
@@ -103162,18 +103187,26 @@ globalThis.UltimateTeam=(()=>{
     let rankIds=new Set(SQUAD_BATTLES_RANKS.map(r=>r.id)),points=currentWeek?n(s.points):0,rankMigration=currentWeek&&!Array.isArray(s.claimedRanks),weekReward=currentWeek?0:1;
     let rankIndex=SQUAD_BATTLES_RANKS.reduce((a,r,i)=>points>=r.minPoints?i:a,0),highest=currentWeek&&rankIds.has(s.highestRank)?s.highestRank:SQUAD_BATTLES_RANKS[rankIndex].id;
     let sameDay=s.cycleKey===localDay(),pendingDailyClaim=s.pendingDailyClaim||(!sameDay&&n(s.dailyMatches)?{cycleKey:s.cycleKey,points:n(s.dailyPoints),matches:n(s.dailyMatches),coins:Math.floor(n(s.dailyPoints)/10),tokens:Math.floor(n(s.dailyPoints)/500),packs:n(s.dailyMatches)?['bronze']:[]}:null);
-    return {version:1,week:week(),cycleKey:localDay(),dailyPoints:sameDay?n(s.dailyPoints):0,dailyMatches:sameDay?n(s.dailyMatches):0,pendingDailyClaim,coins:n(s.coins),points,claimed:currentWeek&&Array.isArray(s.claimed)?s.claimed.filter(x=>typeof x==='string'):[],
+    return {version:1,week:week(),cycleKey:localDay(),dailyPoints:sameDay?n(s.dailyPoints):0,dailyMatches:sameDay?n(s.dailyMatches):0,pendingDailyClaim,sp:n(s.sp),seasonPassClaims:Array.isArray(s.seasonPassClaims)?s.seasonPassClaims.filter(x=>/^([1-9]|[12]\d|30):(free|club)$/.test(String(x))):[],updatedAt:n(s.updatedAt)||Date.now(),coins:n(s.coins),points,claimed:currentWeek&&Array.isArray(s.claimed)?s.claimed.filter(x=>typeof x==='string'):[],
       inventory,squad,formation:formationData[s.formation]?s.formation:'4-2-3-1',managerId:managers.some(m=>m.id===s.managerId)?s.managerId:'mgr:england',
       claimedRanks:currentWeek&&Array.isArray(s.claimedRanks)?s.claimedRanks.filter(x=>rankIds.has(x)):['bronze_3'],previewedRanks:currentWeek&&Array.isArray(s.previewedRanks)?s.previewedRanks.filter(x=>rankIds.has(x)):[],highestRank:highest,
       matchesPlayed:currentWeek&&sameDay?Math.min(12,n(s.matchesPlayed??s.played?.length)):0,squadBattleTokens:n(s.squadBattleTokens)+weekReward+(rankMigration?1:0),
       serial:Math.max(n(s.serial),...inventory.map(i=>+i.id.slice(1)),0),deckRevision:n(s.deckRevision),played:Array.isArray(s.played)?s.played.filter(x=>typeof x==='string').slice(-100):[],
       packTokens:Object.fromEntries([...tiers,'players','elite'].map(t=>[t,n(s.packTokens?.[t])+(t==='bronze'?weekReward+(rankMigration?1:0):0)]))};
   }
-  function save(){try{localStorage.setItem(storageKey,JSON.stringify(state))}catch(e){console.warn('Ultimate Team save unavailable',e)}}
-  function init(){if(state)return;try{let raw=localStorage.getItem(storageKey);state=raw?validate(JSON.parse(raw)):fresh()}catch{state=fresh()}save()}
+  function save(){try{state.updatedAt=Date.now();localStorage.setItem(storageKey,JSON.stringify(state))}catch(e){console.warn('Ultimate Team save unavailable',e)}}
+  function init(){if(state)return;try{let raw=localStorage.getItem(storageKey);if(!raw&&globalThis.AccountStore?.current().id==='guest')raw=localStorage.getItem('fc27-ultimate-team-v1');state=raw?validate(JSON.parse(raw)):fresh()}catch{state=fresh()}save()}
   function get(){init();return state}
+  function exportSave(){return typeof structuredClone==='function'?structuredClone(get()):JSON.parse(JSON.stringify(get()))}
+  function importSave(doc){state=validate(doc);save();return state}
+  function switchAccount(id){save();storageKey='fc27-ultimate-team-v1-'+String(id||'guest').replace(/[^a-z0-9_-]/gi,'');state=null;return get()}
   function rolloverDaily(){let s=get(),today=localDay();if(s.cycleKey===today)return false;if(!s.pendingDailyClaim&&(s.dailyMatches||0)>0)s.pendingDailyClaim={cycleKey:s.cycleKey,points:s.dailyPoints||0,matches:s.dailyMatches||0,coins:Math.floor((s.dailyPoints||0)/10),tokens:Math.floor((s.dailyPoints||0)/500),packs:['bronze']};s.cycleKey=today;s.dailyPoints=0;s.dailyMatches=0;s.matchesPlayed=0;save();return true}
   function claimDaily(){let s=get();rolloverDaily();let r=s.pendingDailyClaim;if(!r)return null;s.coins+=r.coins;s.squadBattleTokens+=r.tokens;for(let t of r.packs||[])s.packTokens[t]=(s.packTokens[t]||0)+1;s.pendingDailyClaim=null;save();return r}
+  const promoNames=['Solaris Surge','Neon Derby','Midnight Architects','Velvet Striker','Apex Academy'];
+  function promoCatalog(){return promoNames.map((name,i)=>{let c=[...pool.values()].filter(x=>x.tier==='gold')[(hash(name)+i*97)%byTier.gold.length];return {id:'promo-'+i,name,tag:['PROMO','DERBY','TACTICS','FINISHER','RISING STAR'][i],lore:['A blazing new chapter','Built for the big occasion','The minds behind the match','Clinical under pressure','Tomorrow starts now'][i],playerId:c.playerId,teamId:c.teamId,overall:Math.min(99,c.overall+4+i),playstylePlus:(PlayStyles?.list?.(c.player)||[])[0]||'rapid',accent:['#f6ad32','#3adcf2','#9686ff','#ee5586','#63db8d'][i]}})}
+  function seasonTrack(){return Array.from({length:30},(_,i)=>({level:i+1,sp:(i+1)*100,free:i%5===0?{type:'promo',index:i/5%5|0}:i%3===0?{type:'tokens',amount:1}:i%2===0?{type:'pack',pack:'bronze'}:{type:'coins',amount:250},club:i%10===9?{type:'pack',pack:'gold'}:i%4===3?{type:'pack',pack:'silver'}:{type:'coins',amount:500}}))}
+  function claimSeason(level,club=false){let s=get(),row=seasonTrack().find(x=>x.level===level),key=level+(club?':club':':free');if(!row||s.sp<row.sp||s.seasonPassClaims.includes(key))return false;let reward=club?row.club:row.free;s.seasonPassClaims.push(key);if(reward.type==='coins')s.coins+=reward.amount;if(reward.type==='tokens')s.squadBattleTokens+=reward.amount;if(reward.type==='pack')s.packTokens[reward.pack]=(s.packTokens[reward.pack]||0)+1;if(reward.type==='promo'){let p=promoCatalog()[reward.index],c=[...pool.values()].find(x=>x.playerId===p.playerId&&x.teamId===p.teamId);if(c)addCard(c)}save();return reward}
+  function awardMatch(score,difficulty='Semi-Pro'){let s=get(),gf=score[0],ga=score[1],win=gf>ga,draw=gf===ga,coins=(win?250:draw?150:100)+Math.min(4,gf)*20,sp=Math.round((win?100:draw?65:40)+(ga===0?25:0)+Math.min(4,gf)*10);coins=Math.round(coins*(1+.08*Math.max(0,difficulties.indexOf(difficulty))));s.coins+=coins;s.sp=(s.sp||0)+sp;save();return {coins,sp}}
   function item(id){let i=get().inventory.find(x=>x.id===id);return i?pool.get(i.key):null}
   function rank(){let p=get().points,index=SQUAD_BATTLES_RANKS.reduce((a,r,i)=>p>=r.minPoints?i:a,0),r=SQUAD_BATTLES_RANKS[index],nextRank=SQUAD_BATTLES_RANKS[index+1]||null;return {index,id:r.id,name:r.label,label:r.label,points:p,threshold:r.minPoints,next:nextRank?.minPoints??null,nextRank,progress:nextRank?Math.max(0,Math.min(1,(p-r.minPoints)/(nextRank.minPoints-r.minPoints))):1,definition:r}}
   function previewRank(id){let s=get();if(!SQUAD_BATTLES_RANKS.some(r=>r.id===id))return false;s.previewedRanks=[...new Set([...(s.previewedRanks||[]),id])];save();return true}
@@ -103268,7 +103301,7 @@ globalThis.UltimateTeam=(()=>{
     let previous=s.points,goalDifference=Math.max(-3,Math.min(5,forGoals-against)),differenceBonus=goalDifference*8;
     let basePoints=Math.round(Math.max(20,(win?100:draw?60:30)+differenceBonus+Math.min(5,forGoals)*12+(clean?25:0))*multiplier),points=ranked?basePoints:0;
     let coins=(win?350:draw?225:150)+Math.min(5,forGoals)*25;
-    s.points+=points;s.dailyPoints=(s.dailyPoints||0)+points;s.dailyMatches=(s.dailyMatches||0)+1;s.coins+=coins;s.played.push(id);if(ranked)s.matchesPlayed=Math.min(12,(s.matchesPlayed||0)+1);
+    s.points+=points;s.dailyPoints=(s.dailyPoints||0)+points;s.dailyMatches=(s.dailyMatches||0)+1;s.sp=(s.sp||0)+Math.max(25,Math.round(basePoints*.35));s.coins+=coins;s.played.push(id);if(ranked)s.matchesPlayed=Math.min(12,(s.matchesPlayed||0)+1);
     let rewards=[],rankRewards=[],tokensEarned=0;
     for(let r of SQUAD_BATTLES_RANKS)if(ranked&&r.minPoints>previous&&r.minPoints<=s.points&&!s.claimedRanks.includes(r.id)){
       s.claimedRanks.push(r.id);tokensEarned+=r.tokenReward;
@@ -103282,7 +103315,7 @@ globalThis.UltimateTeam=(()=>{
   }
   function abandon(){session=null}
   function restore(doc){state=validate(doc);session=null;save();return state}
-  return {pool,tiers,packs,ranks:SQUAD_BATTLES_RANKS,SQUAD_BATTLES_RANKS,tokenPacks,difficulties,slots,formationData,benchRoles,managers,tier,leagueLabels,init,get,item,rank,previewRank,openPack,openTokenPack,assign,setFormation,setManager,chemistry,fitsPosition,buildSquad,deck,refresh,prepareBattle,finish,abandon,importCards,restore,rolloverDaily,claimDaily,nextResetAt,localDay,
+  return {pool,tiers,packs,ranks:SQUAD_BATTLES_RANKS,SQUAD_BATTLES_RANKS,tokenPacks,difficulties,slots,formationData,benchRoles,managers,tier,leagueLabels,init,get,item,rank,previewRank,openPack,openTokenPack,assign,setFormation,setManager,chemistry,fitsPosition,buildSquad,deck,refresh,prepareBattle,finish,awardMatch,abandon,importCards,restore,rolloverDaily,claimDaily,nextResetAt,localDay,exportSave,importSave,switchAccount,seasonTrack,claimSeason,promoCatalog,
     get importStatus(){return importStatus}};
 })();
 
@@ -103333,9 +103366,10 @@ globalThis.UltimateTeamUI=(()=>{
   }
   function nav(){
     return '<header class="ut-header"><div class="ut-brand">'+UltimateTeamIconRenderer.svg()+'<div><small>FC 27</small><b>Ultimate Team</b></div></div>'+
-      '<div class="ut-wallet">'+ut().coins.toLocaleString()+' <small>COINS</small><span class="ut-token-wallet">◈ '+ut().squadBattleTokens+' <small>SB TOKENS</small></span></div>'+btn('Exit','exit')+'</header>'+
-      '<nav class="ut-nav">'+[['hub','Club'],['squad','Squad'],['store','Packs'],['tokens','Token Store'],['battles','Squad Battles']].map(([p,n])=>btn(n,'nav',p,page===p?'selected':'')).join('')+'</nav>';
+      '<div class="ut-wallet">'+ut().coins.toLocaleString()+' <small>COINS</small><span class="ut-token-wallet">◈ '+ut().squadBattleTokens+' <small>SB TOKENS</small></span><span>✦ '+(ut().sp||0)+' <small>SP</small></span></div>'+btn('Account','account')+btn('Exit','exit')+'</header>'+
+      '<nav class="ut-nav">'+[['hub','Club'],['squad','Squad'],['store','Packs'],['tokens','Token Store'],['pass','Season Pass'],['battles','Squad Battles']].map(([p,n])=>btn(n,'nav',p,page===p?'selected':'')).join('')+'</nav>';
   }
+  function seasonPass(){let rows=UltimateTeam.seasonTrack(),promos=UltimateTeam.promoCatalog(),level=Math.min(30,Math.floor((ut().sp||0)/100));return '<section class="ut-panel"><small>SEASON PROGRESSION</small><h1>Season Pass</h1><p>✦ '+(ut().sp||0)+' SP · Level '+level+' / 30</p><div class="ut-rank"><div><i style="width:'+((ut().sp%100))+'%"></i></div></div><h2>AI promo draft · offline curated</h2><div class="ut-season-promos">'+promos.map(p=>'<article><b>'+esc(p.name)+'</b><small>'+esc(p.tag)+' · '+p.overall+' OVR · '+esc(p.playstylePlus)+'+</small><p>'+esc(p.lore)+'</p></article>').join('')+'</div><div class="ut-season-track">'+rows.map(r=>'<article><b>LEVEL '+r.level+'</b><small>'+r.sp+' SP</small><p>Free: '+(r.free.type==='promo'?promos[r.free.index].name:r.free.type==='coins'?r.free.amount+' Coins':r.free.type==='tokens'?r.free.amount+' Tokens':r.free.pack+' Pack')+'</p><p>Club: '+(r.club.pack||r.club.amount)+' '+(r.club.type==='pack'?'Pack':'Coins')+'</p>'+btn(ut().seasonPassClaims.includes(r.level+':free')?'Claimed':'Claim Free','claimpass',r.level)+btn(ut().seasonPassClaims.includes(r.level+':club')?'Claimed':'Claim Club','claimpassclub',r.level)+'</article>').join('')+'</div></section>'}
   function hub(){
     return '<section class="ut-hero"><div><small>YOUR CLUB</small><h1>Ultimate Team</h1><p>Build your XI, open packs and earn rewards in Squad Battles.</p><div class="ut-actions">'+btn('Play Squad Battles','nav','battles','primary')+btn('Manage squad','nav','squad')+'</div></div><div class="ut-hero-mark">'+UltimateTeamIconRenderer.svg()+'</div></section>'+
       '<div class="ut-grid-two"><section class="ut-panel"><h2>Weekly rank</h2>'+rankBar()+'</section><section class="ut-panel"><h2>Club storage</h2><p>'+ut().inventory.length+' items · '+Object.values(ut().packTokens).reduce((a,b)=>a+b,0)+' reward packs</p>'+
@@ -103424,7 +103458,7 @@ globalThis.UltimateTeamUI=(()=>{
   }
   function render(focus=true){
     let root=$('ut-shell');root.hidden=false;
-    let content=page==='hub'?hub():page==='squad'?squad():page==='management'?management():page==='club'?club():page==='store'?store():page==='tokens'?tokenStore():page==='battles'?battles():page==='reveal'?revealPage():page==='results'?results():'';
+    let content=page==='hub'?hub():page==='squad'?squad():page==='management'?management():page==='club'?club():page==='store'?store():page==='tokens'?tokenStore():page==='pass'?seasonPass():page==='battles'?battles():page==='reveal'?revealPage():page==='results'?results():'';
     root.innerHTML='<div class="ut-wrap">'+nav()+(notice?'<div role="status" class="ut-notice">'+esc(notice)+'</div>':'')+content+'</div>';
     if(focus)root.focus({preventScroll:true});
     if(walkoutPending){
@@ -103449,6 +103483,7 @@ globalThis.UltimateTeamUI=(()=>{
       if(cmd==='nav'){if(value==='club'){duplicateOnly=false;query='';tierFilter='all'}if(value==='battles'){battlesTab='scouting';selectedOpponent=''}navigate(value);return}
       if(cmd==='duplicates'){duplicateOnly=true;query='';tierFilter='all';navigate('club');return}
       if(cmd==='exit'){close();callbacks.exit?.();return}
+      if(cmd==='account'){AccountUI.open();return}
       if(cmd==='manage'){navigate('management');return}
       if(cmd==='selectslot'){selectedSlot=+value;page='squad';render();return}
       if(cmd==='btab'){battlesTab=value;page='battles';allRewardsOpen=false;render();return}
@@ -103469,6 +103504,7 @@ globalThis.UltimateTeamUI=(()=>{
       }
       if(cmd==='refresh'){UltimateTeam.refresh();selectedOpponent='';notice='Opponent deck refreshed'}
       if(cmd==='claim-daily'){let reward=UltimateTeam.claimDaily();notice=reward?'Previous day rewards claimed · '+reward.coins+' coins · '+reward.tokens+' Squad Battle Tokens':'No previous day rewards to claim'}
+      if(cmd==='claimpass'||cmd==='claimpassclub'){if(!UltimateTeam.claimSeason(+value,cmd==='claimpassclub'))throw Error('Reach this Season Pass level before claiming');page='pass'}
       if(cmd==='battle'){let teams=UltimateTeam.prepareBattle(value,difficulty);close();callbacks.battle(teams,difficulty);return}
       if(cmd==='toggleview'){squadView=value;page='squad'}
       if(cmd==='build'){if(!UltimateTeam.buildSquad(builderPreset,builderCap))throw Error('Not enough eligible unique players to build this XI');selectedSlot=0;page='squad';notice='Squad built and saved'}
@@ -103521,6 +103557,20 @@ globalThis.UltimateTeamUI=(()=>{
     padPrev=now;return true;
   }
   return {init,open,close,restore,finish,pollPad,get visible(){return !$('ut-shell').hidden}};
+})();
+
+</script><script>
+globalThis.AccountUI=(()=>{
+  const esc=s=>String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  function open(){let old=document.getElementById('account-dialog');old?.remove();let a=AccountStore.current(),d=document.createElement('dialog');d.id='account-dialog';d.innerHTML='<form method="dialog" class="account-card"><button class="account-close" value="close">×</button><small>FC 27 PROFILE</small><h2>Account & Save</h2><p>Active profile: <b>'+esc(a.name)+'</b> · '+(a.guest?'Local guest':'Local profile')+'</p><label>Username <input name="username" autocomplete="username" placeholder="Player name"></label><label>Email or profile ID <input name="email" autocomplete="email" type="email" placeholder="Optional local identifier"></label><label>Passcode <input name="password" autocomplete="new-password" type="password" placeholder="Not sent or stored"></label><p class="account-note">Static-site profiles are stored on this device. Passcodes are not transmitted or saved. Cloud sync is available only when a developer configures AccountCloudAdapter.</p><div class="account-actions"><button type="button" data-account="login">Sign In / Create Local Profile</button><button type="button" data-account="guest">Continue as Guest</button><button type="button" data-account="signout">Sign Out</button><button type="button" data-account="sync">Sync</button><button type="button" data-account="export">Export Save</button><label class="account-import">Import Save<input type="file" accept="application/json" hidden></label></div><output></output></form>';document.body.appendChild(d);d.showModal();d.addEventListener('click',async e=>{let b=e.target.closest('[data-account]');if(!b)return;let form=d.querySelector('form'),out=d.querySelector('output'),kind=b.dataset.account;try{if(kind==='login'||kind==='guest'||kind==='signout'){let p=kind==='guest'?AccountStore.activate('Guest','',true):kind==='signout'?AccountStore.signOut():AccountStore.activate(form.username.value,form.email.value,false);UltimateTeam.switchAccount(p.id);out.textContent='Active profile: '+p.name+' · local save loaded';return}if(kind==='export'){let blob=new Blob([JSON.stringify(UltimateTeam.exportSave(),null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='fc27-save.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);out.textContent='Save exported';return}if(kind==='sync'){let r=await AccountStore.sync();out.textContent=r.message||'Cloud save synchronized';}}catch(err){out.textContent=err.message||'Could not update profile'}});d.querySelector('input[type=file]').addEventListener('change',async e=>{try{let doc=JSON.parse(await e.target.files[0].text());UltimateTeam.importSave(doc);d.querySelector('output').textContent='Save imported'}catch(err){d.querySelector('output').textContent='Import failed: '+err.message}})}
+  document.addEventListener('click',e=>{if(e.target.closest('[data-account-open]'))open()});return {open};
+})();
+
+</script><script>
+globalThis.AccountUI=(()=>{
+  const esc=s=>String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  function open(){let old=document.getElementById('account-dialog');old?.remove();let a=AccountStore.current(),d=document.createElement('dialog');d.id='account-dialog';d.innerHTML='<form method="dialog" class="account-card"><button class="account-close" value="close">×</button><small>FC 27 PROFILE</small><h2>Account & Save</h2><p>Active profile: <b>'+esc(a.name)+'</b> · '+(a.guest?'Local guest':'Local profile')+'</p><label>Username <input name="username" autocomplete="username" placeholder="Player name"></label><label>Email or profile ID <input name="email" autocomplete="email" type="email" placeholder="Optional local identifier"></label><label>Passcode <input name="password" autocomplete="new-password" type="password" placeholder="Not sent or stored"></label><p class="account-note">Static-site profiles are stored on this device. Passcodes are not transmitted or saved. Cloud sync is available only when a developer configures AccountCloudAdapter.</p><div class="account-actions"><button type="button" data-account="login">Sign In / Create Local Profile</button><button type="button" data-account="guest">Continue as Guest</button><button type="button" data-account="signout">Sign Out</button><button type="button" data-account="sync">Sync</button><button type="button" data-account="export">Export Save</button><label class="account-import">Import Save<input type="file" accept="application/json" hidden></label></div><output></output></form>';document.body.appendChild(d);d.showModal();d.addEventListener('click',async e=>{let b=e.target.closest('[data-account]');if(!b)return;let form=d.querySelector('form'),out=d.querySelector('output'),kind=b.dataset.account;try{if(kind==='login'||kind==='guest'||kind==='signout'){let p=kind==='guest'?AccountStore.activate('Guest','',true):kind==='signout'?AccountStore.signOut():AccountStore.activate(form.username.value,form.email.value,false);UltimateTeam.switchAccount(p.id);out.textContent='Active profile: '+p.name+' · local save loaded';return}if(kind==='export'){let blob=new Blob([JSON.stringify(UltimateTeam.exportSave(),null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='fc27-save.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);out.textContent='Save exported';return}if(kind==='sync'){let r=await AccountStore.sync();out.textContent=r.message||'Cloud save synchronized';}}catch(err){out.textContent=err.message||'Could not update profile'}});d.querySelector('input[type=file]').addEventListener('change',async e=>{try{let doc=JSON.parse(await e.target.files[0].text());UltimateTeam.importSave(doc);d.querySelector('output').textContent='Save imported'}catch(err){d.querySelector('output').textContent='Import failed: '+err.message}})}
+  document.addEventListener('click',e=>{if(e.target.closest('[data-account-open]'))open()});return {open};
 })();
 
 </script><script>
@@ -103939,7 +103989,7 @@ globalThis.UltimateTeamUI=(()=>{
     if(elapsed>=settings.minutes*60&&half===1){
       half=2;direction=-1;resetPositions(1);restart=1.4;announce('HALF TIME · SECOND HALF');return;
     }
-    if(elapsed>=settings.minutes*120){active=false;paused=false;if(mode==='ut'){let reward=UltimateTeam.finish(score);show('home');UltimateTeamUI.finish(reward)}else{paused=true;show('full')}return}
+    if(elapsed>=settings.minutes*120){active=false;paused=false;if(mode==='ut'){let reward=UltimateTeam.finish(score);show('home');UltimateTeamUI.finish(reward)}else{let reward=UltimateTeam.awardMatch(score,settings.difficulty);stats.economy=reward;paused=true;show('full')}return}
     if(pendingShot){
       pendingShot.delay-=dt;
       if(pendingShot.delay<=0){
@@ -104409,7 +104459,7 @@ globalThis.UltimateTeamUI=(()=>{
     if(s==='subs')html=subView();
     if(s==='full'){
       let total=stats[0].possession+stats[1].possession||1;
-      html='<section class="panel modal">'+title('MATCH REPORT','Full time')+'<div class="score" style="font-size:24px;padding:18px">'+(ROSTERS[teams[0]].displayId||ROSTERS[teams[0]].id)+' <b>'+score[0]+' : '+score[1]+'</b> '+(ROSTERS[teams[1]].displayId||ROSTERS[teams[1]].id)+'</div>'+
+      html='<section class="panel modal">'+title('MATCH REPORT','Full time')+'<div class="score" style="font-size:24px;padding:18px">'+(ROSTERS[teams[0]].displayId||ROSTERS[teams[0]].id)+' <b>'+score[0]+' : '+score[1]+'</b> '+(ROSTERS[teams[1]].displayId||ROSTERS[teams[1]].id)+'</div><p>+'+(stats.economy?.coins||0)+' Coins · +'+(stats.economy?.sp||0)+' Season XP</p>'+
         ['Possession','Shots','Passes','Tackles'].map((n,i)=>{
           let v=i===0?stats.map(t=>Math.round(t.possession/total*100)+'%'):stats.map(t=>t[['','shots','passes','tackles'][i]]);
           return '<div class="statrow"><b>'+v[0]+'</b><span>'+n+'</span><b>'+v[1]+'</b></div>';
