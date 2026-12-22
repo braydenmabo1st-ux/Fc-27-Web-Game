@@ -103448,7 +103448,9 @@ globalThis.GamepadInput=(()=>{
 </script><script>
 globalThis.FC27_REWARD_CODES=Object.freeze({
   SEASON250K:{coins:250000,sp:300},
-  COINS500K:{coins:500000}
+  COINS500K:{coins:500000},
+  '500KCOINS':{coins:500000,canonical:'COINS500K'},
+  '500K':{coins:500000,canonical:'COINS500K'}
 });
 
 </script><script>
@@ -103664,6 +103666,7 @@ globalThis.UltimateTeam=(()=>{
   function redeemCode(input){
     let code=String(input||'').normalize('NFKC').trim().toUpperCase().replace(/[\s-]+/g,''),reward=globalThis.FC27_REWARD_CODES?.[code],s=get();
     if(!reward||!Object.hasOwn(globalThis.FC27_REWARD_CODES,code))throw Error('Unknown reward code');
+    code=reward.canonical||code;
     s.redeemedCodes??=[];if(s.redeemedCodes.includes(code))throw Error('Code already redeemed');
     if(reward.pack&&!packs[reward.pack])throw Error('Reward pack unavailable');
     let coins=Number.isSafeInteger(reward.coins)&&reward.coins>0?reward.coins:0;

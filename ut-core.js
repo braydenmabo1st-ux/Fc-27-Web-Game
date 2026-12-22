@@ -210,6 +210,7 @@ globalThis.UltimateTeam=(()=>{
   function redeemCode(input){
     let code=String(input||'').normalize('NFKC').trim().toUpperCase().replace(/[\s-]+/g,''),reward=globalThis.FC27_REWARD_CODES?.[code],s=get();
     if(!reward||!Object.hasOwn(globalThis.FC27_REWARD_CODES,code))throw Error('Unknown reward code');
+    code=reward.canonical||code;
     s.redeemedCodes??=[];if(s.redeemedCodes.includes(code))throw Error('Code already redeemed');
     if(reward.pack&&!packs[reward.pack])throw Error('Reward pack unavailable');
     let coins=Number.isSafeInteger(reward.coins)&&reward.coins>0?reward.coins:0;
