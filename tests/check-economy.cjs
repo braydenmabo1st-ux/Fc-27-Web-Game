@@ -24,6 +24,7 @@ assert.throws(()=>U.objectiveReroll(another.id),/limit/);
 for(let key of Object.keys(C.packs)){
   let odds=Object.values(U.packOdds(key));
   assert(Math.abs(odds.reduce((a,b)=>a+b,0)-1)<1e-9);
+  assert(U.packOdds(key).thunderstruck+U.packOdds(key)['future-stars']+U.packOdds(key)['thunderstruck-icons']>0,key+' has promo odds');
 }
 assert(U.packOdds('standard')['thunderstruck-icons']>=.01,'Standard pack has at least 1% icon odds');
 assert(U.packOdds('jumbo')['thunderstruck-icons']>U.packOdds('standard')['thunderstruck-icons']);
@@ -49,6 +50,7 @@ assert(dual.some(p=>p.card.rarity==='thunderstruck'));
 let rated=U.openPack('three85',()=>0,'token');
 assert.equal(rated.length,3);
 assert(rated.every(p=>p.card.overall>=85));
+assert(rated.some(p=>p.card.isPromo),'Rating upgrade has a promo chance');
 s.coins=100000;
 for(let i=0;i<C.dailyStock;i++)U.buyPack('standard');
 assert.doesNotThrow(()=>U.buyPack('standard'),'Shop packs are not stock capped');

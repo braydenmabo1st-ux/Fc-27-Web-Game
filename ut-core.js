@@ -264,7 +264,9 @@ globalThis.UltimateTeam=(()=>{
   }
   function packOdds(type){
     if(E.packs[type]){
-      let w=E.packs[type].weights,total=w.reduce((a,b)=>a+b,0);
+      let p=E.packs[type],w=[...p.weights],floorSlots=(p.guarantees||[]).filter(x=>/^\d+\+$/.test(x)).length,baseTotal=w.reduce((a,b)=>a+b,0);
+      if(p.promoChance&&floorSlots){w[2]=Math.max(0,w[2]-p.promoChance*100);w[3]+=p.promoChance*100}
+      let total=w.reduce((a,b)=>a+b,0);
       return Object.fromEntries(['bronze','silver','gold','future-stars','thunderstruck','thunderstruck-icons'].map((k,i)=>[k,(w[i]||0)/total]));
     }
     let p=packs[type];if(!p)return null;
@@ -307,7 +309,13 @@ globalThis.UltimateTeam=(()=>{
         if(!candidates.length)throw Error('Promo pool is currently empty');
         cards.push(choose(candidates));if(index>=2)hit=true;
       }
-      for(let a of fixed)cards.push(choose(a));
+      for(let i=0;i<fixed.length;i++){
+        let label=guarantees[i],floor=Number(String(label).replace('+',''));
+        if(Number.isFinite(floor)&&offer.promoChance&&random()<offer.promoChance){
+          let eligible=promoCards.filter(c=>c.overall>=floor);
+          cards.push(choose(eligible.length?eligible:fixed[i]));
+        }else cards.push(choose(fixed[i]));
+      }
       if(offer.pick){
         let poolPick=fixed[0],choices=[];
         while(choices.length<offer.pick){let c=choose(poolPick.filter(x=>!choices.includes(x)));if(!c)break;choices.push(c)}
