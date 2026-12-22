@@ -10,5 +10,10 @@ globalThis.CardArt=(()=>{
     let t=theme(card);
     return 'card--'+t+(t==='thunderstruck'&&card?.promo?.isIcon?' card--thunderstruck-icon':'');
   }
-  return {theme,classes};
+  function image(card){
+    let index=card?.promo?.index;
+    return theme(card)==='thunderstruck'&&Number.isInteger(index)&&index>=0&&index<91
+      ? './assets/cards/thunder-players/'+String(index).padStart(2,'0')+'.png':null;
+  }
+  return {theme,classes,image};
 })();

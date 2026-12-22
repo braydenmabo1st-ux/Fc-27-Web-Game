@@ -319,6 +319,12 @@ body:not(.playing) .panel.home{width:min(790px,94vw)}.home .mode-options{display
 .ut-odds dl div{display:flex;justify-content:space-between;gap:12px}
 .ut-odds dd{margin:0;font-variant-numeric:tabular-nums}
 
+.ut-card.card--screenshot{background:none!important;padding:4px 4px 10px;display:grid;justify-items:center;gap:4px;overflow:visible;filter:none}
+.ut-card-screenshot{width:100%;height:auto;display:block;image-rendering:auto;border-radius:6px}
+.ut-mini-card:has(.ut-mini-screenshot){background:transparent!important;border:0!important;padding:0!important}
+.ut-mini-card:has(.ut-mini-screenshot)>b,.ut-mini-card:has(.ut-mini-screenshot)>em,.ut-mini-card:has(.ut-mini-screenshot)>small{display:none}
+.ut-mini-screenshot{display:block;width:100%;height:auto}
+
 </style></head>
 <body><button class="account-open" data-account-open>Account</button><span id="autosave-status" class="autosave-status">Guest save · local</span><div id="ut-shell" tabindex="-1" aria-label="Ultimate Team" hidden></div><canvas id="pitch" aria-label="Live 3D soccer stadium"></canvas>
 <div id="vignette"></div><div id="brand"><b>FC<span>27</span></b><small>ULTIMATE TEAM / CLUB</small></div>
@@ -103442,6 +103448,7 @@ globalThis.THUNDERSTRUCK_PLAYERS=`
 85|Georginio Rutter|ST|83 83 84 87 70 80
 85|Isaak Touré|CB|82 45 66 71 85 87
 85|Alberto Moleiro González|LM|89 83 82 87 55 75
+85|Asier Villalibre Molina|ST|88 86 70 81 50 91
 `.trim().split('\n').map(line=>{
   const [ovr,name,position,values]=line.split('|');
   const keys=position==='GK'?['div','han','kic','ref','spd','pos']:['pac','sho','pas','dri','def','phy'];
@@ -103890,7 +103897,12 @@ globalThis.CardArt=(()=>{
     let t=theme(card);
     return 'card--'+t+(t==='thunderstruck'&&card?.promo?.isIcon?' card--thunderstruck-icon':'');
   }
-  return {theme,classes};
+  function image(card){
+    let index=card?.promo?.index;
+    return theme(card)==='thunderstruck'&&Number.isInteger(index)&&index>=0&&index<91
+      ? './assets/cards/thunder-players/'+String(index).padStart(2,'0')+'.png':null;
+  }
+  return {theme,classes,image};
 })();
 
 </script><script>
@@ -103998,6 +104010,8 @@ globalThis.UltimateTeamUI=(()=>{
   }
   function card(c,actions=''){
     if(!c)return '<div class="ut-empty">Empty slot</div>';
+    let artwork=CardArt.image(c);
+    if(artwork)return '<article class="ut-card card--screenshot '+CardArt.classes(c)+'"><img class="ut-card-screenshot" src="'+artwork+'" alt="'+esc(c.promo.name+' Thunderstruck')+'"><strong class="ut-card-name">'+esc(c.player.shirtName||c.player.name)+'</strong><small>'+c.overall+' · '+esc(c.position)+' · Thunderstruck</small>'+actions+'</article>';
     return '<article class="ut-card '+CardArt.classes(c)+(CardArt.theme(c)==='future-stars'?' future-stars-card'+(c.overall>=88?' fs-high':''):'')+'">'+(CardArt.theme(c)==='future-stars'?'<em class="future-stars-tag">FUTURE STARS</em>':CardArt.theme(c)==='thunderstruck'?'<em class="storm-tag">THUNDERSTRUCK</em>':'')+'<div class="ut-card-top"><b>'+c.overall+'</b><span>'+esc(c.position)+'</span>'+crest(c)+'</div>'+portrait(c)+
       '<strong class="ut-card-name">'+esc(c.player.shirtName||c.player.name)+'</strong><small>'+esc(UltimateTeam.leagueLabels[c.league])+' · '+esc(ROSTERS[c.teamIndex].id)+'</small>'+
       '<div class="ut-card-styles">'+PlayStyles.list(c.player).slice(0,4).map(n=>PlayStyles.badge(n,PlayStyles.isPlus(c.player,n))).join('')+'</div>'+actions+'</article>';
@@ -104041,7 +104055,7 @@ globalThis.UltimateTeamUI=(()=>{
     let clubBars=chem.club.slice(0,8).map(x=>'<div class="ut-link-row"><span>'+esc(x.name)+'</span><b>'+x.count+'</b><i>'+('●'.repeat(x.chem)+'○'.repeat(3-x.chem))+'</i></div>').join('');
     let pitch=formation.roles.map((role,i)=>{let c=UltimateTeam.item(s.squad[i]),[x,y]=formation.xy[i],chemPips=c?'<span class="ut-chem-pips">'+('●'.repeat(Math.min(3,Math.max(1,Math.round(chem.total/11))))+'○'.repeat(3-Math.min(3,Math.max(1,Math.round(chem.total/11)))))+'</span>':'';
       let fits=c&&UltimateTeam.fitsPosition(c,role);
-      return '<button draggable="true" class="ut-pitch-slot '+(selectedSlot===i?'selected ':'')+(c&&!fits?'out-of-position':'')+'" style="--x:'+x+'%;--y:'+y+'%" data-ut="selectslot" data-value="'+i+'" data-slot="'+i+'"><span class="ut-role">'+esc(role)+(fits?'+':'')+'</span><span class="ut-mini-card '+CardArt.classes(c)+'"><b>'+(c?.overall||'—')+'</b><em>'+(c?esc((c.player.shirtName||c.player.name).split(' ').slice(-1)[0]):'Empty')+'</em><small>'+(c?esc(ROSTERS[c.teamIndex].id+' · '+(c.nation||UltimateTeam.leagueLabels[c.league])):'Tap to add')+'</small>'+chemPips+'</span></button>';
+      return '<button draggable="true" class="ut-pitch-slot '+(selectedSlot===i?'selected ':'')+(c&&!fits?'out-of-position':'')+'" style="--x:'+x+'%;--y:'+y+'%" data-ut="selectslot" data-value="'+i+'" data-slot="'+i+'"><span class="ut-role">'+esc(role)+(fits?'+':'')+'</span><span class="ut-mini-card '+CardArt.classes(c)+'">'+(CardArt.image(c)?'<img class="ut-mini-screenshot" src="'+CardArt.image(c)+'" alt="'+esc(c.promo.name)+'">':'')+'<b>'+(c?.overall||'—')+'</b><em>'+(c?esc((c.player.shirtName||c.player.name).split(' ').slice(-1)[0]):'Empty')+'</em><small>'+(c?esc(ROSTERS[c.teamIndex].id+' · '+(c.nation||UltimateTeam.leagueLabels[c.league])):'Tap to add')+'</small>'+chemPips+'</span></button>';
     }).join('');
     let strip=(from,to,label)=>'<section class="ut-strip-group"><header><b>'+label+'</b><span>'+Math.max(0,to-from)+' slots</span></header><div class="ut-strip">'+Array.from({length:to-from},(_,j)=>{let i=from+j,c=UltimateTeam.item(s.squad[i]);return '<button draggable="true" class="ut-strip-slot '+CardArt.classes(c)+' '+(selectedSlot===i?'selected':'')+'" data-ut="selectslot" data-value="'+i+'" data-slot="'+i+'"><small>'+label+' '+(j+1)+'</small><b>'+(c?c.overall:'—')+'</b><span>'+(c?esc(c.player.shirtName||c.player.name):'Empty')+'</span><em>'+(c?esc(c.position):'Add player')+'</em></button>'}).join('')+'</div></section>';
     return '<div class="ut-squad-heading"><div><small>MY CLUB · '+esc(s.formation)+'</small><h2>Squad</h2></div><div class="ut-squad-tools"><label>Formation <select id="ut-formation">'+Object.keys(UltimateTeam.formationData).map(f=>'<option '+(f===s.formation?'selected':'')+'>'+f+'</option>').join('')+'</select></label>'+btn('Team Management','manage')+btn('Search Club','nav','club')+btn('Squad Battles →','nav','battles','primary')+'</div></div>'+

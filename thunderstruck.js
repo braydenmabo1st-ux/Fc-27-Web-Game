@@ -90,6 +90,7 @@ globalThis.THUNDERSTRUCK_PLAYERS=`
 85|Georginio Rutter|ST|83 83 84 87 70 80
 85|Isaak Touré|CB|82 45 66 71 85 87
 85|Alberto Moleiro González|LM|89 83 82 87 55 75
+85|Asier Villalibre Molina|ST|88 86 70 81 50 91
 `.trim().split('\n').map(line=>{
   const [ovr,name,position,values]=line.split('|');
   const keys=position==='GK'?['div','han','kic','ref','spd','pos']:['pac','sho','pas','dri','def','phy'];
