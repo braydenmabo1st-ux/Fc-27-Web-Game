@@ -1,4 +1,6 @@
 // Small native WebGL scene renderer. All geometry is volumetric.
+// Shared full-pitch geometry; game, tactics, camera, officials and renderer use this source.
+const PITCH_DIMENSIONS=Object.freeze({scale:1.4,halfLength:73.5,halfWidth:47.6,goalHalfWidth:5.124,goalHeight:3.416,goalDepth:2.8,penaltyDepth:23.1,penaltyHalfWidth:28.224,goalAreaDepth:7.7,goalAreaHalfWidth:12.824,penaltySpot:58.1,centerRadius:12.81,goalAreaRadius:9.15});globalThis.PITCH_DIMENSIONS=PITCH_DIMENSIONS;
 const Engine = (() => {
   const canvas=document.getElementById('pitch');
   const gl=canvas.getContext('webgl2',{antialias:true,alpha:false})||canvas.getContext('webgl',{antialias:true,alpha:false});
@@ -125,7 +127,7 @@ const Engine = (() => {
         float scan=0.94+0.06*sin(w.x*3.0+w.z*2.0+sceneTime*1.5);
         lit=base*(1.05+night*0.65)*scan;
       }
-      if(surface<0.5 && w.y<0.08 && abs(w.x)<52.6 && abs(w.z)<34.1){
+      if(surface<0.5 && w.y<0.08 && abs(w.x)<73.6 && abs(w.z)<47.7){
         float turf=sin(w.x*41.0+w.z*17.0)*sin(w.z*37.0-w.x*13.0);
         lit*=1.0+turf*0.025*(1.0-smoothstep(10.0,32.0,length(eyePos-w)));
         float pools=0.0;
@@ -261,44 +263,22 @@ const Engine = (() => {
     bake('cyl',mid,[pitch,yaw,0],[r,len,r],c);
   }
   let seed=143;function rand(){seed=(seed*1664525+1013904223)>>>0;return seed/4294967296}
-  block([0,-.55,0],[160,.9,110],'#243b31');
-  for(let i=0;i<20;i++)block([-52.5+(i+.5)*5.25,-.07,0],[5.25,.12,68],i%2?'#438b46':'#50994d');
+  const P=PITCH_DIMENSIONS,L=P.halfLength,W=P.halfWidth,G=P.goalHalfWidth,GH=P.goalHeight,GD=P.goalDepth;
+  block([0,-.55,0],[L*2+18,.9,W*2+18],'#243b31');
+  for(let i=0;i<20;i++)block([-L+(i+.5)*(L/10),-.07,0],[L/10,.12,W*2],i%2?'#438b46':'#50994d');
   function line(x,z,sx,sz){block([x,.009,z],[sx,.014,sz],'#e4ead5')}
   let netSegments=[],ledPanels=[],floodPanels=[];
   function netRod(a,b,r){netSegments.push([a,b,r])}
-  line(0,-34,105,.13);line(0,34,105,.13);line(-52.5,0,.13,68);line(52.5,0,.13,68);line(0,0,.13,68);
-  function arc(cx,cz,rad,start,end){let count=Math.ceil((end-start)*rad*2);
-    for(let i=0;i<count;i++){
-      let a=start+(end-start)*i/count,b=start+(end-start)*(i+1)/count;
-      let x=cx+rad*Math.cos((a+b)/2),z=cz+rad*Math.sin((a+b)/2);
-      block([x,.014,z],[rad*(b-a)+.035,.015,.12],'#e4ead5',[0,-(a+b)/2-Math.PI/2,0]);
-    }
-  }
-  arc(0,0,9.15,0,Math.PI*2);
-  bake('cyl',[0,.005,0],[0,0,0],[.055,.012,.055],'#e9efdb');
+  line(0,-W,L*2,.13);line(0,W,L*2,.13);line(-L,0,.13,W*2);line(L,0,.13,W*2);line(0,0,.13,W*2);
+  function arc(cx,cz,rad,start,end){let count=Math.ceil((end-start)*rad*2);for(let i=0;i<count;i++){let a=start+(end-start)*i/count,b=start+(end-start)*(i+1)/count;let x=cx+rad*Math.cos((a+b)/2),z=cz+rad*Math.sin((a+b)/2);block([x,.014,z],[rad*(b-a)+.035,.015,.12],'#e4ead5',[0,-(a+b)/2-Math.PI/2,0]);}}
+  arc(0,0,P.centerRadius,0,Math.PI*2);bake('cyl',[0,.005,0],[0,0,0],[.055,.012,.055],'#e9efdb');
   for(let sign of [-1,1]){
-    for(let [depth,half] of [[16.5,20.16],[5.5,9.16]]){
-      line(sign*(52.5-depth),0,.13,half*2);
-      line(sign*(52.5-depth/2),half,depth,.13);line(sign*(52.5-depth/2),-half,depth,.13);
-    }
-    bake('cyl',[sign*41.5,.005,0],[0,0,0],[.055,.012,.055],'#e9efdb');
-    let gx=sign*52.5,back=sign*54.5;
-    for(let z of [-3.66,3.66]){
-      rod([gx,0,z],[gx,2.44,z],.085,'#f2f2eb');
-      rod([gx,2.44,z],[back,2.1,z],.05,'#d1d9d4');
-      rod([back,0,z],[back,2.1,z],.045,'#c7d1c9');
-      for(let j=0;j<=5;j++)netRod([gx,j*.4,z],[back,j*.4,z],.018);
-      for(let j=1;j<5;j++){let x=gx+(back-gx)*j/5;netRod([x,0,z],[x,2.44-.34*j/5,z],.018)}
-    }
-    rod([gx,2.44,-3.66],[gx,2.44,3.66],.085,'#f2f2eb');
-    for(let j=0;j<=18;j++){
-      let z=-3.66+j*7.32/18;
-      netRod([back,0,z],[back,2.1,z],.018);
-      netRod([gx,2.44,z],[back,2.1,z],.018);
-    }
-    for(let j=0;j<=5;j++)netRod([back,j*.42,-3.66],[back,j*.42,3.66],.018);
+    for(let [depth,half] of [[P.penaltyDepth,P.penaltyHalfWidth],[P.goalAreaDepth,P.goalAreaHalfWidth]]){line(sign*(L-depth),0,.13,half*2);line(sign*(L-depth/2),half,depth,.13);line(sign*(L-depth/2),-half,depth,.13);}
+    bake('cyl',[sign*P.penaltySpot,.005,0],[0,0,0],[.055,.012,.055],'#e9efdb');let gx=sign*L,back=sign*(L+GD);
+    for(let z of [-G,G]){rod([gx,0,z],[gx,GH,z],.085,'#f2f2eb');rod([gx,GH,z],[back,GH*.86,z],.05,'#d1d9d4');rod([back,0,z],[back,GH*.86,z],.045,'#c7d1c9');for(let j=0;j<=5;j++)netRod([gx,j*GH/6,z],[back,j*GH/6,z],.018);for(let j=1;j<5;j++){let x=gx+(back-gx)*j/5;netRod([x,0,z],[x,GH-.34*j/5],.018)}}
+    rod([gx,GH,-G],[gx,GH,G],.085,'#f2f2eb');for(let j=0;j<=18;j++){let z=-G+j*G*2/18;netRod([back,0,z],[back,GH*.86,z],.018);netRod([gx,GH,z],[back,GH*.86,z],.018)}for(let j=0;j<=5;j++)netRod([back,j*GH*.86/5,-G],[back,j*GH*.86/5,G],.018);
   }
-  for(let x of [-52.2,52.2])for(let z of [-33.7,33.7])rod([x,0,z],[x,1.7,z],.035,'#e7e9d8');
+  for(let x of [-L+.3,L-.3])for(let z of [-W+.3,W-.3])rod([x,0,z],[x,1.7,z],.035,'#e7e9d8');
   const glyph={
     F:['111','100','110','100','100'],C:['111','100','100','100','111'],
     '2':['111','001','111','100','111'],'7':['111','001','010','010','010'],
@@ -313,23 +293,23 @@ const Engine = (() => {
   }
   for(let side of [-1,1]){
     for(let i=0;i<12;i++){
-      let z=side*(40+i*1.1),y=.35+i*.48;
-      block([0,y-.35,z],[125,.7,1.15],i%2?'#36454d':'#414d55');
+      let z=side*(W+6+i*1.1),y=.35+i*.48;
+      block([0,y-.35,z],[L*2+20,.7,1.15],i%2?'#36454d':'#414d55');
     }
     for(let i=0;i<9;i++){
-      let x=side*(59+i*1.05),y=.35+i*.48;
-      block([x,y-.35,0],[1.1,.7,79],'#394852');
+      let x=side*(L+6+i*1.05),y=.35+i*.48;
+      block([x,y-.35,0],[1.1,.7,W*2+12],'#394852');
     }
-    for(let x=-55;x<56;x+=8){
-      ledPanels.push([[x,.53,side*37.5],[7.8,1.02,.18],Math.round(x)%3?'#1c5472':'#286452']);
+    for(let x=-L;x<=L;x+=8){
+      ledPanels.push([[x,.53,side*(W+3.5)],[7.8,1.02,.18],Math.round(x)%3?'#1c5472':'#286452']);
     }
-    for(let z=-34;z<35;z+=8)ledPanels.push([[side*57,.5,z],[.18,1,7.8],'#20506c']);
+    for(let z=-W;z<=W;z+=8)ledPanels.push([[side*(L+4),.5,z],[.18,1,7.8],'#20506c']);
   }
   for(let sx of [-1,1])for(let sz of [-1,1])for(let i=0;i<9;i++){
-    let x=sx*(56+i*.8),z=sz*(38+i*.8),y=.4+i*.48;
+    let x=sx*(L+3+i*.8),z=sz*(W+3+i*.8),y=.4+i*.48;
     block([x,y-.3,z],[4,.6,4],'#394852');
   }
-  for(let x of [-63,63])for(let z of [-51,51]){
+  for(let x of [-L-11,L+11])for(let z of [-W-11,W+11]){
     rod([x,0,z],[x,20,z],.27,'#65717b');block([x,20,z],[5,2,.8],'#89959a');
     for(let k=-2;k<=2;k++)floodPanels.push([[x+k*.85,20,z-Math.sign(z)*.45],[.64,1.45,.12],'#fff5c8']);
   }
@@ -343,8 +323,8 @@ const Engine = (() => {
   }
   let crowdMeshes=[],crowdSpecs=[];
   for(let side of [-1,1]){
-    for(let i=0;i<12;i++)for(let x=-61;x<62;x+=.57)crowdSpecs.push([x,.35+i*.48,side*(40+i*1.1),false]);
-    for(let i=0;i<9;i++)for(let z=-38;z<39;z+=.6)crowdSpecs.push([side*(59+i*1.05),.35+i*.48,z,true]);
+    for(let i=0;i<12;i++)for(let x=-L-8;x<L+8;x+=.57)crowdSpecs.push([x,.35+i*.48,side*(W+6+i*1.1),false]);
+    for(let i=0;i<9;i++)for(let z=-W-6;z<W+6;z+=.6)crowdSpecs.push([side*(L+6+i*1.05),.35+i*.48,z,true]);
   }
   let crowdCursor=0,crowdScheduled=false;
   function buildCrowdSlice(){
@@ -365,7 +345,7 @@ const Engine = (() => {
     block([p[0],.07,p[2]],[s[0]+.015,.06,s[2]+.015],'#61c8d2');
     block([p[0],1.03,p[2]],[s[0]+.015,.035,s[2]+.015],'#62a9bb');
   }
-  for(let side of [-1,1])for(let x=-55;x<56;x+=8)
+  for(let side of [-1,1])for(let x=-L;x<=L;x+=8)
     boardText(x,side*37.39,side,Math.round((x+55)/8)%2===0?'KICKOFF':'FC27');
   let lights=upload(batch);batch=[];
   function beginScene(eye,at,night,atmos={}){
@@ -385,7 +365,7 @@ const Engine = (() => {
     beginScene(eye,at,night,atmos);
     draw(stadium);draw(nets,identity,'#ffffff',8);for(let crowd of crowdMeshes)draw(crowd,identity,'#ffffff',5);
     draw(lights,identity,'#ffffff',7);
-    for(let x of [-52.2,52.2])for(let z of [-33.7,33.7])
+    for(let x of [-L+.3,L-.3])for(let z of [-W+.3,W-.3])
       draw('flag',model([x,1.24,z],[0,x>0?Math.PI:0,0],[.76,.43,1]),'#f5cf38',6);
   }
   function showcaseFrame(eye,at,night,time){

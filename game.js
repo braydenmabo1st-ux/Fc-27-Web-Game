@@ -44,7 +44,7 @@
       sponsor:KIT_SPONSORS[r.id]||'',variant:away?'away':'home'};
   }
   function homePos(i,t){
-    let f=matchSquads[t].shape[i],d=dir(t);return [f[0]*d,f[1]*d];
+    let f=matchSquads[t].shape[i],d=dir(t),scale=PITCH_DIMENSIONS.scale;return [f[0]*d*scale,f[1]*d*scale];
   }
   function resetPositions(kickTeam=0){
     replayFrames=[];replayTick=0;
@@ -199,7 +199,7 @@
         setPiece?'deadBall':options.volley?(ball.p[1]>1.25?'header':'acrobatic'):
         Math.abs(p.p[1])>10&&PlayStyles.scale(p,'trivela')>1?'trivela':null;
       if(event)sho*=PlayStyles.activate(p,event,simTime);
-      target=[dir(p.team)*53,z];sp=(14+power*15)*sho;vy=1.6+power*3;
+      target=[dir(p.team)*(PITCH_DIMENSIONS.halfLength-1),z];sp=(14+power*15)*sho;vy=1.6+power*3;
       if(options.powerShot){sp*=1.22;vy=.7+power*.8;target[1]=clamp(z+Math.sin(simTime*13)*(1-clamp(sho,0,1))*2,-2.8,2.8)}
       else if(options.chip){vy=4.2+power*2;sp*=.78}
       else if(options.lowDriven){vy=.35;sp*=1.04}
@@ -214,7 +214,7 @@
       let flight=distance/(Math.sqrt(arrival*arrival+2*rollingDecel*distance)||1);
       target=mate?[mate.p[0]+mate.v[0]*flight*.65+(type==='through'?dir(p.team)*(1+power*3):0),
         mate.p[1]+mate.v[1]*flight*.65]:[p.p[0]+dir(p.team)*10,p.p[1]];
-      target=[clamp(target[0],-51,51),clamp(target[1],-33,33)];
+      target=[clamp(target[0],-PITCH_DIMENSIONS.halfLength+2,PITCH_DIMENSIONS.halfLength-2),clamp(target[1],-PITCH_DIMENSIONS.halfWidth+2,PITCH_DIMENSIONS.halfWidth-2)];
       var passOffside=offsideIds(p,receiver,target);
       distance=dist(target,p.p);
       let passDrag=rollingDrag*(1.25-.55*power);
@@ -262,8 +262,8 @@
   }
   function placeSetPiece(team,spot,showCall=true,options={}){
     advantage=null;clearCharge();coopCharge=null;modDown=false;modUsed=false;
-    let d=dir(team),penalty=!options.indirect&&spot[0]*d>36&&Math.abs(spot[1])<20.16;
-    let place=penalty?[d*41.5,0]:[clamp(spot[0],-50,50),clamp(spot[1],-32,32)];
+    let d=dir(team),P=PITCH_DIMENSIONS,penalty=!options.indirect&&spot[0]*d>P.halfLength-P.penaltyDepth&&Math.abs(spot[1])<P.penaltyHalfWidth*.72;
+    let place=penalty?[d*P.penaltySpot,0]:[clamp(spot[0],-P.halfLength+2,P.halfLength-2),clamp(spot[1],-P.halfWidth+2,P.halfWidth-2)];
     let taker=nearest(team,place);if(!taker)return;
     taker.p=[place[0]-d*.65,place[1]];taker.v=[0,0];taker.yaw=d*Math.PI/2;taker.cool=0;
     ball={p:[place[0],BallVisual.radius,place[1]],v:[0,0,0],spin:0,owner:taker.id,lock:1.5};
@@ -273,8 +273,8 @@
     if(penalty){
       for(let p of players){
         if(p.sentOff||p.id===taker.id)continue;
-        if(p.team!==team&&p.slot===0){p.p=[d*49.8,0];continue}
-        p.p[0]=d*Math.min(p.p[0]*d,place[0]*d-9.5);
+        if(p.team!==team&&p.slot===0){p.p=[d*(PITCH_DIMENSIONS.halfLength-2),0];continue}
+        p.p[0]=d*Math.min(p.p[0]*d,place[0]*d-9.5*PITCH_DIMENSIONS.scale);
       }
     }
     let restartText=options.text||(penalty?'PENALTY KICK':options.kind==='corner'?'CORNER KICK':options.kind==='goal-kick'?'GOAL KICK':options.kind==='offside'?'OFFSIDE · INDIRECT FREE KICK':'FREE KICK');
@@ -468,12 +468,13 @@
         if(ball.owner===shot.id)kick(players[shot.id],'shot',shot.power,{powerShot:true});
       }
     }
-    let holding=new Set();
+    let holding=new Set(),keeperAI=new Set();
     for(let p of players){
-      p.keeperProtection=Math.max(0,(p.keeperProtection||0)-dt);
-      if(p.slot!==0)continue;
-      if(setPiece||p.id===controlled||(mode==='coop'&&p.id===coopPlayer)){if(p.keeperState)p.keeperState=null;continue}
-      if(GoalkeeperAI.step(p,ball,players,dir(p.team),simTime,distributeKeeper))holding.add(p.id);
+      p.keeperProtection=Math.max(0,(p.keeperProtection||0)-dt);if(p.slot!==0)continue;
+      let userKeeper=p.id===controlled||(mode==='coop'&&p.id===coopPlayer);
+      if(!setPiece&&!userKeeper)keeperAI.add(p.id);
+      if(setPiece){if(p.keeperState)p.keeperState=null;continue}
+      if(GoalkeeperAI.step(p,ball,players,dir(p.team),simTime,distributeKeeper,userKeeper))holding.add(p.id);
     }
     let ball2=[ball.p[0],ball.p[2]];
     if(ball.owner!==null)stats[players[ball.owner].team].possession+=dt;
@@ -487,8 +488,8 @@
       }
       if(setPiece&&p.id===setPiece.id){p.v=[0,0];p.yaw=setPiece.throwIn?Math.atan2(0,-Math.sign(setPiece.spot[1])):dir(p.team)*Math.PI/2;p.turn=0;continue}
       let oldYaw=p.yaw;
-      if(holding.has(p.id)){
-        let delta=GoalkeeperAI.movement(p,players,dir(p.team)),l=len(delta),speed=Math.min(2.5,l*1.5);
+      if(holding.has(p.id)||keeperAI.has(p.id)){
+        let delta=GoalkeeperAI.movement(p,players,dir(p.team),ball),l=len(delta),speed=Math.min(holding.has(p.id)?2.5:7.2,l*(holding.has(p.id)?1.5:2.8));
         for(let k=0;k<2;k++)p.v[k]=mix(p.v[k],l?delta[k]/l*speed:0,Math.min(1,dt*5));
         p.yaw+=clamp(angle(p.yaw,Math.atan2(dir(p.team),0)),-dt*4,dt*4);
       }else if(p.id===controlled||(mode==='coop'&&p.id===coopPlayer)){
@@ -525,11 +526,9 @@
       }else{
         let d=dir(p.team);
         p.stamina=clamp(p.stamina+dt*(len(p.v)>6?-6:6),0,100);
-        if(p.slot===0&&ball.owner===null&&Math.abs(ball.p[0]+50*d)<4&&Math.abs(ball.p[2])<5&&dist(p.p,ball2)<2.5&&!p.act){
-          p.action='dive';p.act=.75;
-        }
+        if(p.slot===0&&ball.owner===null&&dist(p.p,ball2)<3.8&&!p.act){p.action='dive';p.act=.52;}
         if(ball.owner===p.id&&p.slot!==0&&p.cool<=0&&!setPiece){
-          if(p.p[0]*d>32&&Math.abs(p.p[1])<18)kick(p,'shot',.65);
+          if(p.p[0]*d>PITCH_DIMENSIONS.halfLength*.62&&Math.abs(p.p[1])<PITCH_DIMENSIONS.penaltyHalfWidth*.64)kick(p,'shot',.65);
           else if(dist(p.p,nearest(1-p.team,p.p).p)<2.5&&Math.random()<dt*.9)kick(p,'pass',.55);
         }
         if(!p.plan||simTime>=p.planAt){
@@ -563,11 +562,11 @@
         if(setPiece.penalty&&!keeper)p.p[0]=d*Math.min(p.p[0]*d,setPiece.spot[0]*d-9.5);
         else if(!setPiece.penalty&&p.team!==setPiece.team){
           let delta=sub(p.p,setPiece.spot),l=len(delta);
-          if(l<9.15){let n=l>0.01?norm(delta):[-d,0];p.p=[setPiece.spot[0]+n[0]*9.15,setPiece.spot[1]+n[1]*9.15]}
+          if(l<PITCH_DIMENSIONS.centerRadius){let n=l>0.01?norm(delta):[-d,0];p.p=[setPiece.spot[0]+n[0]*PITCH_DIMENSIONS.centerRadius,setPiece.spot[1]+n[1]*PITCH_DIMENSIONS.centerRadius]}
         }
       }
       for(let k=0;k<2;k++){
-        let limit=k===0?52:33.6;
+        let limit=k===0?PITCH_DIMENSIONS.halfLength-1:PITCH_DIMENSIONS.halfWidth-1;
         if(Math.abs(p.p[k])>limit){p.p[k]=clamp(p.p[k],-limit,limit);if(p.v[k]*p.p[k]>0)p.v[k]=0}
       }
       p.phase+=len(p.v)*dt*2.5;
@@ -588,7 +587,7 @@
       }
       if(l<.62&&l>.001){let f=(.62-l)*.5/l;for(let k=0;k<2;k++){a.p[k]-=d[k]*f;b.p[k]+=d[k]*f}}
     }
-    for(let p of players){p.p[0]=clamp(p.p[0],-52,52);p.p[1]=clamp(p.p[1],-33.6,33.6)}
+    for(let p of players){p.p[0]=clamp(p.p[0],-PITCH_DIMENSIONS.halfLength+1,PITCH_DIMENSIONS.halfLength-1);p.p[1]=clamp(p.p[1],-PITCH_DIMENSIONS.halfWidth+1,PITCH_DIMENSIONS.halfWidth-1)}
     if(setPiece){
       let p=players[setPiece.id],d=dir(setPiece.team);
       p.p=setPiece.throwIn?[setPiece.spot[0],setPiece.spot[1]-Math.sign(setPiece.spot[1])*.4]:
@@ -635,11 +634,15 @@
           .82*PlayStyles.scale(p,'intercept')*(Math.hypot(...ball.v)>12?PlayStyles.scale(p,'block'):1)))
           .sort((a,b)=>dist(a.p,[ball.p[0],ball.p[2]])-dist(b.p,[ball.p[0],ball.p[2]]))[0];
         if(q){
-          let speed=Math.hypot(...ball.v),handling=q.roster.ratings.GK?.handling||75;
-          if(q.slot===0&&speed>(18+handling*.1)*PlayStyles.scale(q,'keeperCatch')){
-            q.action='dive';q.act=.65;PlayStyles.activate(q,'keeperParry',simTime);
-            ball.v=[dir(q.team)*Math.max(6,speed*.38),2.1,(ball.p[2]>=q.p[1]?1:-1)*5];
-            ball.lock=.22;ball.assist=null;ball.curve=0;ball.lastTeam=q.team;
+          let speed=Math.hypot(...ball.v),handling=q.roster.ratings.GK?.handling||q.roster.ratings.HAN||75;
+          let towardGoal=q.slot===0&&ball.v[0]*dir(q.team)<-.5,depth=q.slot===0?Math.abs(ball.p[0]+dir(q.team)*PITCH_DIMENSIONS.halfLength):0;
+          let saveChance=q.slot===0?GoalkeeperAI.saveChance(q,speed,depth):0;
+          if(q.slot===0&&towardGoal&&speed>10&&Math.random()>saveChance){q.keeperProtection=.16;}
+          else if(q.slot===0&&towardGoal&&speed>12){
+            q.action='dive';q.act=.62;q.keeperProtection=.28;PlayStyles.activate(q,'keeperParry',simTime);
+            let side=Math.sign(ball.p[2]-q.p[1])||1;
+            ball.v=[dir(q.team)*Math.max(5.5,speed*(.34+handling/500)),1.8,side*(5.5+Math.random()*2)];
+            ball.lock=.2;ball.assist=null;ball.curve=0;ball.lastTeam=q.team;
           }else{
             if(callOffside(q))return;
             ball.owner=q.id;ball.lock=.4*PlayStyles.scale(q,'receive');ball.assist=null;ball.lastTeam=q.team;
@@ -655,14 +658,15 @@
       }
     }
     ball.spin+=Math.hypot(ball.v[0],ball.v[2])*dt/BallVisual.radius*(1+Math.abs(ball.curve||0)*.3);
-    if(Math.abs(ball.p[0])>52.5||Math.abs(ball.p[2])>34){
-      if(Math.abs(ball.p[0])>52.5&&Math.abs(ball.p[2])<3.66&&ball.p[1]<2.44){
+    let P=PITCH_DIMENSIONS;
+    if(Math.abs(ball.p[0])>P.halfLength||Math.abs(ball.p[2])>P.halfWidth){
+      if(Math.abs(ball.p[0])>P.halfLength&&Math.abs(ball.p[2])<P.goalHalfWidth&&ball.p[1]<P.goalHeight){
         let t=ball.p[0]*dir(0)>0?0:1;score[t]++;advantage=null;setPiece=null;clearCharge();coopCharge=null;modDown=false;announce(ROSTERS[teams[t]].name+' · GOAL');
         players.filter(p=>p.team===t&&p.slot!==0).forEach(p=>{p.action='celebrate';p.act=1.5});
-        ball.p[0]=Math.sign(ball.p[0])*53.3;netImpact=[...ball.p];goalTime=simTime;ball.v=[0,0,0];ball.owner=null;
+        ball.p[0]=Math.sign(ball.p[0])*(P.halfLength+.8);netImpact=[...ball.p];goalTime=simTime;ball.v=[0,0,0];ball.owner=null;
         nextKick=1-t;goalPause=GOAL_PAUSE;
-      }else if(Math.abs(ball.p[2])>34){
-        let lastTeam=ball.lastTeam??0,team=1-lastTeam,spot=[clamp(ball.p[0],-51,51),Math.sign(ball.p[2])*33.7],q=nearest(team,spot);
+      }else if(Math.abs(ball.p[2])>P.halfWidth){
+        let lastTeam=ball.lastTeam??0,team=1-lastTeam,spot=[clamp(ball.p[0],-P.halfLength+1,P.halfLength-1),Math.sign(ball.p[2])*(P.halfWidth-.3)],q=nearest(team,spot);
         if(q){
           ball={p:[spot[0],1.55,spot[1]],v:[0,0,0],spin:0,owner:q.id,lock:1.5,lastTeam:team};
           setPiece={team,id:q.id,penalty:false,throwIn:true,kind:'throw-in',timer:1.5,spot};restart=.5;clearCharge();coopCharge=null;modDown=false;
@@ -670,7 +674,7 @@
         }
       }else{
         let lastTeam=ball.lastTeam??0,atAttackingEnd=ball.p[0]*dir(lastTeam)>0,team=1-lastTeam;
-        let x=clamp(ball.p[0],-50,50),z=atAttackingEnd?0:Math.sign(ball.p[2]||1)*30.4,kind=atAttackingEnd?'goal-kick':'corner';
+        let x=clamp(ball.p[0],-P.halfLength+2,P.halfLength-2),z=atAttackingEnd?0:Math.sign(ball.p[2]||1)*(P.halfWidth-P.goalAreaHalfWidth*.7),kind=atAttackingEnd?'goal-kick':'corner';
         placeSetPiece(team,[x,z],true,{kind});
       }
     }
@@ -798,17 +802,17 @@
     let velocity=shownBall?.v||[0,0,0];
     let lead=clamp(velocity[0]*.16,-3.5,3.5);
     let eye=kits?[0,2.7,8]:active?[
-      clamp(focusP[0]+1.5*(1-end)-Math.sign(focusP[0])*end*7,-54,54),
-      (wide?25:17.5)+end*1.8-zoom*.5, focusP[1]+(wide?35:25)-zoom*.5
+      clamp(focusP[0]+1.5*(1-end)-Math.sign(focusP[0])*end*9,-PITCH_DIMENSIONS.halfLength-4,PITCH_DIMENSIONS.halfLength+4),
+      (wide?25:17.5)+end*1.8-zoom*.5, focusP[1]+(wide?48:34)-zoom*.5
     ]:[23*Math.cos(simTime*.07),13,31];
     let at=kits?[-2.6,1,0]:active?[
-      clamp(focusP[0]+lead,-51,51),1.05,focusP[1]+clamp((velocity[2]||0)*.07,-1,1)
+      clamp(focusP[0]+lead,-PITCH_DIMENSIONS.halfLength,PITCH_DIMENSIONS.halfLength),1.05,focusP[1]+clamp((velocity[2]||0)*.07,-1,1)
     ]:[0,1,0];
     if(replay){
       let side=Math.sign(netImpact[0])||1;
       let gap=Math.abs(netImpact[0]-shownBall.p[0]);
-      let center=mix(shownBall.p[0],side*52.5,.52);
-      eye=[clamp(center-side*(14+gap*.2),-49,49),(wide?26:21)+gap*.2,Math.min(43,31+gap*.12)];
+      let center=mix(shownBall.p[0],side*PITCH_DIMENSIONS.halfLength,.52);
+      eye=[clamp(center-side*(14+gap*.2),-PITCH_DIMENSIONS.halfLength+8,PITCH_DIMENSIONS.halfLength-8),(wide?29:20)+gap*.2,Math.min(57,40+gap*.12)];
       at=[center,.9,mix(shownBall.p[2],netImpact[2],.45)];
     }
     let t=1-Math.exp(-dt*3.2),lookT=1-Math.exp(-dt*5);

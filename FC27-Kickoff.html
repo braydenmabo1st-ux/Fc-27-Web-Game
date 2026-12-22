@@ -100780,6 +100780,8 @@ PlayStyles.enrich(ROSTERS);
 
 </script><script>
 // Small native WebGL scene renderer. All geometry is volumetric.
+// Shared full-pitch geometry; game, tactics, camera, officials and renderer use this source.
+const PITCH_DIMENSIONS=Object.freeze({scale:1.4,halfLength:73.5,halfWidth:47.6,goalHalfWidth:5.124,goalHeight:3.416,goalDepth:2.8,penaltyDepth:23.1,penaltyHalfWidth:28.224,goalAreaDepth:7.7,goalAreaHalfWidth:12.824,penaltySpot:58.1,centerRadius:12.81,goalAreaRadius:9.15});globalThis.PITCH_DIMENSIONS=PITCH_DIMENSIONS;
 const Engine = (() => {
   const canvas=document.getElementById('pitch');
   const gl=canvas.getContext('webgl2',{antialias:true,alpha:false})||canvas.getContext('webgl',{antialias:true,alpha:false});
@@ -100906,7 +100908,7 @@ const Engine = (() => {
         float scan=0.94+0.06*sin(w.x*3.0+w.z*2.0+sceneTime*1.5);
         lit=base*(1.05+night*0.65)*scan;
       }
-      if(surface<0.5 && w.y<0.08 && abs(w.x)<52.6 && abs(w.z)<34.1){
+      if(surface<0.5 && w.y<0.08 && abs(w.x)<73.6 && abs(w.z)<47.7){
         float turf=sin(w.x*41.0+w.z*17.0)*sin(w.z*37.0-w.x*13.0);
         lit*=1.0+turf*0.025*(1.0-smoothstep(10.0,32.0,length(eyePos-w)));
         float pools=0.0;
@@ -101042,44 +101044,22 @@ const Engine = (() => {
     bake('cyl',mid,[pitch,yaw,0],[r,len,r],c);
   }
   let seed=143;function rand(){seed=(seed*1664525+1013904223)>>>0;return seed/4294967296}
-  block([0,-.55,0],[160,.9,110],'#243b31');
-  for(let i=0;i<20;i++)block([-52.5+(i+.5)*5.25,-.07,0],[5.25,.12,68],i%2?'#438b46':'#50994d');
+  const P=PITCH_DIMENSIONS,L=P.halfLength,W=P.halfWidth,G=P.goalHalfWidth,GH=P.goalHeight,GD=P.goalDepth;
+  block([0,-.55,0],[L*2+18,.9,W*2+18],'#243b31');
+  for(let i=0;i<20;i++)block([-L+(i+.5)*(L/10),-.07,0],[L/10,.12,W*2],i%2?'#438b46':'#50994d');
   function line(x,z,sx,sz){block([x,.009,z],[sx,.014,sz],'#e4ead5')}
   let netSegments=[],ledPanels=[],floodPanels=[];
   function netRod(a,b,r){netSegments.push([a,b,r])}
-  line(0,-34,105,.13);line(0,34,105,.13);line(-52.5,0,.13,68);line(52.5,0,.13,68);line(0,0,.13,68);
-  function arc(cx,cz,rad,start,end){let count=Math.ceil((end-start)*rad*2);
-    for(let i=0;i<count;i++){
-      let a=start+(end-start)*i/count,b=start+(end-start)*(i+1)/count;
-      let x=cx+rad*Math.cos((a+b)/2),z=cz+rad*Math.sin((a+b)/2);
-      block([x,.014,z],[rad*(b-a)+.035,.015,.12],'#e4ead5',[0,-(a+b)/2-Math.PI/2,0]);
-    }
-  }
-  arc(0,0,9.15,0,Math.PI*2);
-  bake('cyl',[0,.005,0],[0,0,0],[.055,.012,.055],'#e9efdb');
+  line(0,-W,L*2,.13);line(0,W,L*2,.13);line(-L,0,.13,W*2);line(L,0,.13,W*2);line(0,0,.13,W*2);
+  function arc(cx,cz,rad,start,end){let count=Math.ceil((end-start)*rad*2);for(let i=0;i<count;i++){let a=start+(end-start)*i/count,b=start+(end-start)*(i+1)/count;let x=cx+rad*Math.cos((a+b)/2),z=cz+rad*Math.sin((a+b)/2);block([x,.014,z],[rad*(b-a)+.035,.015,.12],'#e4ead5',[0,-(a+b)/2-Math.PI/2,0]);}}
+  arc(0,0,P.centerRadius,0,Math.PI*2);bake('cyl',[0,.005,0],[0,0,0],[.055,.012,.055],'#e9efdb');
   for(let sign of [-1,1]){
-    for(let [depth,half] of [[16.5,20.16],[5.5,9.16]]){
-      line(sign*(52.5-depth),0,.13,half*2);
-      line(sign*(52.5-depth/2),half,depth,.13);line(sign*(52.5-depth/2),-half,depth,.13);
-    }
-    bake('cyl',[sign*41.5,.005,0],[0,0,0],[.055,.012,.055],'#e9efdb');
-    let gx=sign*52.5,back=sign*54.5;
-    for(let z of [-3.66,3.66]){
-      rod([gx,0,z],[gx,2.44,z],.085,'#f2f2eb');
-      rod([gx,2.44,z],[back,2.1,z],.05,'#d1d9d4');
-      rod([back,0,z],[back,2.1,z],.045,'#c7d1c9');
-      for(let j=0;j<=5;j++)netRod([gx,j*.4,z],[back,j*.4,z],.018);
-      for(let j=1;j<5;j++){let x=gx+(back-gx)*j/5;netRod([x,0,z],[x,2.44-.34*j/5,z],.018)}
-    }
-    rod([gx,2.44,-3.66],[gx,2.44,3.66],.085,'#f2f2eb');
-    for(let j=0;j<=18;j++){
-      let z=-3.66+j*7.32/18;
-      netRod([back,0,z],[back,2.1,z],.018);
-      netRod([gx,2.44,z],[back,2.1,z],.018);
-    }
-    for(let j=0;j<=5;j++)netRod([back,j*.42,-3.66],[back,j*.42,3.66],.018);
+    for(let [depth,half] of [[P.penaltyDepth,P.penaltyHalfWidth],[P.goalAreaDepth,P.goalAreaHalfWidth]]){line(sign*(L-depth),0,.13,half*2);line(sign*(L-depth/2),half,depth,.13);line(sign*(L-depth/2),-half,depth,.13);}
+    bake('cyl',[sign*P.penaltySpot,.005,0],[0,0,0],[.055,.012,.055],'#e9efdb');let gx=sign*L,back=sign*(L+GD);
+    for(let z of [-G,G]){rod([gx,0,z],[gx,GH,z],.085,'#f2f2eb');rod([gx,GH,z],[back,GH*.86,z],.05,'#d1d9d4');rod([back,0,z],[back,GH*.86,z],.045,'#c7d1c9');for(let j=0;j<=5;j++)netRod([gx,j*GH/6,z],[back,j*GH/6,z],.018);for(let j=1;j<5;j++){let x=gx+(back-gx)*j/5;netRod([x,0,z],[x,GH-.34*j/5],.018)}}
+    rod([gx,GH,-G],[gx,GH,G],.085,'#f2f2eb');for(let j=0;j<=18;j++){let z=-G+j*G*2/18;netRod([back,0,z],[back,GH*.86,z],.018);netRod([gx,GH,z],[back,GH*.86,z],.018)}for(let j=0;j<=5;j++)netRod([back,j*GH*.86/5,-G],[back,j*GH*.86/5,G],.018);
   }
-  for(let x of [-52.2,52.2])for(let z of [-33.7,33.7])rod([x,0,z],[x,1.7,z],.035,'#e7e9d8');
+  for(let x of [-L+.3,L-.3])for(let z of [-W+.3,W-.3])rod([x,0,z],[x,1.7,z],.035,'#e7e9d8');
   const glyph={
     F:['111','100','110','100','100'],C:['111','100','100','100','111'],
     '2':['111','001','111','100','111'],'7':['111','001','010','010','010'],
@@ -101094,23 +101074,23 @@ const Engine = (() => {
   }
   for(let side of [-1,1]){
     for(let i=0;i<12;i++){
-      let z=side*(40+i*1.1),y=.35+i*.48;
-      block([0,y-.35,z],[125,.7,1.15],i%2?'#36454d':'#414d55');
+      let z=side*(W+6+i*1.1),y=.35+i*.48;
+      block([0,y-.35,z],[L*2+20,.7,1.15],i%2?'#36454d':'#414d55');
     }
     for(let i=0;i<9;i++){
-      let x=side*(59+i*1.05),y=.35+i*.48;
-      block([x,y-.35,0],[1.1,.7,79],'#394852');
+      let x=side*(L+6+i*1.05),y=.35+i*.48;
+      block([x,y-.35,0],[1.1,.7,W*2+12],'#394852');
     }
-    for(let x=-55;x<56;x+=8){
-      ledPanels.push([[x,.53,side*37.5],[7.8,1.02,.18],Math.round(x)%3?'#1c5472':'#286452']);
+    for(let x=-L;x<=L;x+=8){
+      ledPanels.push([[x,.53,side*(W+3.5)],[7.8,1.02,.18],Math.round(x)%3?'#1c5472':'#286452']);
     }
-    for(let z=-34;z<35;z+=8)ledPanels.push([[side*57,.5,z],[.18,1,7.8],'#20506c']);
+    for(let z=-W;z<=W;z+=8)ledPanels.push([[side*(L+4),.5,z],[.18,1,7.8],'#20506c']);
   }
   for(let sx of [-1,1])for(let sz of [-1,1])for(let i=0;i<9;i++){
-    let x=sx*(56+i*.8),z=sz*(38+i*.8),y=.4+i*.48;
+    let x=sx*(L+3+i*.8),z=sz*(W+3+i*.8),y=.4+i*.48;
     block([x,y-.3,z],[4,.6,4],'#394852');
   }
-  for(let x of [-63,63])for(let z of [-51,51]){
+  for(let x of [-L-11,L+11])for(let z of [-W-11,W+11]){
     rod([x,0,z],[x,20,z],.27,'#65717b');block([x,20,z],[5,2,.8],'#89959a');
     for(let k=-2;k<=2;k++)floodPanels.push([[x+k*.85,20,z-Math.sign(z)*.45],[.64,1.45,.12],'#fff5c8']);
   }
@@ -101124,8 +101104,8 @@ const Engine = (() => {
   }
   let crowdMeshes=[],crowdSpecs=[];
   for(let side of [-1,1]){
-    for(let i=0;i<12;i++)for(let x=-61;x<62;x+=.57)crowdSpecs.push([x,.35+i*.48,side*(40+i*1.1),false]);
-    for(let i=0;i<9;i++)for(let z=-38;z<39;z+=.6)crowdSpecs.push([side*(59+i*1.05),.35+i*.48,z,true]);
+    for(let i=0;i<12;i++)for(let x=-L-8;x<L+8;x+=.57)crowdSpecs.push([x,.35+i*.48,side*(W+6+i*1.1),false]);
+    for(let i=0;i<9;i++)for(let z=-W-6;z<W+6;z+=.6)crowdSpecs.push([side*(L+6+i*1.05),.35+i*.48,z,true]);
   }
   let crowdCursor=0,crowdScheduled=false;
   function buildCrowdSlice(){
@@ -101146,7 +101126,7 @@ const Engine = (() => {
     block([p[0],.07,p[2]],[s[0]+.015,.06,s[2]+.015],'#61c8d2');
     block([p[0],1.03,p[2]],[s[0]+.015,.035,s[2]+.015],'#62a9bb');
   }
-  for(let side of [-1,1])for(let x=-55;x<56;x+=8)
+  for(let side of [-1,1])for(let x=-L;x<=L;x+=8)
     boardText(x,side*37.39,side,Math.round((x+55)/8)%2===0?'KICKOFF':'FC27');
   let lights=upload(batch);batch=[];
   function beginScene(eye,at,night,atmos={}){
@@ -101166,7 +101146,7 @@ const Engine = (() => {
     beginScene(eye,at,night,atmos);
     draw(stadium);draw(nets,identity,'#ffffff',8);for(let crowd of crowdMeshes)draw(crowd,identity,'#ffffff',5);
     draw(lights,identity,'#ffffff',7);
-    for(let x of [-52.2,52.2])for(let z of [-33.7,33.7])
+    for(let x of [-L+.3,L-.3])for(let z of [-W+.3,W-.3])
       draw('flag',model([x,1.24,z],[0,x>0?Math.PI:0,0],[.76,.43,1]),'#f5cf38',6);
   }
   function showcaseFrame(eye,at,night,time){
@@ -102593,7 +102573,7 @@ const FootballerRig=(()=>{
 </script><script>
 // Tactical targets are refreshed at 8 Hz. Movement is integrated every physics tick.
 const Tactics=(()=>{
-  const clamp=(x,a,b)=>Math.max(a,Math.min(b,x)),len=v=>Math.hypot(...v);
+  const clamp=(x,a,b)=>Math.max(a,Math.min(b,x)),len=v=>Math.hypot(...v),P=globalThis.PITCH_DIMENSIONS||{scale:1.4,halfLength:73.5,halfWidth:47.6,goalHalfWidth:5.124,penaltyDepth:23.1};
   const sub=(a,b)=>[a[0]-b[0],a[1]-b[1]],unit=v=>{let l=len(v)||1;return [v[0]/l,v[1]/l]};
   function segmentDistance(p,a,b){
     let d=sub(b,a),q=sub(p,a),t=clamp((q[0]*d[0]+q[1]*d[1])/(len(d)**2||1),0,1);
@@ -102604,7 +102584,7 @@ const Tactics=(()=>{
   }
   function run(p,ball,d,opponents,time,kind='trigger'){
     let side=Math.sign(p.p[1]-ball.p[2])||((p.id%2)?1:-1);
-    let end=[clamp(p.p[0]+d*(kind==='give'?15:21),-49,49),clamp(p.p[1]+side*5,-31,31)];
+    let end=[clamp(p.p[0]+d*(kind==='give'?15:21)*P.scale,-P.halfLength+4,P.halfLength-4),clamp(p.p[1]+side*5*P.scale,-P.halfWidth+4,P.halfWidth-4)];
     return {until:time+(kind==='give'?2.5:3.2),end,side,kind};
   }
   function target(p,ctx){
@@ -102612,17 +102592,17 @@ const Tactics=(()=>{
     let opponents=players.filter(q=>!q.sentOff&&q.team!==p.team),mates=players.filter(q=>!q.sentOff&&q.team===p.team&&q.id!==p.id);
     let b=[ball.p[0],ball.p[2]],owner=ball.owner===null?null:players[ball.owner];
     let attack=owner?owner.team===p.team:true;
-    let base=shape[p.slot],bx=base[0]*d,bz=base[1]*d;
-    if(p.slot===0)return {p:[-49.5*d,clamp(b[1]*.68,-3.3,3.3)],speed:4,mode:'keeper'};
-    if(owner?.id===p.id)return {p:[d*52,clamp(p.p[1]*.65,-22,22)],speed:6,mode:'carry'};
+    let raw=shape[p.slot],base=[raw[0]*P.scale,raw[1]*P.scale],bx=base[0]*d,bz=base[1]*d;
+    if(p.slot===0)return {p:[-d*(P.halfLength-2),clamp(b[1]*.68,-P.goalHalfWidth*.7,P.goalHalfWidth*.7)],speed:4,mode:'keeper'};
+    if(owner?.id===p.id)return {p:[d*(P.halfLength-1),clamp(p.p[1]*.65,-P.halfWidth*.68,P.halfWidth*.68)],speed:6,mode:'carry'};
     let ranked=[...mates,p].filter(q=>q.slot!==0).sort((a,c)=>len(sub(a.p,b))-len(sub(c.p,b)));
     if(!owner&&ranked[0]?.id===p.id&&len(sub(p.p,b))<14)
-      return {p:[clamp(b[0]+ball.v[0]*.12,-50,50),clamp(b[1]+ball.v[2]*.12,-32,32)],speed:6.4,mode:'collect'};
+      return {p:[clamp(b[0]+ball.v[0]*.12,-P.halfLength+2,P.halfLength-2),clamp(b[1]+ball.v[2]*.12,-P.halfWidth+2,P.halfWidth-2)],speed:6.4,mode:'collect'};
     if(attack&&p.run&&p.run.until>time){
       let end=p.run.end;
       // Keep an attacking runner onside until the pass is released.
       if(owner?.team===p.team){
-        let line=opponents.map(q=>q.p[0]*d).sort((a,b)=>b-a)[1]??48;
+        let line=opponents.map(q=>q.p[0]*d).sort((a,b)=>b-a)[1]??P.halfLength-2;
         end=[d*Math.min(end[0]*d,Math.max(b[0]*d,line)-.7),end[1]];
       }
       return {p:end,speed:7.5,mode:'run'};
@@ -102631,15 +102611,15 @@ const Tactics=(()=>{
     let depth=clamp(b[0]*d*.38,-16,16),wide=clamp(b[1]*.24,-8,8);
     let tx=bx+d*depth,tz=bz+wide;
     if(attack){
-      if(Math.abs(base[1])>17&&base[0]>-20)tz=clamp(bz+b[1]*.10,-32,32);
-      else tz=clamp(tz,-29,29);
+      if(Math.abs(raw[1])>17&&raw[0]>-20)tz=clamp(bz+b[1]*.10,-P.halfWidth*.94,P.halfWidth*.94);
+      else tz=clamp(tz,-P.halfWidth*.82,P.halfWidth*.82);
       if(owner&&len(sub(p.p,b))<25){
         let side=(p.id%2?1:-1),phase=Math.sin(time*.85+p.id*1.7);
         tx+=d*(phase*3+(base[0]>0?3:0));
         tz+=side*phase*2.5;
-        if(b[0]*d>30&&base[0]>0){
-          tx=d*(43-(p.slot%3)*1.8);
-          tz=(p.id%2?1:-1)*(p.slot%3===0?9:3.8);
+        if(b[0]*d>P.halfLength*.58&&raw[0]>0){
+          tx=d*(P.halfLength*.82-(p.slot%3)*2.5*P.scale);
+          tz=(p.id%2?1:-1)*(p.slot%3===0?12:5)*P.scale;
         }else{
           // Pick the clearer of two passing lanes, checking away from a marker.
           let opts=[-1,1].map(s=>[tx-d*2,tz+s*3.5]);
@@ -102659,15 +102639,25 @@ const Tactics=(()=>{
       if(defending==='Balanced'&&ranked[0]?.id===p.id&&len(sub(p.p,b))<18){
         tx=tx*.4+(b[0]-d*2)*.6;tz=tz*.4+b[1]*.6;
       }
-      if(base[0]<-25){
-        // A staggered line stays outside the goal mouth, with occasional late drops.
-        let lapse=Math.max(0,Math.sin(time*.55+p.id*2.1)-.65)*2;
-        tx=clamp(tx*d-lapse,-43,-18)*d;
+      if(raw[0]<-25){
+        let lapse=Math.max(0,Math.sin(time*.55+p.id*2.1)-.65)*2*P.scale;
+        tx=clamp(tx*d-lapse,-P.halfLength*.82,-P.halfLength*.3)*d;
       }
-      tx=clamp(tx*d,-47,47)*d;
-      tz=clamp(tz,-31,31);
+      tx=clamp(tx*d,-P.halfLength*.91,P.halfLength*.91)*d;
+      tz=clamp(tz,-P.halfWidth*.91,P.halfWidth*.91);
     }
-    return {p:[clamp(tx,-47,47),clamp(tz,-31,31)],speed:attack?5.2:4.8,mode:attack?'support':'cover'};
+    if(attack&&owner){
+      const position=String(p.position||'').toUpperCase();
+      if(position==='LB'||position==='RB'){
+        const flank=(position==='LB'?-1:1)*d;
+        const winger=mates.filter(q=>{let pos=String(q.position||'').toUpperCase();return pos===(flank<0?'LW':'RW')}).sort((a,c)=>Math.abs(a.p[1]-p.p[1])-Math.abs(c.p[1]-p.p[1]))[0];
+        const cutsInside=winger&&Math.abs(winger.p[1])<P.halfWidth*.34&&winger.p[0]*d>0;
+        if(cutsInside){tx=d*Math.max(tx*d,P.halfLength*.45);tz=flank*P.halfWidth*.86;}
+      }
+      if(position==='CDM'){let fullback=mates.some(q=>['LB','RB'].includes(String(q.position||'').toUpperCase())&&q.p[0]*d>P.halfLength*.35);if(fullback){tx=d*Math.min(tx*d,P.halfLength*.12);tz*=.42;}}
+      if(raw[0]<-22&&b[0]*d>P.halfLength*.52)tx=d*Math.max(tx*d,P.halfLength*.24);
+    }
+    return {p:[clamp(tx,-P.halfLength+3,P.halfLength-3),clamp(tz,-P.halfWidth+3,P.halfWidth-3)],speed:attack?5.2:4.8,mode:attack?'support':'cover'};
   }
   function steer(p,goal,players,dt){
     let delta=sub(goal.p,p.p),distance=len(delta),v=unit(delta),side=p.id%2?1:-1;
@@ -103159,53 +103149,70 @@ const MatchOfficials=(()=>{
 })();
 
 </script><script>
-// Goalkeeper possession has a bounded lifetime independent of tackle cooldowns.
+// Goalkeeper possession, angle closing, 1v1 smother and shot-save decisions.
 const GoalkeeperAI=(()=>{
   const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
-  const distance=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]);
-  const protectedKeeper=p=>(p?.keeperProtection||0)>0||
-    !!p?.keeperState&&p.keeperState.phase!=='IDLE';
+  const D=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]);
+  const P=globalThis.PITCH_DIMENSIONS||{halfLength:73.5,halfWidth:47.6,goalHalfWidth:5.124,penaltyDepth:23.1,penaltyHalfWidth:28.224,goalAreaDepth:7.7};
+  const rating=(p,key,fallback=70)=>clamp(Number(p?.roster?.ratings?.[key])||fallback,1,99);
+  const keeper=(p)=>p.slot===0&&!p.sentOff;
   function choose(p,players,d){
-    let mates=players.filter(q=>q.team===p.team&&q.id!==p.id&&!q.sentOff&&q.slot!==0);
-    let opponents=players.filter(q=>q.team!==p.team&&!q.sentOff);
-    let options=mates.map(q=>{
-      let range=distance(p.p,q.p),space=Math.min(...opponents.map(v=>distance(v.p,q.p)),30);
-      return {q,range,score:space*1.5-Math.abs(range-15)*.45+(q.p[0]-p.p[0])*d*.18};
-    }).sort((a,b)=>b.score-a.score);
-    let best=options[0];
-    if(!best)return {kind:'punt',target:[p.p[0]+d*32,p.p[1]*.4],id:null};
-    let kind=best.range<13?'roll':best.range<26?'throw':'punt';
-    return {kind,target:[best.q.p[0]+best.q.v[0]*.25,best.q.p[1]+best.q.v[1]*.25],id:best.q.id};
+    let mates=players.filter(q=>q.team===p.team&&q.id!==p.id&&!q.sentOff&&q.slot!==0),opponents=players.filter(q=>q.team!==p.team&&!q.sentOff);
+    let options=mates.map(q=>{let range=D(p.p,q.p),space=Math.min(...opponents.map(v=>D(v.p,q.p)),42);return {q,range,score:space*1.5-Math.abs(range-21)*.45+(q.p[0]-p.p[0])*d*.18};}).sort((a,b)=>b.score-a.score);
+    let best=options[0];if(!best)return {kind:'punt',target:[p.p[0]+d*P.halfLength*.56,p.p[1]*.4],id:null};
+    return {kind:best.range<18?'roll':best.range<34?'throw':'punt',target:[best.q.p[0]+best.q.v[0]*.25,best.q.p[1]+best.q.v[1]*.25],id:best.q.id};
   }
-  function step(p,ball,players,d,now,release){
-    if(p.slot!==0||p.sentOff||ball.owner!==p.id){
-      if(p.keeperState)p.keeperState={phase:'IDLE'};return false;
-    }
-    let s=p.keeperState;
-    if(!s||s.phase==='IDLE'){
-      s=p.keeperState={phase:'CAUGHT',since:now,releaseAt:now+2.7+(p.id%5)*.2};
-      p.action='dive';p.act=.65;
-    }
+  function ownBox(p,d){return p.p[0]*d<-(P.halfLength-P.penaltyDepth-4)&&Math.abs(p.p[1])<P.penaltyHalfWidth+2}
+  function smother(p,ball,players,d,now){
+    if(ball.owner===p.id||p.keeperProtection>0)return true;
+    let threat=players[ball.owner];if(!threat||threat.team===p.team||!ownBox(p,d)||D(p.p,threat.p)>2.35)return false;
+    let reactions=.38+.28*rating(p,'DIV')/99+.22*rating(p,'REF')/99+.12*rating(p,'POS')/99;
+    if((p.keeperNextSmother||0)>now)return false;
+    p.keeperNextSmother=now+.62;p.keeperProtection=.46;p.action='dive';p.act=.46;p.keeperState={phase:'SMOTHER',until:now+.46};
+    let dx=threat.p[0]-p.p[0],dz=threat.p[1]-p.p[1],l=Math.hypot(dx,dz)||1;
+    p.v=[dx/l*8,dz/l*8];
+    if(Math.random()<reactions){ball.owner=p.id;ball.p=[p.p[0],1.15,p.p[1]];ball.v=[0,0,0];ball.lock=.5;return true;}
+    ball.owner=null;ball.lock=.24;let side=Math.sign(dz)||1;
+    ball.v=[-d*(4.5+Math.random()*2.5),2.2,side*(5+Math.random()*3)];ball.lastTeam=p.team;
+    return false;
+  }
+  function step(p,ball,players,d,now,release,userControlled=false){
+    if(!keeper(p))return false;
+    if(ball.owner!==null&&players[ball.owner]?.team!==p.team&&ownBox(p,d)&&D(p.p,players[ball.owner].p)<2.35){smother(p,ball,players,d,now);if(ball.owner!==p.id)return false;}
+    if(ball.owner!==p.id){if(p.keeperState?.phase==='SMOTHER'&&now<p.keeperState.until)return false;if(p.keeperState)p.keeperState=null;return false;}
+    if(userControlled)return false;
+    let s=p.keeperState;if(!s||s.phase==='IDLE'||s.phase==='SMOTHER')s=p.keeperState={phase:'CAUGHT',since:now,releaseAt:now+2.6};
+    let close=players.some(q=>q.team!==p.team&&!q.sentOff&&D(q.p,p.p)<10);
     if(s.phase==='CAUGHT'&&now-s.since>=.18)s.phase='HOLDING_MAX_TIMER';
-    if(s.phase==='HOLDING_MAX_TIMER'&&now>=s.releaseAt-.42){
-      s.phase='DISTRIBUTING';s.delivery=choose(p,players,d);
-      p.action='keeperThrow';p.act=.42;p.tackle=null;
-    }
-    if(s.phase==='DISTRIBUTING'&&now>=s.releaseAt){
-      release(p,s.delivery);p.keeperState={phase:'IDLE'};return false;
-    }
+    if(s.phase==='HOLDING_MAX_TIMER'&&close)s.releaseAt=Math.min(s.releaseAt,now+.55);
+    if(s.phase==='HOLDING_MAX_TIMER'&&now>=s.releaseAt-.4){s.phase='DISTRIBUTING';s.delivery=choose(p,players,d);p.action='keeperThrow';p.act=.4;p.tackle=null;}
+    if(s.phase==='DISTRIBUTING'&&now>=s.releaseAt){release(p,s.delivery);p.keeperState={phase:'IDLE'};return false;}
     return true;
   }
-  function movement(p,players,d){
-    // Step away from the nearest presser, staying on the goal side inside the area.
-    let rival=players.filter(q=>q.team!==p.team&&!q.sentOff)
-      .sort((a,b)=>distance(a.p,p.p)-distance(b.p,p.p))[0];
-    let dx=rival?p.p[0]-rival.p[0]:0,dz=rival?p.p[1]-rival.p[1]:0,l=Math.hypot(dx,dz)||1;
-    let target=[clamp(p.p[0]+dx/l*3,-50,50),clamp(p.p[1]+dz/l*3,-18,18)];
-    target[0]=d>0?clamp(target[0],-51,-37):clamp(target[0],37,51);
-    return [target[0]-p.p[0],target[1]-p.p[1]];
+  function movement(p,players,d,ball){
+    let goalX=-d*P.halfLength,ballX=ball?.p?.[0]??0,ballZ=ball?.p?.[2]??0;
+    let opponent=ball?.owner==null?null:players[ball.owner];
+    let hasThreat=opponent&&opponent.team!==p.team&&!opponent.sentOff;
+    let inBox=Math.abs(ballX-goalX)<P.penaltyDepth+8&&Math.abs(ballZ)<P.penaltyHalfWidth+4;
+    let fastBreak=hasThreat&&inBox&&((ballX-goalX)*d>0)&&D(opponent.p,p.p)<31;
+    let targetX=goalX+d*1.8,targetZ=clamp(ballZ*.42,-P.goalHalfWidth*.72,P.goalHalfWidth*.72);
+    if(fastBreak){
+      // Close on the bisector between the ball carrier and goal centre, but hold a save angle.
+      let goal=[goalX,0],toBall=[opponent.p[0]-goalX,opponent.p[1]],toGoal=[0,-opponent.p[1]],bl=Math.hypot(...toBall)||1,gl=Math.hypot(...toGoal)||1;
+      let bx=toBall[0]/bl+toGoal[0]/gl,bz=toBall[1]/bl+toGoal[1]/gl,n=Math.hypot(bx,bz)||1;
+      let closeDistance=clamp(D(opponent.p,goal)*.34,3.2,10);
+      targetX=goalX+d*clamp((opponent.p[0]-bx/n*closeDistance-goalX)*d,1.2,P.penaltyDepth*.72);
+      targetZ=clamp(opponent.p[1]-bz/n*closeDistance,-P.penaltyHalfWidth*.72,P.penaltyHalfWidth*.72);
+    }else if(ball&&Math.abs(ballX-goalX)<P.penaltyDepth+10){
+      let vx=ball.v?.[0]||0,vz=ball.v?.[2]||0,speed=Math.hypot(vx,vz),lead=clamp(speed*.18,0,4.2);
+      targetX=goalX+d*clamp(1.4+Math.max(0,(ballX-goalX)*d)*.12,1.4,5.4)+vx*lead*.015;
+      targetZ=clamp(ballZ+vz*lead*.16,-P.goalHalfWidth*.82,P.goalHalfWidth*.82);
+    }
+    targetX=clamp(targetX,-P.halfLength+1,P.halfLength-1);targetZ=clamp(targetZ,-P.penaltyHalfWidth*.82,P.penaltyHalfWidth*.82);
+    return [targetX-p.p[0],targetZ-p.p[1]];
   }
-  return {step,protected:protectedKeeper,movement};
+  function saveChance(p,speed,depth){return clamp(.24+rating(p,'REF')*.003+rating(p,'DIV')*.0025+rating(p,'POS')*.0015-speed*.014-depth*.004,.18,.9)}
+  return {step,smother,protected:p=>(p?.keeperProtection||0)>0||!!p?.keeperState&&p.keeperState.phase!=='IDLE',movement,saveChance};
 })();
 
 </script><script>
@@ -103521,9 +103528,11 @@ globalThis.THUNDERSTRUCK_PLAYERS=`
   const [ovr,name,position,values]=line.split('|');
   const keys=position==='GK'?['div','han','kic','ref','spd','pos']:['pac','sho','pas','dri','def','phy'];
   const playstyles=[];
-  const icons=new Set(['Ronaldo','Mia Hamm','Garrincha','George Best','Oliver Kahn','Carlos Alberto Torres','Homare Sawa','Roberto Baggio','Zlatan Ibrahimović','Alessandro Nesta','Sócrates','Roberto Rivellino','Emilio Butragueño Santos','Gabriel Batistuta','Pavel Nedvěd','Giorgio Chiellini','Eric Cantona','Laurent Blanc','Philipp Lahm','Dunga','Bum Kun Cha']);
+  const icons=new Set(['Ronaldo','Mia Hamm','Garrincha','George Best','Caroline Seger','Oliver Kahn','Carlos Alberto Torres','Homare Sawa','Roberto Baggio','Zlatan Ibrahimović','Alessandro Nesta','Sócrates','Roberto Rivellino','Emilio Butragueño Santos','Gabriel Batistuta','Pavel Nedvěd','Giorgio Chiellini','Eric Cantona','Laurent Blanc','Philipp Lahm','Dunga','Bum Kun Cha']);
   return {name,position,overall:+ovr,stats:Object.fromEntries(values.split(' ').map((v,i)=>[keys[i],+v])),playstyles,rarity:'thunderstruck',isIcon:icons.has(name),tracker:{set:'Thunderstruck',upgradeStatus:'snapshot'}};
 });
+globalThis.THUNDERSTRUCK_ICONS=globalThis.THUNDERSTRUCK_PLAYERS.filter(p=>p.isIcon);
+globalThis.THUNDERSTRUCK_STANDARD_PLAYERS=globalThis.THUNDERSTRUCK_PLAYERS.filter(p=>!p.isIcon);
 
 </script><script>
 // FC27 community dataset, 2026-10-11. Unique exact normalized name matches.
@@ -105177,8 +105186,11 @@ globalThis.FC27_PROMO_PLAYSTYLE_DATA={
 };
 for(const list of [globalThis.THUNDERSTRUCK_PLAYERS||[],globalThis.FUTURE_STARS_PLAYERS||[]]) for(const p of list){
  const row=FC27_PROMO_PLAYSTYLE_DATA[p.name];
- p.playstyles=row?.base||[]; p.playstylesPlus=row?.plus||[];
- p.playstyleSource=row?.source||null; p.playstyleStatus=row?'FUTWIZ card snapshot':'unverified';
+ if(p.rarity==='thunderstruck'&&p.playstyleSource==='owner card roster')continue;
+ p.playstyles=row?.base||p.playstyles||[]; p.playstylesPlus=row?.plus||p.playstylesPlus||[];
+ p.playstylePlus=p.playstylesPlus[0]||p.playstylePlus||null;
+ p.playstyleSource=row?.source||p.playstyleSource||null; p.playstyleStatus=row?'FUTWIZ card snapshot':p.playstyleStatus||'unverified';
+ globalThis.PlayStyles?.setStyles(p,p.playstyles,p.playstylesPlus);
 }
 
 </script><script>
@@ -106729,6 +106741,834 @@ for(const row of THUNDER_GAMEPLAY_PRESETS){
   }
 
 </script><script>
+// Thunderstruck PlayStyles transcribed from the owner-provided card data.
+globalThis.THUNDERSTRUCK_PLAYSTYLE_DATA=Object.freeze({
+  "Ronaldo": {
+    "plus": "Quick Step",
+    "base": [
+      "Rapid",
+      "Finesse Shot",
+      "Trivela",
+      "First Touch"
+    ]
+  },
+  "Mia Hamm": {
+    "plus": "Finesse Shot",
+    "base": [
+      "Technical",
+      "Quick Step",
+      "First Touch",
+      "Rapid"
+    ]
+  },
+  "Garrincha": {
+    "plus": "Technical",
+    "base": [
+      "Trickster",
+      "Flair",
+      "Quick Step",
+      "First Touch"
+    ]
+  },
+  "George Best": {
+    "plus": "Technical",
+    "base": [
+      "Trickster",
+      "Quick Step",
+      "Finesse Shot",
+      "Flair"
+    ]
+  },
+  "Caroline Seger": {
+    "plus": "Pinged Pass",
+    "base": [
+      "Intercept",
+      "Tiki Taka",
+      "Press Proven",
+      "Relentless"
+    ]
+  },
+  "Oliver Kahn": {
+    "plus": "Deflector",
+    "base": [
+      "Footwork",
+      "Cross Claimer",
+      "Far Throw",
+      "Rush Out"
+    ]
+  },
+  "Carlos Alberto Torres": {
+    "plus": "Jockey",
+    "base": [
+      "Anticipate",
+      "Whipped Pass",
+      "Quick Step",
+      "Intercept"
+    ]
+  },
+  "Homare Sawa": {
+    "plus": "Relentless",
+    "base": [
+      "Incisive Pass",
+      "Tiki Taka",
+      "Press Proven",
+      "Technical"
+    ]
+  },
+  "Roberto Baggio": {
+    "plus": "Dead Ball",
+    "base": [
+      "Technical",
+      "Finesse Shot",
+      "Flair",
+      "Incisive Pass"
+    ]
+  },
+  "Zlatan Ibrahimović": {
+    "plus": "Power Shot",
+    "base": [
+      "Acrobatic",
+      "Press Proven",
+      "Aerial Fortress",
+      "Enforcer"
+    ]
+  },
+  "Alessandro Nesta": {
+    "plus": "Anticipate",
+    "base": [
+      "Jockey",
+      "Intercept",
+      "Block",
+      "Slide Tackle"
+    ]
+  },
+  "Sócrates": {
+    "plus": "Long Ball Pass",
+    "base": [
+      "Dead Ball",
+      "Power Shot",
+      "Press Proven",
+      "Finesse Shot"
+    ]
+  },
+  "Roberto Rivellino": {
+    "plus": "Trivela",
+    "base": [
+      "Dead Ball",
+      "Technical",
+      "Flair",
+      "Incisive Pass"
+    ]
+  },
+  "Emilio Butragueño Santos": {
+    "plus": "Quick Step",
+    "base": [
+      "Finesse Shot",
+      "First Touch",
+      "Rapid",
+      "Technical"
+    ]
+  },
+  "Gabriel Batistuta": {
+    "plus": "Power Shot",
+    "base": [
+      "Aerial Fortress",
+      "Enforcer",
+      "Finesse Shot",
+      "Quick Step"
+    ]
+  },
+  "Pavel Nedvěd": {
+    "plus": "Power Shot",
+    "base": [
+      "Relentless",
+      "Whipped Pass",
+      "Quick Step",
+      "Finesse Shot"
+    ]
+  },
+  "Giorgio Chiellini": {
+    "plus": "Bruiser",
+    "base": [
+      "Anticipate",
+      "Slide Tackle",
+      "Aerial Fortress",
+      "Block"
+    ]
+  },
+  "Eric Cantona": {
+    "plus": "Press Proven",
+    "base": [
+      "Power Shot",
+      "First Touch",
+      "Flair",
+      "Enforcer"
+    ]
+  },
+  "Laurent Blanc": {
+    "plus": "Anticipate",
+    "base": [
+      "Long Ball Pass",
+      "Intercept",
+      "Jockey",
+      "Block"
+    ]
+  },
+  "Philipp Lahm": {
+    "plus": "Intercept",
+    "base": [
+      "Jockey",
+      "Pinged Pass",
+      "Relentless",
+      "Whipped Pass"
+    ]
+  },
+  "Dunga": {
+    "plus": "Bruiser",
+    "base": [
+      "Intercept",
+      "Pinged Pass",
+      "Relentless",
+      "Long Ball Pass"
+    ]
+  },
+  "Bum Kun Cha": {
+    "plus": "Rapid",
+    "base": [
+      "Quick Step",
+      "Power Shot",
+      "Acrobatic",
+      "First Touch"
+    ]
+  },
+  "Lamine Yamal Nasraoui Ebana": {
+    "plus": "Technical",
+    "base": [
+      "Finesse Shot",
+      "Trivela",
+      "Flair",
+      "Quick Step"
+    ]
+  },
+  "Vitinha": {
+    "plus": "Tiki Taka",
+    "base": [
+      "Press Proven",
+      "Incisive Pass",
+      "Technical",
+      "Relentless"
+    ]
+  },
+  "Harry Kane": {
+    "plus": "Finesse Shot",
+    "base": [
+      "Incisive Pass",
+      "Power Shot",
+      "First Touch",
+      "Dead Ball"
+    ]
+  },
+  "Claudia Pina Medina": {
+    "plus": "Finesse Shot",
+    "base": [
+      "Technical",
+      "Rapid",
+      "Incisive Pass",
+      "First Touch"
+    ]
+  },
+  "Gabriel Magalhães": {
+    "plus": "Aerial Fortress",
+    "base": [
+      "Anticipate",
+      "Bruiser",
+      "Block",
+      "Jockey"
+    ]
+  },
+  "Caroline Graham Hansen": {
+    "plus": "Whipped Pass",
+    "base": [
+      "Technical",
+      "Rapid",
+      "Trickster",
+      "Finesse Shot"
+    ]
+  },
+  "Frenkie de Jong": {
+    "plus": "Press Proven",
+    "base": [
+      "Pinged Pass",
+      "Tiki Taka",
+      "Intercept",
+      "Relentless"
+    ]
+  },
+  "Vinícius Júnior": {
+    "plus": "Quick Step",
+    "base": [
+      "Rapid",
+      "Trickster",
+      "Flair",
+      "Finesse Shot"
+    ]
+  },
+  "Bruno Fernandes": {
+    "plus": "Incisive Pass",
+    "base": [
+      "Dead Ball",
+      "Long Ball Pass",
+      "Relentless",
+      "Trivela"
+    ]
+  },
+  "Mariona Caldentey": {
+    "plus": "Tiki Taka",
+    "base": [
+      "Incisive Pass",
+      "Finesse Shot",
+      "Technical",
+      "First Touch"
+    ]
+  },
+  "Kenan Yıldız": {
+    "plus": "Technical",
+    "base": [
+      "Finesse Shot",
+      "Flair",
+      "Quick Step",
+      "Finesse Shot"
+    ]
+  },
+  "Virgil van Dijk": {
+    "plus": "Jockey",
+    "base": [
+      "Anticipate",
+      "Aerial Fortress",
+      "Block",
+      "Long Ball Pass"
+    ]
+  },
+  "Mohamed Salah": {
+    "plus": "Finesse Shot",
+    "base": [
+      "Rapid",
+      "Technical",
+      "Trivela",
+      "Quick Step"
+    ]
+  },
+  "Estêvão Willian Almeida": {
+    "plus": "Rapid",
+    "base": [
+      "Technical",
+      "Finesse Shot",
+      "Flair",
+      "Quick Step"
+    ]
+  },
+  "Nico Schlotterbeck": {
+    "plus": "Long Ball Pass",
+    "base": [
+      "Intercept",
+      "Anticipate",
+      "Jockey",
+      "Block"
+    ]
+  },
+  "Warren Zaïre-Emery": {
+    "plus": "Relentless",
+    "base": [
+      "Intercept",
+      "Jockey",
+      "Pinged Pass",
+      "Quick Step"
+    ]
+  },
+  "Abdukodir Khusanov": {
+    "plus": "Bruiser",
+    "base": [
+      "Quick Step",
+      "Anticipate",
+      "Block",
+      "Slide Tackle"
+    ]
+  },
+  "Selma Bacha": {
+    "plus": "Whipped Pass",
+    "base": [
+      "Rapid",
+      "Dead Ball",
+      "Relentless",
+      "Intercept"
+    ]
+  },
+  "Enzo Fernández": {
+    "plus": "Long Ball Pass",
+    "base": [
+      "Pinged Pass",
+      "Incisive Pass",
+      "Press Proven",
+      "Intercept"
+    ]
+  },
+  "Julián Alvarez": {
+    "plus": "Quick Step",
+    "base": [
+      "Finesse Shot",
+      "Press Proven",
+      "Relentless",
+      "First Touch"
+    ]
+  },
+  "Álvaro Fernández Carreras": {
+    "plus": "Whipped Pass",
+    "base": [
+      "Quick Step",
+      "Jockey",
+      "Relentless",
+      "Intercept"
+    ]
+  },
+  "Roger Ibañez da Silva": {
+    "plus": "Anticipate",
+    "base": [
+      "Jockey",
+      "Bruiser",
+      "Block",
+      "Aerial Fortress"
+    ]
+  },
+  "Elena Julve Pérez": {
+    "plus": "Rapid",
+    "base": [
+      "Technical",
+      "Finesse Shot",
+      "Flair",
+      "Quick Step"
+    ]
+  },
+  "Malik Tillman": {
+    "plus": "Incisive Pass",
+    "base": [
+      "Press Proven",
+      "Technical",
+      "Flair",
+      "Finesse Shot"
+    ]
+  },
+  "Kessya Bussy": {
+    "plus": "Quick Step",
+    "base": [
+      "Rapid",
+      "Technical",
+      "Finesse Shot",
+      "First Touch"
+    ]
+  },
+  "Julián Quiñones": {
+    "plus": "Rapid",
+    "base": [
+      "Quick Step",
+      "Press Proven",
+      "Power Shot",
+      "Bruiser"
+    ]
+  },
+  "Clara Mateo": {
+    "plus": "Finesse Shot",
+    "base": [
+      "Quick Step",
+      "First Touch",
+      "Relentless",
+      "Technical"
+    ]
+  },
+  "Lena Oberdorf": {
+    "plus": "Intercept",
+    "base": [
+      "Bruiser",
+      "Slide Tackle",
+      "Relentless",
+      "Anticipate"
+    ]
+  },
+  "Rayan Cherki": {
+    "plus": "Trickster",
+    "base": [
+      "Technical",
+      "Incisive Pass",
+      "Flair",
+      "First Touch"
+    ]
+  },
+  "Caroline Weir": {
+    "plus": "Incisive Pass",
+    "base": [
+      "Finesse Shot",
+      "Dead Ball",
+      "Tiki Taka",
+      "Technical"
+    ]
+  },
+  "Jhon Durán": {
+    "plus": "Power Shot",
+    "base": [
+      "Aerial Fortress",
+      "Enforcer",
+      "Quick Step",
+      "Acrobatic"
+    ]
+  },
+  "Reece James": {
+    "plus": "Whipped Pass",
+    "base": [
+      "Bruiser",
+      "Jockey",
+      "Intercept",
+      "Dead Ball"
+    ]
+  },
+  "Christian Pulisic": {
+    "plus": "Quick Step",
+    "base": [
+      "Technical",
+      "Rapid",
+      "Finesse Shot",
+      "First Touch"
+    ]
+  },
+  "Micky van de Ven": {
+    "plus": "Quick Step",
+    "base": [
+      "Jockey",
+      "Anticipate",
+      "Block",
+      "Intercept"
+    ]
+  },
+  "Fiamma Benítez Ianuzzi": {
+    "plus": "Technical",
+    "base": [
+      "Incisive Pass",
+      "Tiki Taka",
+      "Flair",
+      "Relentless"
+    ]
+  },
+  "Alphonso Davies": {
+    "plus": "Rapid",
+    "base": [
+      "Quick Step",
+      "Whipped Pass",
+      "Jockey",
+      "Relentless"
+    ]
+  },
+  "João Félix Sequeira": {
+    "plus": "Technical",
+    "base": [
+      "Flair",
+      "Finesse Shot",
+      "First Touch",
+      "Quick Step"
+    ]
+  },
+  "Isco": {
+    "plus": "Technical",
+    "base": [
+      "Incisive Pass",
+      "Tiki Taka",
+      "Flair",
+      "Press Proven"
+    ]
+  },
+  "Khéphren Thuram": {
+    "plus": "Press Proven",
+    "base": [
+      "Intercept",
+      "Bruiser",
+      "Jockey",
+      "Relentless"
+    ]
+  },
+  "Domenico Berardi": {
+    "plus": "Finesse Shot",
+    "base": [
+      "Dead Ball",
+      "Trivela",
+      "Technical",
+      "Whipped Pass"
+    ]
+  },
+  "Leroy Sané": {
+    "plus": "Rapid",
+    "base": [
+      "Quick Step",
+      "Trivela",
+      "Flair",
+      "Power Shot"
+    ]
+  },
+  "Adam Wharton": {
+    "plus": "Pinged Pass",
+    "base": [
+      "Intercept",
+      "Long Ball Pass",
+      "Jockey",
+      "Anticipate"
+    ]
+  },
+  "Alexis Claude-Maurice": {
+    "plus": "Technical",
+    "base": [
+      "Quick Step",
+      "Finesse Shot",
+      "Flair",
+      "Press Proven"
+    ]
+  },
+  "Jordan Teze": {
+    "plus": "Jockey",
+    "base": [
+      "Block",
+      "Bruiser",
+      "Intercept",
+      "Whipped Pass"
+    ]
+  },
+  "Maximiliano Araújo": {
+    "plus": "Rapid",
+    "base": [
+      "Whipped Pass",
+      "Quick Step",
+      "Relentless",
+      "Bruiser"
+    ]
+  },
+  "Nico Williams": {
+    "plus": "Rapid",
+    "base": [
+      "Quick Step",
+      "Trickster",
+      "Flair",
+      "Technical"
+    ]
+  },
+  "David Alaba": {
+    "plus": "Long Ball Pass",
+    "base": [
+      "Jockey",
+      "Intercept",
+      "Dead Ball",
+      "Anticipate"
+    ]
+  },
+  "Thomas Lemar": {
+    "plus": "Tiki Taka",
+    "base": [
+      "Incisive Pass",
+      "Dead Ball",
+      "Relentless",
+      "Technical"
+    ]
+  },
+  "Kerolin Nicoli Israel Ferraz": {
+    "plus": "Quick Step",
+    "base": [
+      "Technical",
+      "Finesse Shot",
+      "Flair",
+      "Rapid"
+    ]
+  },
+  "Curtis Jones": {
+    "plus": "Press Proven",
+    "base": [
+      "Tiki Taka",
+      "Intercept",
+      "Relentless",
+      "Technical"
+    ]
+  },
+  "Kevin Schade": {
+    "plus": "Rapid",
+    "base": [
+      "Quick Step",
+      "Aerial Fortress",
+      "Flair",
+      "Acrobatic"
+    ]
+  },
+  "Janou Levels": {
+    "plus": "Jockey",
+    "base": [
+      "Whipped Pass",
+      "Intercept",
+      "Relentless",
+      "Anticipate"
+    ]
+  },
+  "Moussa Diaby": {
+    "plus": "Quick Step",
+    "base": [
+      "Rapid",
+      "Finesse Shot",
+      "Flair",
+      "Technical"
+    ]
+  },
+  "Manuel Neuer": {
+    "plus": "Cross Claimer",
+    "base": [
+      "Rush Out",
+      "Long Throw",
+      "Deflector",
+      "Footwork"
+    ]
+  },
+  "Gabriel Silva Vieira": {
+    "plus": "Rapid",
+    "base": [
+      "Quick Step",
+      "Flair",
+      "Technical",
+      "Trickster"
+    ]
+  },
+  "Ronald Araújo": {
+    "plus": "Bruiser",
+    "base": [
+      "Anticipate",
+      "Block",
+      "Jockey",
+      "Aerial Fortress"
+    ]
+  },
+  "Jean-Mattéo Bahoya": {
+    "plus": "Quick Step",
+    "base": [
+      "Rapid",
+      "Flair",
+      "Technical",
+      "First Touch"
+    ]
+  },
+  "Mario Götze": {
+    "plus": "Tiki Taka",
+    "base": [
+      "Incisive Pass",
+      "Technical",
+      "Press Proven",
+      "First Touch"
+    ]
+  },
+  "Jonathan Ikoné": {
+    "plus": "Rapid",
+    "base": [
+      "Trickster",
+      "Technical",
+      "Quick Step",
+      "Flair"
+    ]
+  },
+  "Thierry Rendall Correia": {
+    "plus": "Rapid",
+    "base": [
+      "Jockey",
+      "Relentless",
+      "Whipped Pass",
+      "Anticipate"
+    ]
+  },
+  "Julien Duranville": {
+    "plus": "Quick Step",
+    "base": [
+      "Rapid",
+      "Trickster",
+      "Flair",
+      "Technical"
+    ]
+  },
+  "Orbelín Pineda": {
+    "plus": "Relentless",
+    "base": [
+      "Tiki Taka",
+      "Press Proven",
+      "Intercept",
+      "Incisive Pass"
+    ]
+  },
+  "Ruben Kluivert": {
+    "plus": "Bruiser",
+    "base": [
+      "Anticipate",
+      "Block",
+      "Jockey",
+      "Aerial Fortress"
+    ]
+  },
+  "Nestory Irankunda": {
+    "plus": "Power Shot",
+    "base": [
+      "Rapid",
+      "Quick Step",
+      "Flair",
+      "Technical"
+    ]
+  },
+  "Noa Lang": {
+    "plus": "Technical",
+    "base": [
+      "Trickster",
+      "Flair",
+      "Finesse Shot",
+      "First Touch"
+    ]
+  },
+  "Georginio Rutter": {
+    "plus": "Press Proven",
+    "base": [
+      "First Touch",
+      "Incisive Pass",
+      "Flair",
+      "Technical"
+    ]
+  },
+  "Isaak Touré": {
+    "plus": "Aerial Fortress",
+    "base": [
+      "Bruiser",
+      "Block",
+      "Anticipate",
+      "Enforcer"
+    ]
+  },
+  "Alberto Moleiro González": {
+    "plus": "Technical",
+    "base": [
+      "Quick Step",
+      "Tiki Taka",
+      "Flair",
+      "Incisive Pass"
+    ]
+  },
+  "Asier Villalibre Molina": {
+    "plus": "Power Shot",
+    "base": [
+      "Aerial Fortress",
+      "Enforcer",
+      "Quick Step",
+      "Acrobatic"
+    ],
+    "source": "gameplay preset"
+  }
+});
+globalThis.thunderstruckIcons=globalThis.THUNDERSTRUCK_ICONS||[];
+globalThis.thunderstruckPlayers=globalThis.THUNDERSTRUCK_STANDARD_PLAYERS||[];
+for(const p of globalThis.THUNDERSTRUCK_PLAYERS||[]){const row=THUNDERSTRUCK_PLAYSTYLE_DATA[p.name];if(!row)continue;p.playstylePlus=row.plus;p.playstyles=[...row.base];p.playstylesPlus=[row.plus];p.playstyleSource=row.source||"owner card roster";p.playstyleStatus=row.source?"gameplay preset":"owner verified card snapshot";globalThis.PlayStyles?.setStyles(p,p.playstyles,p.playstylesPlus)}
+
+</script><script>
 // All progression and shop balance values live here.
 globalThis.FC27_ECONOMY = {
   startingCoins: 3000,
@@ -107950,7 +108790,7 @@ globalThis.AccountUI=(()=>{
       sponsor:KIT_SPONSORS[r.id]||'',variant:away?'away':'home'};
   }
   function homePos(i,t){
-    let f=matchSquads[t].shape[i],d=dir(t);return [f[0]*d,f[1]*d];
+    let f=matchSquads[t].shape[i],d=dir(t),scale=PITCH_DIMENSIONS.scale;return [f[0]*d*scale,f[1]*d*scale];
   }
   function resetPositions(kickTeam=0){
     replayFrames=[];replayTick=0;
@@ -108105,7 +108945,7 @@ globalThis.AccountUI=(()=>{
         setPiece?'deadBall':options.volley?(ball.p[1]>1.25?'header':'acrobatic'):
         Math.abs(p.p[1])>10&&PlayStyles.scale(p,'trivela')>1?'trivela':null;
       if(event)sho*=PlayStyles.activate(p,event,simTime);
-      target=[dir(p.team)*53,z];sp=(14+power*15)*sho;vy=1.6+power*3;
+      target=[dir(p.team)*(PITCH_DIMENSIONS.halfLength-1),z];sp=(14+power*15)*sho;vy=1.6+power*3;
       if(options.powerShot){sp*=1.22;vy=.7+power*.8;target[1]=clamp(z+Math.sin(simTime*13)*(1-clamp(sho,0,1))*2,-2.8,2.8)}
       else if(options.chip){vy=4.2+power*2;sp*=.78}
       else if(options.lowDriven){vy=.35;sp*=1.04}
@@ -108120,7 +108960,7 @@ globalThis.AccountUI=(()=>{
       let flight=distance/(Math.sqrt(arrival*arrival+2*rollingDecel*distance)||1);
       target=mate?[mate.p[0]+mate.v[0]*flight*.65+(type==='through'?dir(p.team)*(1+power*3):0),
         mate.p[1]+mate.v[1]*flight*.65]:[p.p[0]+dir(p.team)*10,p.p[1]];
-      target=[clamp(target[0],-51,51),clamp(target[1],-33,33)];
+      target=[clamp(target[0],-PITCH_DIMENSIONS.halfLength+2,PITCH_DIMENSIONS.halfLength-2),clamp(target[1],-PITCH_DIMENSIONS.halfWidth+2,PITCH_DIMENSIONS.halfWidth-2)];
       var passOffside=offsideIds(p,receiver,target);
       distance=dist(target,p.p);
       let passDrag=rollingDrag*(1.25-.55*power);
@@ -108168,8 +109008,8 @@ globalThis.AccountUI=(()=>{
   }
   function placeSetPiece(team,spot,showCall=true,options={}){
     advantage=null;clearCharge();coopCharge=null;modDown=false;modUsed=false;
-    let d=dir(team),penalty=!options.indirect&&spot[0]*d>36&&Math.abs(spot[1])<20.16;
-    let place=penalty?[d*41.5,0]:[clamp(spot[0],-50,50),clamp(spot[1],-32,32)];
+    let d=dir(team),P=PITCH_DIMENSIONS,penalty=!options.indirect&&spot[0]*d>P.halfLength-P.penaltyDepth&&Math.abs(spot[1])<P.penaltyHalfWidth*.72;
+    let place=penalty?[d*P.penaltySpot,0]:[clamp(spot[0],-P.halfLength+2,P.halfLength-2),clamp(spot[1],-P.halfWidth+2,P.halfWidth-2)];
     let taker=nearest(team,place);if(!taker)return;
     taker.p=[place[0]-d*.65,place[1]];taker.v=[0,0];taker.yaw=d*Math.PI/2;taker.cool=0;
     ball={p:[place[0],BallVisual.radius,place[1]],v:[0,0,0],spin:0,owner:taker.id,lock:1.5};
@@ -108179,8 +109019,8 @@ globalThis.AccountUI=(()=>{
     if(penalty){
       for(let p of players){
         if(p.sentOff||p.id===taker.id)continue;
-        if(p.team!==team&&p.slot===0){p.p=[d*49.8,0];continue}
-        p.p[0]=d*Math.min(p.p[0]*d,place[0]*d-9.5);
+        if(p.team!==team&&p.slot===0){p.p=[d*(PITCH_DIMENSIONS.halfLength-2),0];continue}
+        p.p[0]=d*Math.min(p.p[0]*d,place[0]*d-9.5*PITCH_DIMENSIONS.scale);
       }
     }
     let restartText=options.text||(penalty?'PENALTY KICK':options.kind==='corner'?'CORNER KICK':options.kind==='goal-kick'?'GOAL KICK':options.kind==='offside'?'OFFSIDE · INDIRECT FREE KICK':'FREE KICK');
@@ -108374,12 +109214,13 @@ globalThis.AccountUI=(()=>{
         if(ball.owner===shot.id)kick(players[shot.id],'shot',shot.power,{powerShot:true});
       }
     }
-    let holding=new Set();
+    let holding=new Set(),keeperAI=new Set();
     for(let p of players){
-      p.keeperProtection=Math.max(0,(p.keeperProtection||0)-dt);
-      if(p.slot!==0)continue;
-      if(setPiece||p.id===controlled||(mode==='coop'&&p.id===coopPlayer)){if(p.keeperState)p.keeperState=null;continue}
-      if(GoalkeeperAI.step(p,ball,players,dir(p.team),simTime,distributeKeeper))holding.add(p.id);
+      p.keeperProtection=Math.max(0,(p.keeperProtection||0)-dt);if(p.slot!==0)continue;
+      let userKeeper=p.id===controlled||(mode==='coop'&&p.id===coopPlayer);
+      if(!setPiece&&!userKeeper)keeperAI.add(p.id);
+      if(setPiece){if(p.keeperState)p.keeperState=null;continue}
+      if(GoalkeeperAI.step(p,ball,players,dir(p.team),simTime,distributeKeeper,userKeeper))holding.add(p.id);
     }
     let ball2=[ball.p[0],ball.p[2]];
     if(ball.owner!==null)stats[players[ball.owner].team].possession+=dt;
@@ -108393,8 +109234,8 @@ globalThis.AccountUI=(()=>{
       }
       if(setPiece&&p.id===setPiece.id){p.v=[0,0];p.yaw=setPiece.throwIn?Math.atan2(0,-Math.sign(setPiece.spot[1])):dir(p.team)*Math.PI/2;p.turn=0;continue}
       let oldYaw=p.yaw;
-      if(holding.has(p.id)){
-        let delta=GoalkeeperAI.movement(p,players,dir(p.team)),l=len(delta),speed=Math.min(2.5,l*1.5);
+      if(holding.has(p.id)||keeperAI.has(p.id)){
+        let delta=GoalkeeperAI.movement(p,players,dir(p.team),ball),l=len(delta),speed=Math.min(holding.has(p.id)?2.5:7.2,l*(holding.has(p.id)?1.5:2.8));
         for(let k=0;k<2;k++)p.v[k]=mix(p.v[k],l?delta[k]/l*speed:0,Math.min(1,dt*5));
         p.yaw+=clamp(angle(p.yaw,Math.atan2(dir(p.team),0)),-dt*4,dt*4);
       }else if(p.id===controlled||(mode==='coop'&&p.id===coopPlayer)){
@@ -108431,11 +109272,9 @@ globalThis.AccountUI=(()=>{
       }else{
         let d=dir(p.team);
         p.stamina=clamp(p.stamina+dt*(len(p.v)>6?-6:6),0,100);
-        if(p.slot===0&&ball.owner===null&&Math.abs(ball.p[0]+50*d)<4&&Math.abs(ball.p[2])<5&&dist(p.p,ball2)<2.5&&!p.act){
-          p.action='dive';p.act=.75;
-        }
+        if(p.slot===0&&ball.owner===null&&dist(p.p,ball2)<3.8&&!p.act){p.action='dive';p.act=.52;}
         if(ball.owner===p.id&&p.slot!==0&&p.cool<=0&&!setPiece){
-          if(p.p[0]*d>32&&Math.abs(p.p[1])<18)kick(p,'shot',.65);
+          if(p.p[0]*d>PITCH_DIMENSIONS.halfLength*.62&&Math.abs(p.p[1])<PITCH_DIMENSIONS.penaltyHalfWidth*.64)kick(p,'shot',.65);
           else if(dist(p.p,nearest(1-p.team,p.p).p)<2.5&&Math.random()<dt*.9)kick(p,'pass',.55);
         }
         if(!p.plan||simTime>=p.planAt){
@@ -108469,11 +109308,11 @@ globalThis.AccountUI=(()=>{
         if(setPiece.penalty&&!keeper)p.p[0]=d*Math.min(p.p[0]*d,setPiece.spot[0]*d-9.5);
         else if(!setPiece.penalty&&p.team!==setPiece.team){
           let delta=sub(p.p,setPiece.spot),l=len(delta);
-          if(l<9.15){let n=l>0.01?norm(delta):[-d,0];p.p=[setPiece.spot[0]+n[0]*9.15,setPiece.spot[1]+n[1]*9.15]}
+          if(l<PITCH_DIMENSIONS.centerRadius){let n=l>0.01?norm(delta):[-d,0];p.p=[setPiece.spot[0]+n[0]*PITCH_DIMENSIONS.centerRadius,setPiece.spot[1]+n[1]*PITCH_DIMENSIONS.centerRadius]}
         }
       }
       for(let k=0;k<2;k++){
-        let limit=k===0?52:33.6;
+        let limit=k===0?PITCH_DIMENSIONS.halfLength-1:PITCH_DIMENSIONS.halfWidth-1;
         if(Math.abs(p.p[k])>limit){p.p[k]=clamp(p.p[k],-limit,limit);if(p.v[k]*p.p[k]>0)p.v[k]=0}
       }
       p.phase+=len(p.v)*dt*2.5;
@@ -108494,7 +109333,7 @@ globalThis.AccountUI=(()=>{
       }
       if(l<.62&&l>.001){let f=(.62-l)*.5/l;for(let k=0;k<2;k++){a.p[k]-=d[k]*f;b.p[k]+=d[k]*f}}
     }
-    for(let p of players){p.p[0]=clamp(p.p[0],-52,52);p.p[1]=clamp(p.p[1],-33.6,33.6)}
+    for(let p of players){p.p[0]=clamp(p.p[0],-PITCH_DIMENSIONS.halfLength+1,PITCH_DIMENSIONS.halfLength-1);p.p[1]=clamp(p.p[1],-PITCH_DIMENSIONS.halfWidth+1,PITCH_DIMENSIONS.halfWidth-1)}
     if(setPiece){
       let p=players[setPiece.id],d=dir(setPiece.team);
       p.p=setPiece.throwIn?[setPiece.spot[0],setPiece.spot[1]-Math.sign(setPiece.spot[1])*.4]:
@@ -108541,11 +109380,15 @@ globalThis.AccountUI=(()=>{
           .82*PlayStyles.scale(p,'intercept')*(Math.hypot(...ball.v)>12?PlayStyles.scale(p,'block'):1)))
           .sort((a,b)=>dist(a.p,[ball.p[0],ball.p[2]])-dist(b.p,[ball.p[0],ball.p[2]]))[0];
         if(q){
-          let speed=Math.hypot(...ball.v),handling=q.roster.ratings.GK?.handling||75;
-          if(q.slot===0&&speed>(18+handling*.1)*PlayStyles.scale(q,'keeperCatch')){
-            q.action='dive';q.act=.65;PlayStyles.activate(q,'keeperParry',simTime);
-            ball.v=[dir(q.team)*Math.max(6,speed*.38),2.1,(ball.p[2]>=q.p[1]?1:-1)*5];
-            ball.lock=.22;ball.assist=null;ball.curve=0;ball.lastTeam=q.team;
+          let speed=Math.hypot(...ball.v),handling=q.roster.ratings.GK?.handling||q.roster.ratings.HAN||75;
+          let towardGoal=q.slot===0&&ball.v[0]*dir(q.team)<-.5,depth=q.slot===0?Math.abs(ball.p[0]+dir(q.team)*PITCH_DIMENSIONS.halfLength):0;
+          let saveChance=q.slot===0?GoalkeeperAI.saveChance(q,speed,depth):0;
+          if(q.slot===0&&towardGoal&&speed>10&&Math.random()>saveChance){q.keeperProtection=.16;}
+          else if(q.slot===0&&towardGoal&&speed>12){
+            q.action='dive';q.act=.62;q.keeperProtection=.28;PlayStyles.activate(q,'keeperParry',simTime);
+            let side=Math.sign(ball.p[2]-q.p[1])||1;
+            ball.v=[dir(q.team)*Math.max(5.5,speed*(.34+handling/500)),1.8,side*(5.5+Math.random()*2)];
+            ball.lock=.2;ball.assist=null;ball.curve=0;ball.lastTeam=q.team;
           }else{
             if(callOffside(q))return;
             ball.owner=q.id;ball.lock=.4*PlayStyles.scale(q,'receive');ball.assist=null;ball.lastTeam=q.team;
@@ -108561,14 +109404,15 @@ globalThis.AccountUI=(()=>{
       }
     }
     ball.spin+=Math.hypot(ball.v[0],ball.v[2])*dt/BallVisual.radius*(1+Math.abs(ball.curve||0)*.3);
-    if(Math.abs(ball.p[0])>52.5||Math.abs(ball.p[2])>34){
-      if(Math.abs(ball.p[0])>52.5&&Math.abs(ball.p[2])<3.66&&ball.p[1]<2.44){
+    let P=PITCH_DIMENSIONS;
+    if(Math.abs(ball.p[0])>P.halfLength||Math.abs(ball.p[2])>P.halfWidth){
+      if(Math.abs(ball.p[0])>P.halfLength&&Math.abs(ball.p[2])<P.goalHalfWidth&&ball.p[1]<P.goalHeight){
         let t=ball.p[0]*dir(0)>0?0:1;score[t]++;advantage=null;setPiece=null;clearCharge();coopCharge=null;modDown=false;announce(ROSTERS[teams[t]].name+' · GOAL');
         players.filter(p=>p.team===t&&p.slot!==0).forEach(p=>{p.action='celebrate';p.act=1.5});
-        ball.p[0]=Math.sign(ball.p[0])*53.3;netImpact=[...ball.p];goalTime=simTime;ball.v=[0,0,0];ball.owner=null;
+        ball.p[0]=Math.sign(ball.p[0])*(P.halfLength+.8);netImpact=[...ball.p];goalTime=simTime;ball.v=[0,0,0];ball.owner=null;
         nextKick=1-t;goalPause=GOAL_PAUSE;
-      }else if(Math.abs(ball.p[2])>34){
-        let lastTeam=ball.lastTeam??0,team=1-lastTeam,spot=[clamp(ball.p[0],-51,51),Math.sign(ball.p[2])*33.7],q=nearest(team,spot);
+      }else if(Math.abs(ball.p[2])>P.halfWidth){
+        let lastTeam=ball.lastTeam??0,team=1-lastTeam,spot=[clamp(ball.p[0],-P.halfLength+1,P.halfLength-1),Math.sign(ball.p[2])*(P.halfWidth-.3)],q=nearest(team,spot);
         if(q){
           ball={p:[spot[0],1.55,spot[1]],v:[0,0,0],spin:0,owner:q.id,lock:1.5,lastTeam:team};
           setPiece={team,id:q.id,penalty:false,throwIn:true,kind:'throw-in',timer:1.5,spot};restart=.5;clearCharge();coopCharge=null;modDown=false;
@@ -108576,7 +109420,7 @@ globalThis.AccountUI=(()=>{
         }
       }else{
         let lastTeam=ball.lastTeam??0,atAttackingEnd=ball.p[0]*dir(lastTeam)>0,team=1-lastTeam;
-        let x=clamp(ball.p[0],-50,50),z=atAttackingEnd?0:Math.sign(ball.p[2]||1)*30.4,kind=atAttackingEnd?'goal-kick':'corner';
+        let x=clamp(ball.p[0],-P.halfLength+2,P.halfLength-2),z=atAttackingEnd?0:Math.sign(ball.p[2]||1)*(P.halfWidth-P.goalAreaHalfWidth*.7),kind=atAttackingEnd?'goal-kick':'corner';
         placeSetPiece(team,[x,z],true,{kind});
       }
     }
@@ -108704,17 +109548,17 @@ globalThis.AccountUI=(()=>{
     let velocity=shownBall?.v||[0,0,0];
     let lead=clamp(velocity[0]*.16,-3.5,3.5);
     let eye=kits?[0,2.7,8]:active?[
-      clamp(focusP[0]+1.5*(1-end)-Math.sign(focusP[0])*end*7,-54,54),
-      (wide?25:17.5)+end*1.8-zoom*.5, focusP[1]+(wide?35:25)-zoom*.5
+      clamp(focusP[0]+1.5*(1-end)-Math.sign(focusP[0])*end*9,-PITCH_DIMENSIONS.halfLength-4,PITCH_DIMENSIONS.halfLength+4),
+      (wide?25:17.5)+end*1.8-zoom*.5, focusP[1]+(wide?48:34)-zoom*.5
     ]:[23*Math.cos(simTime*.07),13,31];
     let at=kits?[-2.6,1,0]:active?[
-      clamp(focusP[0]+lead,-51,51),1.05,focusP[1]+clamp((velocity[2]||0)*.07,-1,1)
+      clamp(focusP[0]+lead,-PITCH_DIMENSIONS.halfLength,PITCH_DIMENSIONS.halfLength),1.05,focusP[1]+clamp((velocity[2]||0)*.07,-1,1)
     ]:[0,1,0];
     if(replay){
       let side=Math.sign(netImpact[0])||1;
       let gap=Math.abs(netImpact[0]-shownBall.p[0]);
-      let center=mix(shownBall.p[0],side*52.5,.52);
-      eye=[clamp(center-side*(14+gap*.2),-49,49),(wide?26:21)+gap*.2,Math.min(43,31+gap*.12)];
+      let center=mix(shownBall.p[0],side*PITCH_DIMENSIONS.halfLength,.52);
+      eye=[clamp(center-side*(14+gap*.2),-PITCH_DIMENSIONS.halfLength+8,PITCH_DIMENSIONS.halfLength-8),(wide?29:20)+gap*.2,Math.min(57,40+gap*.12)];
       at=[center,.9,mix(shownBall.p[2],netImpact[2],.45)];
     }
     let t=1-Math.exp(-dt*3.2),lookT=1-Math.exp(-dt*5);

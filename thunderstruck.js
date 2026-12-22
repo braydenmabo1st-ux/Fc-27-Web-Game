@@ -95,6 +95,8 @@ globalThis.THUNDERSTRUCK_PLAYERS=`
   const [ovr,name,position,values]=line.split('|');
   const keys=position==='GK'?['div','han','kic','ref','spd','pos']:['pac','sho','pas','dri','def','phy'];
   const playstyles=[];
-  const icons=new Set(['Ronaldo','Mia Hamm','Garrincha','George Best','Oliver Kahn','Carlos Alberto Torres','Homare Sawa','Roberto Baggio','Zlatan Ibrahimović','Alessandro Nesta','Sócrates','Roberto Rivellino','Emilio Butragueño Santos','Gabriel Batistuta','Pavel Nedvěd','Giorgio Chiellini','Eric Cantona','Laurent Blanc','Philipp Lahm','Dunga','Bum Kun Cha']);
+  const icons=new Set(['Ronaldo','Mia Hamm','Garrincha','George Best','Caroline Seger','Oliver Kahn','Carlos Alberto Torres','Homare Sawa','Roberto Baggio','Zlatan Ibrahimović','Alessandro Nesta','Sócrates','Roberto Rivellino','Emilio Butragueño Santos','Gabriel Batistuta','Pavel Nedvěd','Giorgio Chiellini','Eric Cantona','Laurent Blanc','Philipp Lahm','Dunga','Bum Kun Cha']);
   return {name,position,overall:+ovr,stats:Object.fromEntries(values.split(' ').map((v,i)=>[keys[i],+v])),playstyles,rarity:'thunderstruck',isIcon:icons.has(name),tracker:{set:'Thunderstruck',upgradeStatus:'snapshot'}};
 });
+globalThis.THUNDERSTRUCK_ICONS=globalThis.THUNDERSTRUCK_PLAYERS.filter(p=>p.isIcon);
+globalThis.THUNDERSTRUCK_STANDARD_PLAYERS=globalThis.THUNDERSTRUCK_PLAYERS.filter(p=>!p.isIcon);

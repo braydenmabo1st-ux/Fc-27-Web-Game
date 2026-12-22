@@ -1624,6 +1624,9 @@ globalThis.FC27_PROMO_PLAYSTYLE_DATA={
 };
 for(const list of [globalThis.THUNDERSTRUCK_PLAYERS||[],globalThis.FUTURE_STARS_PLAYERS||[]]) for(const p of list){
  const row=FC27_PROMO_PLAYSTYLE_DATA[p.name];
- p.playstyles=row?.base||[]; p.playstylesPlus=row?.plus||[];
- p.playstyleSource=row?.source||null; p.playstyleStatus=row?'FUTWIZ card snapshot':'unverified';
+ if(p.rarity==='thunderstruck'&&p.playstyleSource==='owner card roster')continue;
+ p.playstyles=row?.base||p.playstyles||[]; p.playstylesPlus=row?.plus||p.playstylesPlus||[];
+ p.playstylePlus=p.playstylesPlus[0]||p.playstylePlus||null;
+ p.playstyleSource=row?.source||p.playstyleSource||null; p.playstyleStatus=row?'FUTWIZ card snapshot':p.playstyleStatus||'unverified';
+ globalThis.PlayStyles?.setStyles(p,p.playstyles,p.playstylesPlus);
 }
