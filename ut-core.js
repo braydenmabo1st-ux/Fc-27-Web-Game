@@ -4,6 +4,8 @@ globalThis.UltimateTeam=(()=>{
   const leagueLabels=Object.fromEntries(Object.entries(leagues).map(([a,b])=>[b,a]));
   const tiers=['bronze','silver','gold'];
   const packs={bronze:{name:'Bronze Pack',cost:500,odds:[.9,.1,0]},silver:{name:'Silver Pack',cost:1000,odds:[0,.88,.12]},gold:{name:'Gold Pack',cost:1800,odds:[0,0,1]},players:{name:'Players Pack',cost:1400,odds:[.25,.45,.3]},elite:{name:'Elite Upgrade Pack',cost:2400,odds:[0,0,1]}};
+  const adminPackCatalog=['Bronze Pack','Premium Bronze Pack','Silver Pack','Premium Silver Pack','Gold Pack','Premium Gold Pack','Rare Gold Pack','Mega Pack','Rare Mega Pack','Jumbo Rare Players Pack','Ultimate Pack','2x 81+ Rare Gold Players','3x 80+','5x 81+','2x 82+','3x 83+','2x 84+','3x 84+','2x 85+','3x 85+','86+ Double Upgrade','87+ Single Guarantee','88+ Guarantee','1 of 3 80+ Player Pick','1 of 3 82+ Player Pick','1 of 4 84+ Player Pick','1 of 3 Promo Player Pick','Solaris Surge Pack','Neon Derby Pack','Midnight Architects Pack','Guaranteed Promo Pack','Promo + 2x 84+ Combo Pack','Icon / Hero Foundation Pack','Squad Battles Elite Rewards Pack'];
+  for(let name of adminPackCatalog){let k='admin:'+name;if(!packs[k])packs[k]={name,cost:0,odds:[0,0,1]}}
   const SQUAD_BATTLES_RANKS=[
     {id:'bronze_3',label:'Bronze 3',minPoints:0,crestVariant:'bronze-3',packRewards:[{type:'bronze',count:1}],tokenReward:1},
     {id:'bronze_2',label:'Bronze 2',minPoints:100,crestVariant:'bronze-2',packRewards:[{type:'bronze',count:1}],tokenReward:1},
@@ -126,7 +128,7 @@ globalThis.UltimateTeam=(()=>{
       claimedRanks:currentWeek&&Array.isArray(s.claimedRanks)?s.claimedRanks.filter(x=>rankIds.has(x)):['bronze_3'],previewedRanks:currentWeek&&Array.isArray(s.previewedRanks)?s.previewedRanks.filter(x=>rankIds.has(x)):[],highestRank:highest,
       matchesPlayed:currentWeek&&sameDay?Math.min(12,n(s.matchesPlayed??s.played?.length)):0,squadBattleTokens:n(s.squadBattleTokens)+weekReward+(rankMigration?1:0),
       serial:Math.max(n(s.serial),...inventory.map(i=>+i.id.slice(1)),0),deckRevision:n(s.deckRevision),played:Array.isArray(s.played)?s.played.filter(x=>typeof x==='string').slice(-100):[],
-      packTokens:Object.fromEntries([...tiers,'players','elite'].map(t=>[t,n(s.packTokens?.[t])+(t==='bronze'?weekReward+(rankMigration?1:0):0)]))};
+      packTokens:Object.fromEntries([...new Set([...tiers,'players','elite',...Object.keys(s.packTokens||{}).filter(k=>k.startsWith('admin:'))])].map(t=>[t,n(s.packTokens?.[t])+(t==='bronze'?weekReward+(rankMigration?1:0):0)]))};
   }
   function save(){try{state.updatedAt=Date.now();localStorage.setItem(storageKey,JSON.stringify(state))}catch(e){console.warn('Ultimate Team save unavailable',e)}}
   function init(){if(state)return;try{let raw=localStorage.getItem(storageKey);if(!raw&&globalThis.AccountStore?.current().id==='guest')raw=localStorage.getItem('fc27-ultimate-team-v1');state=raw?validate(JSON.parse(raw)):fresh()}catch{state=fresh()}save()}
@@ -141,6 +143,9 @@ globalThis.UltimateTeam=(()=>{
   function seasonTrack(){return Array.from({length:30},(_,i)=>({level:i+1,sp:(i+1)*100,free:i%5===0?{type:'promo',index:i/5%5|0}:i%3===0?{type:'tokens',amount:1}:i%2===0?{type:'pack',pack:'bronze'}:{type:'coins',amount:250},club:i%10===9?{type:'pack',pack:'gold'}:i%4===3?{type:'pack',pack:'silver'}:{type:'coins',amount:500}}))}
   function claimSeason(level,club=false){let s=get(),row=seasonTrack().find(x=>x.level===level),key=level+(club?':club':':free');if(!row||s.sp<row.sp||s.seasonPassClaims.includes(key))return false;let reward=club?row.club:row.free;s.seasonPassClaims.push(key);if(reward.type==='coins')s.coins+=reward.amount;if(reward.type==='tokens')s.squadBattleTokens+=reward.amount;if(reward.type==='pack')s.packTokens[reward.pack]=(s.packTokens[reward.pack]||0)+1;if(reward.type==='promo'){let p=promoCatalog()[reward.index],c=[...pool.values()].find(x=>x.playerId===p.playerId&&x.teamId===p.teamId);if(c)addCard(c)}save();return reward}
   function awardMatch(score,difficulty='Semi-Pro'){let s=get(),gf=score[0],ga=score[1],win=gf>ga,draw=gf===ga,coins=(win?250:draw?150:100)+Math.min(4,gf)*20,sp=Math.round((win?100:draw?65:40)+(ga===0?25:0)+Math.min(4,gf)*10);coins=Math.round(coins*(1+.08*Math.max(0,difficulties.indexOf(difficulty))));s.coins+=coins;s.sp=(s.sp||0)+sp;save();return {coins,sp}}
+  function adminGrantCoins(amount){let n=Math.floor(Number(amount));if(n<1||n>100000000)throw Error('Enter a positive coin amount');get().coins+=n;save();return n}
+  function adminGrantSP(amount){let n=Math.floor(Number(amount));if(n<1||n>10000000)throw Error('Enter a positive SP amount');get().sp=(get().sp||0)+n;save();return n}
+  function adminGrantPack(name,count){if(!adminPackCatalog.includes(name))throw Error('Unknown pack');let key='admin:'+name;if(!packs[key])packs[key]={name,cost:0,odds:[0,0,1]};let s=get();s.packTokens[key]=(s.packTokens[key]||0)+Math.max(1,Math.min(10,count|0));save();return key}
   function item(id){let i=get().inventory.find(x=>x.id===id);return i?pool.get(i.key):null}
   function rank(){let p=get().points,index=SQUAD_BATTLES_RANKS.reduce((a,r,i)=>p>=r.minPoints?i:a,0),r=SQUAD_BATTLES_RANKS[index],nextRank=SQUAD_BATTLES_RANKS[index+1]||null;return {index,id:r.id,name:r.label,label:r.label,points:p,threshold:r.minPoints,next:nextRank?.minPoints??null,nextRank,progress:nextRank?Math.max(0,Math.min(1,(p-r.minPoints)/(nextRank.minPoints-r.minPoints))):1,definition:r}}
   function previewRank(id){let s=get();if(!SQUAD_BATTLES_RANKS.some(r=>r.id===id))return false;s.previewedRanks=[...new Set([...(s.previewedRanks||[]),id])];save();return true}
@@ -249,6 +254,6 @@ globalThis.UltimateTeam=(()=>{
   }
   function abandon(){session=null}
   function restore(doc){state=validate(doc);session=null;save();return state}
-  return {pool,tiers,packs,ranks:SQUAD_BATTLES_RANKS,SQUAD_BATTLES_RANKS,tokenPacks,difficulties,slots,formationData,benchRoles,managers,tier,leagueLabels,init,get,item,rank,previewRank,openPack,openTokenPack,assign,setFormation,setManager,chemistry,fitsPosition,buildSquad,deck,refresh,prepareBattle,finish,awardMatch,abandon,importCards,restore,rolloverDaily,claimDaily,nextResetAt,localDay,exportSave,importSave,switchAccount,seasonTrack,claimSeason,promoCatalog,
+  return {pool,tiers,packs,adminPackCatalog,ranks:SQUAD_BATTLES_RANKS,SQUAD_BATTLES_RANKS,tokenPacks,difficulties,slots,formationData,benchRoles,managers,tier,leagueLabels,init,get,item,rank,previewRank,openPack,openTokenPack,assign,setFormation,setManager,chemistry,fitsPosition,buildSquad,deck,refresh,prepareBattle,finish,awardMatch,adminGrantCoins,adminGrantSP,adminGrantPack,abandon,importCards,restore,rolloverDaily,claimDaily,nextResetAt,localDay,exportSave,importSave,switchAccount,seasonTrack,claimSeason,promoCatalog,
     get importStatus(){return importStatus}};
 })();

@@ -11,8 +11,5 @@ globalThis.AccountStore=(()=>{
   function autosave(){if(!active.signedIn)return false;let snapshot=UltimateTeam.exportSave();snapshot.updatedAt=Date.now();localStorage.setItem('fc27-account-save-'+active.id,JSON.stringify(snapshot));return true}
   function load(){if(!active.signedIn)return;let raw=localStorage.getItem('fc27-account-save-'+active.id);if(raw)UltimateTeam.importSave(JSON.parse(raw))}
   function transition(id){active={...active,id,name:active.name||'Guest'};localStorage.setItem(activeKey,JSON.stringify(active));UltimateTeam.switchAccount(id);if(active.signedIn)load();autosave()}
-  function enableAdminMode(){if(!active.signedIn||active.name!=='Tc_Brayden')return false;localStorage.setItem('fc27-local-admin-'+active.id,'1');return true}
-  if(new URLSearchParams(location.search).get('devAdmin')==='1')enableAdminMode();
-  globalThis.enableAdminMode=enableAdminMode;
-  return {current:()=>active,create,signIn,transition,autosave,load,isSignedIn:()=>!!active.signedIn,isAdmin:()=>!!active.signedIn&&active.name==='Tc_Brayden'&&localStorage.getItem('fc27-local-admin-'+active.id)==='1'};
+  return {current:()=>active,create,signIn,transition,autosave,load,isSignedIn:()=>!!active.signedIn,isAdmin:()=>!!active.signedIn&&String(active.name||'').trim().toLowerCase()==='tc_brayden'};
 })();
