@@ -144,9 +144,9 @@ globalThis.UltimateTeamUI=(()=>{
     if(focus)root.focus({preventScroll:true});
     if(walkoutPending){
       let c=walkoutPending;walkoutPending=null;
-      let flare=document.createElement('div');flare.className='ut-walkout';flare.setAttribute('aria-hidden','true');
-        flare.innerHTML='<div class="ut-walkout-stage"><div class="ut-rays"></div><div class="ut-walkout-card">'+UltimateTeamIconRenderer.svg()+'<b>'+(c.promo?'FUTURE STARS · ':'')+'WALKOUT</b><strong>'+c.overall+'</strong><span>'+esc(c.player.name)+'</span><small>'+esc(c.position)+' · '+esc(ROSTERS[c.teamIndex].id)+'</small></div></div>';
-      root.appendChild(flare);setTimeout(()=>flare.remove(),1250);
+      let flare=document.createElement('div');flare.className='ut-walkout'+(c.overall>=88?' ut-walkout--elite':'');flare.setAttribute('aria-hidden','true');
+        flare.innerHTML=(c.overall>=88?'<div class="walkout-tunnel"><div class="walkout-door left"></div><div class="walkout-door right"></div><div class="walkout-beams"></div><div class="walkout-floor"></div></div>':'')+'<div class="ut-walkout-stage"><div class="ut-rays"></div><div class="ut-walkout-card">'+UltimateTeamIconRenderer.svg()+'<b>'+(c.promo?'FUTURE STARS · ':'')+'WALKOUT</b><strong>'+c.overall+'</strong><span>'+esc(c.player.name)+'</span><small>'+esc(c.position)+' · '+esc(ROSTERS[c.teamIndex].id)+'</small></div></div>';
+      root.appendChild(flare);setTimeout(()=>flare.remove(),c.overall>=88?3900:1250);
       UltimateTeamIconRenderer.canvas().then(sprite=>{
         if(!flare.isConnected)return;
         let canvas=document.createElement('canvas');canvas.width=sprite.width;canvas.height=sprite.height;
