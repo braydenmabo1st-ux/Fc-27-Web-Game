@@ -113,7 +113,7 @@ globalThis.UltimateTeam=(()=>{
   function validate(s){
     if(!s||s.version!==1||!Array.isArray(s.inventory)||!Array.isArray(s.squad))throw Error('Invalid save');
     let inventory=[],ids=new Set();
-    for(let item of s.inventory.slice(0,5000))if(item&&/^i\d+$/.test(item.id)&&!ids.has(item.id)&&pool.has(item.key)){ids.add(item.id);inventory.push({id:item.id,key:item.key})}
+    for(let item of s.inventory.slice(0,5000))if(item&&/^i\d+$/.test(item.id)&&!ids.has(item.id)&&pool.has(item.key)){ids.add(item.id);inventory.push({id:item.id,key:item.key,...(item.promo?.set==='Future Stars'?{promo:item.promo}:{})})}
     let used=new Set(),squad=[];
     for(let [slot,id] of s.squad.slice(0,23).entries()){let item=inventory.find(i=>i.id===id),c=item&&pool.get(item.key);
       if(c&&!used.has(c.playerId)&&(slot>=18||([0,11].includes(slot)===(c.position==='GK')))){squad.push(id);used.add(c.playerId)}else squad.push(null)}
@@ -147,10 +147,10 @@ globalThis.UltimateTeam=(()=>{
   function adminGrantCoins(amount){let n=Math.floor(Number(amount));if(n<1||n>100000000)throw Error('Enter a positive coin amount');get().coins+=n;save();return n}
   function adminGrantSP(amount){let n=Math.floor(Number(amount));if(n<1||n>10000000)throw Error('Enter a positive SP amount');get().sp=(get().sp||0)+n;save();return n}
   function adminGrantPack(name,count){if(!adminPackCatalog.includes(name))throw Error('Unknown pack');let key='admin:'+name;if(!packs[key])packs[key]={name,cost:0,odds:[0,0,1]};let s=get();s.packTokens[key]=(s.packTokens[key]||0)+Math.max(1,Math.min(10,count|0));save();return key}
-  function item(id){let i=get().inventory.find(x=>x.id===id);return i?pool.get(i.key):null}
+  function item(id){let i=get().inventory.find(x=>x.id===id),c=i&&pool.get(i.key);return c?{...c,promo:i.promo||null}:null}
   function rank(){let p=get().points,index=SQUAD_BATTLES_RANKS.reduce((a,r,i)=>p>=r.minPoints?i:a,0),r=SQUAD_BATTLES_RANKS[index],nextRank=SQUAD_BATTLES_RANKS[index+1]||null;return {index,id:r.id,name:r.label,label:r.label,points:p,threshold:r.minPoints,next:nextRank?.minPoints??null,nextRank,progress:nextRank?Math.max(0,Math.min(1,(p-r.minPoints)/(nextRank.minPoints-r.minPoints))):1,definition:r}}
   function previewRank(id){let s=get();if(!SQUAD_BATTLES_RANKS.some(r=>r.id===id))return false;s.previewedRanks=[...new Set([...(s.previewedRanks||[]),id])];save();return true}
-  function addCard(c){let s=get();if(s.inventory.length>=5000)throw Error('Club storage is full');let id='i'+(++s.serial);s.inventory.push({id,key:c.key});return id}
+  function addCard(c,promo=null){let s=get();if(s.inventory.length>=5000)throw Error('Club storage is full');let id='i'+(++s.serial);s.inventory.push({id,key:c.key,...(promo?{promo}: {})});return id}
   function openPack(type,random=Math.random,payment='wallet'){
     let s=get(),pack=packs[type];if(!pack)throw Error('Unknown pack');
     if(s.inventory.length>4995)throw Error('Club storage is full');
@@ -158,8 +158,9 @@ globalThis.UltimateTeam=(()=>{
     let pulls=[];
     for(let i=0;i<(pack.count||5);i++){
       let roll=random(),t=roll<pack.odds[0]?'bronze':roll<pack.odds[0]+pack.odds[1]?'silver':'gold';
-      let floor=Math.max(pack.minOverall||0,type==='elite'?85:0),list=[...pool.values()].filter(c=>c.overall>=floor);if(!list.length)throw Error('No player meets the pack rating guarantee');let c=list[Math.floor(random()*list.length)];
-      let duplicate=s.inventory.some(x=>pool.get(x.key)?.playerId===c.playerId);let id=addCard(c);pulls.push({id,card:c,duplicate});
+      let floor=Math.max(pack.minOverall||0,type==='elite'?85:0),list=[...pool.values()].filter(c=>c.overall>=floor);if(!list.length)throw Error('No player meets the pack rating guarantee');let c=list[Math.floor(random()*list.length)],grade=/ultimate|jumbo rare|guarantee|promo|future stars|icon|elite/i.test(pack.name)?0.14:/mega|rare gold|85\+|84\+/i.test(pack.name)?0.085:/premium gold|gold|83\+|82\+/i.test(pack.name)?0.05:/silver|81\+|80\+/i.test(pack.name)?0.025:0.01,promo=null;
+      if(globalThis.futureStarsPlayers?.length&&random()<grade){let fs=globalThis.futureStarsPlayers[Math.floor(random()*globalThis.futureStarsPlayers.length)],q=[...pool.values()].find(x=>x.player.name.toLowerCase()===fs.name.toLowerCase())||c; c=q;promo={set:'Future Stars',name:fs.name,overall:fs.overall,playstylePlus:fs.playstylePlus,stats:fs.stats}}
+      let duplicate=s.inventory.some(x=>pool.get(x.key)?.playerId===c.playerId);let id=addCard(c,promo);pulls.push({id,card:promo?{...c,overall:promo.overall,promo}:c,duplicate,promo});
     }
     save();return pulls;
   }

@@ -34,7 +34,7 @@ globalThis.UltimateTeamUI=(()=>{
   }
   function card(c,actions=''){
     if(!c)return '<div class="ut-empty">Empty slot</div>';
-    return '<article class="ut-card '+c.tier+'"><div class="ut-card-top"><b>'+c.overall+'</b><span>'+esc(c.position)+'</span>'+crest(c)+'</div>'+portrait(c)+
+    return '<article class="ut-card '+c.tier+(c.promo?' future-stars-card':'')+'">'+(c.promo?'<em class="future-stars-tag">FUTURE STARS</em>':'')+'<div class="ut-card-top"><b>'+c.overall+'</b><span>'+esc(c.position)+'</span>'+crest(c)+'</div>'+portrait(c)+
       '<strong class="ut-card-name">'+esc(c.player.shirtName||c.player.name)+'</strong><small>'+esc(UltimateTeam.leagueLabels[c.league])+' · '+esc(ROSTERS[c.teamIndex].id)+'</small>'+
       '<div class="ut-card-styles">'+PlayStyles.list(c.player).slice(0,4).map(n=>PlayStyles.badge(n,PlayStyles.isPlus(c.player,n))).join('')+'</div>'+actions+'</article>';
   }
@@ -143,7 +143,7 @@ globalThis.UltimateTeamUI=(()=>{
     if(walkoutPending){
       let c=walkoutPending;walkoutPending=null;
       let flare=document.createElement('div');flare.className='ut-walkout';flare.setAttribute('aria-hidden','true');
-      flare.innerHTML='<div>'+UltimateTeamIconRenderer.svg()+'<b>GOLD WALKOUT</b><span>'+esc(c.player.name)+'</span></div>';
+        flare.innerHTML='<div class="ut-walkout-stage"><div class="ut-rays"></div><div class="ut-walkout-card">'+UltimateTeamIconRenderer.svg()+'<b>'+(c.promo?'FUTURE STARS · ':'')+'WALKOUT</b><strong>'+c.overall+'</strong><span>'+esc(c.player.name)+'</span><small>'+esc(c.position)+' · '+esc(ROSTERS[c.teamIndex].id)+'</small></div></div>';
       root.appendChild(flare);setTimeout(()=>flare.remove(),1250);
       UltimateTeamIconRenderer.canvas().then(sprite=>{
         if(!flare.isConnected)return;
@@ -182,7 +182,7 @@ globalThis.UltimateTeamUI=(()=>{
       if(cmd==='tokenpack'){revealReturn='tokens';pulls=UltimateTeam.openTokenPack(value);reveal=0;navigate('reveal');return}
       if(cmd==='reveal'||cmd==='revealall'){
         let before=reveal;reveal=cmd==='reveal'?Math.min(pulls.length,reveal+1):pulls.length;
-        walkoutPending=pulls.slice(before,reveal).find(p=>p.card.tier==='gold')?.card||null;
+        walkoutPending=pulls.slice(before,reveal).find(p=>p.card.overall>85)?.card||null;
       }
       if(cmd==='refresh'){UltimateTeam.refresh();selectedOpponent='';notice='Opponent deck refreshed'}
       if(cmd==='claim-daily'){let reward=UltimateTeam.claimDaily();notice=reward?'Previous day rewards claimed · '+reward.coins+' coins · '+reward.tokens+' Squad Battle Tokens':'No previous day rewards to claim'}
