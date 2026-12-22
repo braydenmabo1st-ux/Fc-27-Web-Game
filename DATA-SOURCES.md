@@ -32,4 +32,4 @@ The corrected Korean player heights use the [FC Tokyo profile](https://www.fctok
 
 ### Walkout nationality data
 
-Player nationality names are bundled from [EAFC26-DataHub](https://github.com/ismailoksuz/EAFC26-DataHub/blob/main/data/players.csv). The generator matches roster player IDs and unique promo names. Unmatched players fall back to the local international roster.
+Primary nationality data comes from the [FC 27 community dataset](https://github.com/mattabelhom/fc-27-players-dataset), sourced from FIFPlay on October 11, 2026. The generator matches roster IDs and unique promo names. Local national-team records and the earlier [FC26 DataHub](https://github.com/ismailoksuz/EAFC26-DataHub/blob/main/data/players.csv) provide fallbacks.

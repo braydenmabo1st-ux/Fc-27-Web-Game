@@ -19,7 +19,7 @@ globalThis.PackWalkout=(()=>{
     }
     let p=c.player||{},id=String(p.eaId||p.id||''),valid=v=>v&&!['international','unknown','national','n/a','future stars','future_stars','promo'].includes(norm(v));
     let data=globalThis.FC27_PLAYER_NATIONS||{},nameKey=norm(p.name).replace(/[^a-z0-9]/g,'');
-    let nation=[data.byId?.[p.eaId],data.byName?.[nameKey],p.nation,p.country,p.nationality,c.nation,nationsById.get(id),nationsByName.get(norm(p.name))].find(valid)||'International';
+    let nation=[data.byId?.[p.eaId],data.byName?.[nameKey],p.nation,p.country,p.nationality,c.nation,nationsById.get(id),nationsByName.get(norm(p.name)),globalThis.PLAYER_NATIONS_FALLBACK?.byId?.[p.eaId],globalThis.PLAYER_NATIONS_FALLBACK?.byName?.[nameKey]].find(valid)||'International';
     let league=[p.league,globalThis.UltimateTeam?.leagueLabels?.[c.league],c.league].find(v=>valid(v))||clubsById.get(id)||'Pro League';
     return {nation,league};
   }
