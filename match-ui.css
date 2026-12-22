@@ -70,3 +70,11 @@ body.showcasing #player-tag,body.showcasing #ref-call,body.showcasing #telemetry
 .overhead-style.enhanced .style-badge{box-shadow:0 0 0 2px #916017,0 0 13px #ffc94bcc;animation:gold-style-pulse .8s ease-in-out infinite alternate}
 @keyframes gold-style-pulse{to{filter:brightness(1.2)}}
 @media(prefers-reduced-motion:reduce){.overhead-style.enhanced .style-badge{animation:none}}
+/* Exact badge artwork from the supplied FC 27 PlayStyle icon sheets. Plus
+   variants use the same black glyph on a gold diamond. */
+.style-badge{clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%)!important;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;filter:none}
+.style-badge .style-icon-art{display:block;width:100%;height:100%;object-fit:contain;user-select:none}
+.style-badge.gold{filter:drop-shadow(0 0 5px #e8bb4eaa)!important}
+.style-badge.gold:after{display:none!important}
+.overhead-style .style-badge{width:42px;height:42px;box-shadow:none!important}
+.overhead-style.enhanced .style-badge{filter:drop-shadow(0 0 9px #ffd263)!important}

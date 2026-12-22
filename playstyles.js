@@ -7,7 +7,7 @@ globalThis.FC27_PLAYSTYLES=Object.freeze(Object.fromEntries([
   ['precision_header','Precision Header',"Scoring",'header'],
   ['acrobatic','Acrobatic',"Scoring",'acrobatic'],
   ['low_driven_shot','Low Driven Shot',"Scoring",'lowDriven'],
-  ['gamechanger','Game Changer',"Scoring",'trivela','finesse'],
+  ['gamechanger','Gamechanger',"Scoring",'trivela','finesse'],
   ['incisive_pass','Incisive Pass',"Passing",'through'],
   ['pinged_pass','Pinged Pass',"Passing",'pass'],
   ['long_ball_pass','Long Ball Pass',"Passing",'lob'],
@@ -33,7 +33,7 @@ globalThis.FC27_PLAYSTYLES=Object.freeze(Object.fromEntries([
   ['far_throw','Far Throw',"Goalkeeper",'keeperThrow'],
   ['footwork','Footwork',"Goalkeeper",'keeperSave'],
   ['cross_claimer','Cross Claimer',"Goalkeeper",'keeperCatch'],
-  ['rush_out','Rush Out',"Goalkeeper",'keeperRush'],
+  ['one_v_one_close_down','1v1 Close Down',"Goalkeeper",'keeperRush'],
   ['far_reach','Far Reach',"Goalkeeper",'keeperReach'],
   ['deflector','Deflector',"Goalkeeper",'keeperParry']
 ].map(([id,name,category,...events])=>[id,Object.freeze({id,name,category,
@@ -43,7 +43,7 @@ globalThis.FC27_PLAYSTYLES=Object.freeze(Object.fromEntries([
 const PlayStyles=(()=>{
   const normalize=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
   const byName=new Map(Object.values(FC27_PLAYSTYLES).map(d=>[normalize(d.name),d.id]));
-  const aliases={flair:'gamechanger','power header':'precision_header',aerial:'aerial_fortress',trivela:'gamechanger','1v1_close_down':'cross_claimer','1v1 close down':'cross_claimer'};
+  const aliases={flair:'gamechanger','game changer':'gamechanger','power header':'precision_header',aerial:'aerial_fortress',trivela:'gamechanger','rush out':'one_v_one_close_down',rush_out:'one_v_one_close_down','1v1_close_down':'one_v_one_close_down','1v1 close down':'one_v_one_close_down','1v1 close-down':'one_v_one_close_down'};
   function resolve(s){return FC27_PLAYSTYLES[s]?.id||byName.get(normalize(s))||aliases[normalize(s)]||null}
   const catalog=Object.fromEntries(Object.values(FC27_PLAYSTYLES).map(d=>[d.name,d]));
   for(let [name,id] of Object.entries(aliases))catalog[name.replace(/\b\w/g,c=>c.toUpperCase())]=FC27_PLAYSTYLES[id];
@@ -90,7 +90,7 @@ const PlayStyles=(()=>{
       p.preferredFoot=['Left','Right'].includes(p.preferredFoot)?p.preferredFoot:'Right';
       p.altPositions=[...new Set((p.altPositions||p.alternatePositions||[]).filter(x=>
         typeof x==='string'&&/^(GK|CB|LB|RB|LWB|RWB|CDM|CM|CAM|LM|RM|LW|RW|CF|ST|LF|RF)$/.test(x)&&x!==pos))];
-      let choices=gk?[['Far Reach',r.GK?.diving],['Deflector',r.GK?.reflexes],['Rush Out',r.PAC],
+      let choices=gk?[['Far Reach',r.GK?.diving],['Deflector',r.GK?.reflexes],['1v1 Close Down',r.PAC],
         ['Cross Claimer',r.GK?.handling],['Far Throw',r.GK?.kicking],['Footwork',r.GK?.positioning]]:
         ['CB','LB','RB','LWB','RWB','CDM'].includes(pos)?
           [['Intercept',r.DEF],['Anticipate',r.DEF-1],['Block',r.PHY],['Jockey',r.PAC],

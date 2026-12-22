@@ -36,8 +36,10 @@ globalThis.PlayStyleIconRenderer=(()=>{
     cross_claimer:'M3 9Q12 0 21 9M6 19l3-7 3 3 3-3 3 7zM12 5v5',
     rush_out:'M3 19l9-9 4 2 5-8m-5 0h5v5M2 12l5-5',
     far_reach:'M2 12h20M6 7l-4 5 4 5m12-10 4 5-4 5M10 8h4v8h-4z',
-    deflector:'M3 19l8-8 9 5m-5 0h5v-5M11 3v8m-3-5 3-3 3 3'
+    deflector:'M3 19l8-8 9 5m-5 0h5v-5M11 3v8m-3-5 3-3 3 3',
+    one_v_one_close_down:'M3 20V5h18v15M7 17l5-8 5 8M12 5v4'
   };
+  const screenshotIcons=new Set(['acrobatic','chip_shot','dead_ball','finesse_shot','gamechanger','low_driven_shot','power_shot','precision_header','incisive_pass','inventive','long_ball_pass','pinged_pass','tiki_taka','whipped_pass','first_touch','press_proven','rapid','technical','trickster','aerial_fortress','anticipate','block','intercept','jockey','slide_tackle','bruiser','enforcer','long_throw','quick_step','relentless','one_v_one_close_down','cross_claimer','deflector','far_reach','far_throw','footwork']);
   const cache=new Map();
   function svg(id){
     if(!art[id])return '';
@@ -61,7 +63,8 @@ globalThis.PlayStyleIconRenderer=(()=>{
     sprite.appendChild(defs);document.body.appendChild(sprite);return true;
   }
   function badge(id,plus=false,label=id){
-    return '<span class="style-badge '+(plus?'gold':'silver')+'" role="img" aria-label="'+label+(plus?' PlayStyle+':' PlayStyle')+'">'+(ensureSprite()?'<svg viewBox="0 0 24 24" aria-hidden="true"><use href="#fc27-icon-'+id+'"/></svg>':svg(id))+'</span>';
+    let contents=screenshotIcons.has(id)?'<img class="style-icon-art" src="./assets/playstyles/'+id+(plus?'-plus':'')+'.png" alt="" draggable="false">':(ensureSprite()?'<svg viewBox="0 0 24 24" aria-hidden="true"><use href="#fc27-icon-'+id+'"/></svg>':svg(id));
+    return '<span class="style-badge '+(plus?'gold':'silver')+'" role="img" aria-label="'+label+(plus?' PlayStyle+':' PlayStyle')+'">'+contents+'</span>';
   }
-  return {svg,badge,keys:Object.keys(art)};
+  return {svg,badge,keys:[...new Set([...Object.keys(art),...screenshotIcons])],screenshotIcons:[...screenshotIcons]};
 })();

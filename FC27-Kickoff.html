@@ -154,6 +154,14 @@ body.showcasing #player-tag,body.showcasing #ref-call,body.showcasing #telemetry
 .overhead-style.enhanced .style-badge{box-shadow:0 0 0 2px #916017,0 0 13px #ffc94bcc;animation:gold-style-pulse .8s ease-in-out infinite alternate}
 @keyframes gold-style-pulse{to{filter:brightness(1.2)}}
 @media(prefers-reduced-motion:reduce){.overhead-style.enhanced .style-badge{animation:none}}
+/* Exact badge artwork from the supplied FC 27 PlayStyle icon sheets. Plus
+   variants use the same black glyph on a gold diamond. */
+.style-badge{clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%)!important;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;filter:none}
+.style-badge .style-icon-art{display:block;width:100%;height:100%;object-fit:contain;user-select:none}
+.style-badge.gold{filter:drop-shadow(0 0 5px #e8bb4eaa)!important}
+.style-badge.gold:after{display:none!important}
+.overhead-style .style-badge{width:42px;height:42px;box-shadow:none!important}
+.overhead-style.enhanced .style-badge{filter:drop-shadow(0 0 9px #ffd263)!important}
 
 </style><script type="importmap">{"imports":{"three":"./vendor/three/three.module.js"}}</script><style>
 #ut-shell{position:fixed;inset:0;z-index:10;overflow:auto;background:radial-gradient(ellipse at 80% 0%,#354149 0%,#121e25 42%,#0a1218 100%);color:#f4f5ef;outline:none}
@@ -100562,8 +100570,10 @@ globalThis.PlayStyleIconRenderer=(()=>{
     cross_claimer:'M3 9Q12 0 21 9M6 19l3-7 3 3 3-3 3 7zM12 5v5',
     rush_out:'M3 19l9-9 4 2 5-8m-5 0h5v5M2 12l5-5',
     far_reach:'M2 12h20M6 7l-4 5 4 5m12-10 4 5-4 5M10 8h4v8h-4z',
-    deflector:'M3 19l8-8 9 5m-5 0h5v-5M11 3v8m-3-5 3-3 3 3'
+    deflector:'M3 19l8-8 9 5m-5 0h5v-5M11 3v8m-3-5 3-3 3 3',
+    one_v_one_close_down:'M3 20V5h18v15M7 17l5-8 5 8M12 5v4'
   };
+  const screenshotIcons=new Set(['acrobatic','chip_shot','dead_ball','finesse_shot','gamechanger','low_driven_shot','power_shot','precision_header','incisive_pass','inventive','long_ball_pass','pinged_pass','tiki_taka','whipped_pass','first_touch','press_proven','rapid','technical','trickster','aerial_fortress','anticipate','block','intercept','jockey','slide_tackle','bruiser','enforcer','long_throw','quick_step','relentless','one_v_one_close_down','cross_claimer','deflector','far_reach','far_throw','footwork']);
   const cache=new Map();
   function svg(id){
     if(!art[id])return '';
@@ -100587,9 +100597,10 @@ globalThis.PlayStyleIconRenderer=(()=>{
     sprite.appendChild(defs);document.body.appendChild(sprite);return true;
   }
   function badge(id,plus=false,label=id){
-    return '<span class="style-badge '+(plus?'gold':'silver')+'" role="img" aria-label="'+label+(plus?' PlayStyle+':' PlayStyle')+'">'+(ensureSprite()?'<svg viewBox="0 0 24 24" aria-hidden="true"><use href="#fc27-icon-'+id+'"/></svg>':svg(id))+'</span>';
+    let contents=screenshotIcons.has(id)?'<img class="style-icon-art" src="./assets/playstyles/'+id+(plus?'-plus':'')+'.png" alt="" draggable="false">':(ensureSprite()?'<svg viewBox="0 0 24 24" aria-hidden="true"><use href="#fc27-icon-'+id+'"/></svg>':svg(id));
+    return '<span class="style-badge '+(plus?'gold':'silver')+'" role="img" aria-label="'+label+(plus?' PlayStyle+':' PlayStyle')+'">'+contents+'</span>';
   }
-  return {svg,badge,keys:Object.keys(art)};
+  return {svg,badge,keys:[...new Set([...Object.keys(art),...screenshotIcons])],screenshotIcons:[...screenshotIcons]};
 })();
 
 </script><script>
@@ -100652,7 +100663,7 @@ globalThis.FC27_PLAYSTYLES=Object.freeze(Object.fromEntries([
   ['precision_header','Precision Header',"Scoring",'header'],
   ['acrobatic','Acrobatic',"Scoring",'acrobatic'],
   ['low_driven_shot','Low Driven Shot',"Scoring",'lowDriven'],
-  ['gamechanger','Game Changer',"Scoring",'trivela','finesse'],
+  ['gamechanger','Gamechanger',"Scoring",'trivela','finesse'],
   ['incisive_pass','Incisive Pass',"Passing",'through'],
   ['pinged_pass','Pinged Pass',"Passing",'pass'],
   ['long_ball_pass','Long Ball Pass',"Passing",'lob'],
@@ -100678,7 +100689,7 @@ globalThis.FC27_PLAYSTYLES=Object.freeze(Object.fromEntries([
   ['far_throw','Far Throw',"Goalkeeper",'keeperThrow'],
   ['footwork','Footwork',"Goalkeeper",'keeperSave'],
   ['cross_claimer','Cross Claimer',"Goalkeeper",'keeperCatch'],
-  ['rush_out','Rush Out',"Goalkeeper",'keeperRush'],
+  ['one_v_one_close_down','1v1 Close Down',"Goalkeeper",'keeperRush'],
   ['far_reach','Far Reach',"Goalkeeper",'keeperReach'],
   ['deflector','Deflector',"Goalkeeper",'keeperParry']
 ].map(([id,name,category,...events])=>[id,Object.freeze({id,name,category,
@@ -100688,7 +100699,7 @@ globalThis.FC27_PLAYSTYLES=Object.freeze(Object.fromEntries([
 const PlayStyles=(()=>{
   const normalize=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
   const byName=new Map(Object.values(FC27_PLAYSTYLES).map(d=>[normalize(d.name),d.id]));
-  const aliases={flair:'gamechanger','power header':'precision_header',aerial:'aerial_fortress',trivela:'gamechanger','1v1_close_down':'cross_claimer','1v1 close down':'cross_claimer'};
+  const aliases={flair:'gamechanger','game changer':'gamechanger','power header':'precision_header',aerial:'aerial_fortress',trivela:'gamechanger','rush out':'one_v_one_close_down',rush_out:'one_v_one_close_down','1v1_close_down':'one_v_one_close_down','1v1 close down':'one_v_one_close_down','1v1 close-down':'one_v_one_close_down'};
   function resolve(s){return FC27_PLAYSTYLES[s]?.id||byName.get(normalize(s))||aliases[normalize(s)]||null}
   const catalog=Object.fromEntries(Object.values(FC27_PLAYSTYLES).map(d=>[d.name,d]));
   for(let [name,id] of Object.entries(aliases))catalog[name.replace(/\b\w/g,c=>c.toUpperCase())]=FC27_PLAYSTYLES[id];
@@ -100735,7 +100746,7 @@ const PlayStyles=(()=>{
       p.preferredFoot=['Left','Right'].includes(p.preferredFoot)?p.preferredFoot:'Right';
       p.altPositions=[...new Set((p.altPositions||p.alternatePositions||[]).filter(x=>
         typeof x==='string'&&/^(GK|CB|LB|RB|LWB|RWB|CDM|CM|CAM|LM|RM|LW|RW|CF|ST|LF|RF)$/.test(x)&&x!==pos))];
-      let choices=gk?[['Far Reach',r.GK?.diving],['Deflector',r.GK?.reflexes],['Rush Out',r.PAC],
+      let choices=gk?[['Far Reach',r.GK?.diving],['Deflector',r.GK?.reflexes],['1v1 Close Down',r.PAC],
         ['Cross Claimer',r.GK?.handling],['Far Throw',r.GK?.kicking],['Footwork',r.GK?.positioning]]:
         ['CB','LB','RB','LWB','RWB','CDM'].includes(pos)?
           [['Intercept',r.DEF],['Anticipate',r.DEF-1],['Block',r.PHY],['Jockey',r.PAC],
