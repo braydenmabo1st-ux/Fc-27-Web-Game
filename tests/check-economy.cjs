@@ -25,6 +25,24 @@ for(let key of Object.keys(C.packs)){
   let odds=Object.values(U.packOdds(key));
   assert(Math.abs(odds.reduce((a,b)=>a+b,0)-1)<1e-9);
 }
+for(let [key,rarity] of [['futureGuaranteed','future-stars'],['thunderGuaranteed','thunderstruck']]){
+  let pulls=U.openPack(key,()=>.5,'token');
+  assert.equal(pulls.length,3);
+  assert(pulls.some(p=>p.card.rarity===rarity),key+' guarantees its promo');
+}
+assert(Object.hasOwn(C.packs,'future_stars'));
+assert(Object.hasOwn(C.packs,'thunderstruck'));
+assert(Object.hasOwn(C.packs,'thunderstruck_icons')===false, 'Icon guarantees are excluded from the active store');
+assert(Object.keys(C.packs).every(key=>Object.hasOwn(U.packs,key)), 'Every configured pack is registered in core');
+let fsPick=U.openPack('pickFuture',()=>0,'token');
+assert.equal(fsPick[0].choices.length,3);
+assert(fsPick[0].choices.every(c=>c.rarity==='future-stars'));
+let dual=U.openPack('dual',()=>.5,'token');
+assert(dual.some(p=>p.card.rarity==='future-stars'));
+assert(dual.some(p=>p.card.rarity==='thunderstruck'));
+let rated=U.openPack('three85',()=>0,'token');
+assert.equal(rated.length,3);
+assert(rated.every(p=>p.card.overall>=85));
 s.coins=100000;
 for(let i=0;i<C.dailyStock;i++)U.buyPack('standard');
 assert.throws(()=>U.buyPack('standard'),/sold out/);
@@ -33,7 +51,7 @@ assert.equal(s.coins,before-refresh);assert.equal(O.stockPrice(s),C.stockRefresh
 U.buyPack('standard');
 let initial=U.packOdds('standard').gold;
 for(let i=0;i<C.pityStep;i++)U.openOwnedPack('standard',()=>0);
-assert(U.packOdds('standard').gold>initial,'Pity increases gold odds');
+assert.equal(U.packOdds('standard').gold,initial,'Configured pack odds remain transparent');
 U.openPack('standard',()=>.999,'token');
 assert.equal(s.objectives.pity.standard,0,'Promo resets pity');
 s.sp=C.levelXp*3;

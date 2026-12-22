@@ -16,7 +16,7 @@ globalThis.FC27Objectives = (() => {
       cosmetics:Array.isArray(r.cosmetics) ? r.cosmetics.filter(x=>typeof x==='string').slice(0,100) : [],
       equipped:typeof r.equipped==='string'?r.equipped:'',
       feedback:r.feedback===true };
-    for (let tier of ['daily','weekly','milestone']) {
+    for (let tier of ['daily','weekly','promo','milestone']) {
       if (tier !== 'milestone' && r[tier] !== c[tier]) continue;
       for (let o of C[tier]) {
         out.progress[o.id] = Math.min(o.target, integer(r.progress?.[o.id]));
@@ -50,6 +50,7 @@ globalThis.FC27Objectives = (() => {
     let daily = [...C.daily.slice(offset),...C.daily.slice(0,offset)]
       .filter(x=>!o.rerolled.includes(x.id)).slice(0,3);
     return [...daily.map(x=>({...x,tier:'daily'})), ...C.weekly.map(x=>({...x,tier:'weekly'})),
+      ...(C.promo||[]).map(x=>({...x,tier:'promo'})),
       ...C.milestone.map(x=>({...x,tier:'milestone'}))];
   }
   function progress(s, event, amount = 1, now = Date.now()) {
@@ -69,7 +70,9 @@ globalThis.FC27Objectives = (() => {
     o.claimed[id] = true;
     let xp = Math.round(task.xp * (s.premiumPassUnlocked ? C.premiumXpMultiplier : 1));
     s.sp += xp; s.coins += task.coins;
-    return {xp, coins:task.coins};
+    let tokens=task.promoTokens||0;if(tokens)s.promoTokens=(s.promoTokens||0)+tokens;
+    if(task.pack)s.packTokens[task.pack]=(s.packTokens[task.pack]||0)+1;
+    return {xp, coins:task.coins,tokens,pack:task.pack||null};
   }
   function reroll(s, id, now = Date.now()) {
     let o = sync(s, now), task = list(s, now).find(x=>x.id===id && x.tier==='daily');

@@ -69,8 +69,8 @@ globalThis.UltimateTeam=(()=>{
   for(let p of Object.values(tokenPacks))p.tokens=Math.max(1,Math.round(p.tokens*.9));
   for(let [name,cost,tokens] of priceRows.slice(0,8)){let key="admin:"+name;packs[key].cost=cost;tokenPacks[key].tokens=tokens}
   for (let [key,p] of Object.entries(E.packs)) {
-    packs[key]={name:p.name,cost:p.coins,count:1};
-    tokenPacks[key]={label:p.name,tokens:p.tokens,packType:key,detail:'One weighted player item'};
+    packs[key]={name:p.name,cost:p.coins||0,count:(p.count??1)+(p.guarantees?.length||0),pick:p.pick||0};
+    tokenPacks[key]={label:p.name,tokens:p.tokens||0,packType:key,detail:packs[key].count+' player items'};
   }
   const managers=[
     {id:'mgr:england',name:'Premier League Manager',league:'premier_league',nation:'England'},
@@ -165,7 +165,7 @@ globalThis.UltimateTeam=(()=>{
     return out;
   }
   function fresh(){
-    let s={version:1,week:week(),cycleKey:localDay(),dailyPoints:0,dailyMatches:0,pendingDailyClaim:null,sp:0,seasonPassClaims:[],premiumPassUnlocked:false,redeemedCodes:[],pendingPicks:[],updatedAt:Date.now(),coins:E.startingCoins,points:0,claimed:[],claimedRanks:['bronze_3'],previewedRanks:[],highestRank:'bronze_3',matchesPlayed:0,squadBattleTokens:1,inventory:[],squad:[],formation:'4-2-3-1',managerId:'mgr:england',serial:0,deckRevision:0,played:[],packTokens:{bronze:1,silver:0,gold:0,players:0,elite:0}};
+    let s={version:1,week:week(),cycleKey:localDay(),dailyPoints:0,dailyMatches:0,pendingDailyClaim:null,sp:0,seasonPassClaims:[],premiumPassUnlocked:false,promoTokens:0,redeemedCodes:[],pendingPicks:[],updatedAt:Date.now(),coins:E.startingCoins,points:0,claimed:[],claimedRanks:['bronze_3'],previewedRanks:[],highestRank:'bronze_3',matchesPlayed:0,squadBattleTokens:1,inventory:[],squad:[],formation:'4-2-3-1',managerId:'mgr:england',serial:0,deckRevision:0,played:[],packTokens:{bronze:1,silver:0,gold:0,players:0,elite:0}};
     let candidates=baseCards.filter(c=>c.overall>=65&&c.overall<=78);
     let starters=lineup(candidates,rng(27),11,slots);
     let extras=lineup(candidates.filter(c=>!starters.some(x=>x.playerId===c.playerId)),rng(71),12,benchRoles.concat(['CM','ST','CB','RW','CDM']));
@@ -192,7 +192,7 @@ globalThis.UltimateTeam=(()=>{
       claimedRanks:sameDay&&Array.isArray(s.claimedRanks)?s.claimedRanks.filter(x=>rankIds.has(x)):['bronze_3'],previewedRanks:currentWeek&&Array.isArray(s.previewedRanks)?s.previewedRanks.filter(x=>rankIds.has(x)):[],highestRank:sameDay?highest:'bronze_3',
       matchesPlayed:sameDay?Math.min(12,n(s.matchesPlayed??s.played?.length)):0,squadBattleTokens:n(s.squadBattleTokens)+weekReward+(rankMigration?1:0),
       serial:Math.max(n(s.serial),...inventory.map(i=>+i.id.slice(1)),0),deckRevision:n(s.deckRevision)+(sameDay?0:1),played:sameDay&&Array.isArray(s.played)?s.played.filter(x=>typeof x==='string').slice(-100):[],
-      objectives:O.normalize(s.objectives),
+      promoTokens:n(s.promoTokens),objectives:O.normalize(s.objectives),
       packTokens:Object.fromEntries([...new Set([...tiers,'players','elite',...Object.keys(s.packTokens||{}).filter(k=>Object.hasOwn(packs,k))])].map(t=>[t,n(s.packTokens?.[t])+(t==='bronze'?weekReward+(rankMigration?1:0):0)]))};
   }
   function save(syncAccount=true){try{state.updatedAt=Date.now();localStorage.setItem(storageKey,JSON.stringify(state));
@@ -255,8 +255,18 @@ globalThis.UltimateTeam=(()=>{
   function promoRate(pack){
     return /Thunderstruck|Storm Surge/i.test(pack.name)?0.28:/ultimate|jumbo rare|guarantee|promo|future stars|icon|elite/i.test(pack.name)?0.14:/mega|rare gold|85\+|84\+/i.test(pack.name)?0.085:/premium gold|gold|83\+|82\+/i.test(pack.name)?0.05:/silver|81\+|80\+/i.test(pack.name)?0.025:0.01;
   }
+  function guaranteePool(label){
+    if(label==='promo')return promoCards;
+    if(label==='future-stars'||label==='thunderstruck')return promoCards.filter(c=>c.rarity===label);
+    if(label==='thunderstruck-icons')return promoCards.filter(c=>c.rarity==='thunderstruck'&&c.promo?.isIcon);
+    let floor=Number(String(label).replace('+',''));
+    return Number.isFinite(floor)?baseCards.filter(c=>c.overall>=floor):[];
+  }
   function packOdds(type){
-    if(E.packs[type])return Object.fromEntries(['bronze','silver','gold','promo'].map((k,i)=>[k,O.odds(get(),type)[i]]));
+    if(E.packs[type]){
+      let w=E.packs[type].weights,total=w.reduce((a,b)=>a+b,0);
+      return Object.fromEntries(['bronze','silver','gold','future-stars','thunderstruck','thunderstruck-icons'].map((k,i)=>[k,(w[i]||0)/total]));
+    }
     let p=packs[type];if(!p)return null;
     let floor=Math.max(p.minOverall||0,type==='elite'?85:0);
     let base=baseCards.filter(c=>c.overall>=floor);
@@ -284,17 +294,30 @@ globalThis.UltimateTeam=(()=>{
     let s=get(),pack=packs[type];if(!pack)throw Error('Unknown pack');
     if(E.packs[type]){
       if(payment==='wallet'){buyPack(type);return openOwnedPack(type,random)}
-      if(s.inventory.length>=5000)throw Error('Club storage is full');
-      let weights=O.odds(s,type),roll=random(),index=0;
-      while(index<3&&roll>=weights[index]){roll-=weights[index];index++}
-      let candidates=index===3?promoCards:byTier[tiers[index]],positions=E.packs[type].positions;
-      if(positions){let focused=candidates.filter(c=>positions.includes(c.position));if(focused.length)candidates=focused}
-      if(!candidates.length)throw Error('No players available for this tier');
-      let c=candidates[Math.min(candidates.length-1,Math.floor(random()*candidates.length))];
-      if(payment==='wallet'){if(s.packTokens[type]>0)s.packTokens[type]--;else if(!s.unlimitedCoins){if(s.coins<pack.cost)throw Error('Not enough Coins');s.coins-=pack.cost}}
-      let duplicate=s.inventory.some(x=>pool.get(x.key)?.playerId===c.playerId),id=addCard(c);
-      s.objectives.pity[type]=index>=2?0:(s.objectives.pity[type]||0)+1;
-      save();return [{id,card:c,duplicate,promo:c.promo||null}];
+      let offer=E.packs[type],count=offer.count??1,guarantees=offer.guarantees||[];
+      if(s.inventory.length+count+guarantees.length>5000)throw Error('Club storage is full');
+      let fixed=guarantees.map(guaranteePool);
+      if(fixed.some(a=>!a.length))throw Error('No players available for this guarantee');
+      let weights=offer.weights.map(x=>x/offer.weights.reduce((a,b)=>a+b,0)),cards=[],hit=false;
+      let choose=a=>a[Math.min(a.length-1,Math.floor(random()*a.length))];
+      for(let i=0;i<count;i++){
+        let roll=random()*weights.reduce((a,b)=>a+b,0),index=0;
+        while(index<weights.length-1&&roll>=weights[index]){roll-=weights[index];index++}
+        let candidates=index<3?byTier[tiers[index]]:index===5?promoCards.filter(c=>c.rarity==='thunderstruck'&&c.promo?.isIcon):promoCards.filter(c=>c.rarity===E.promoPools[index-3]);
+        if(!candidates.length)throw Error('Promo pool is currently empty');
+        cards.push(choose(candidates));if(index>=2)hit=true;
+      }
+      for(let a of fixed)cards.push(choose(a));
+      if(offer.pick){
+        let poolPick=fixed[0],choices=[];
+        while(choices.length<offer.pick){let c=choose(poolPick.filter(x=>!choices.includes(x)));if(!c)break;choices.push(c)}
+        let id='pick-'+Date.now()+'-'+s.serial;s.pendingPicks.push({id,keys:choices.map(c=>c.key)});
+        save();return [{pickId:id,choices,card:choices[0]}];
+      }
+      let pulls=cards.map(c=>{let duplicate=s.inventory.some(x=>pool.get(x.key)?.playerId===c.playerId);
+        return {id:addCard(c),card:c,duplicate,promo:c.promo||null}});
+      if(count)s.objectives.pity[type]=hit?0:(s.objectives.pity[type]||0)+1;
+      save();return pulls;
     }
     let pick=/Player Pick|Promo Pick/i.test(pack.name),count=pick?(+pack.name.match(/1 of (\d+)/i)?.[1]||3):(pack.count||5);
     if(s.inventory.length+(pick?1:count)>5000)throw Error('Club storage is full');
@@ -336,12 +359,14 @@ globalThis.UltimateTeam=(()=>{
   }
   function buyPack(type,currency='coins'){let p=packs[type];if(!p)throw Error('Unknown pack');let s=get(),offer=E.packs[type];
     if(!offer)throw Error('This legacy pack is no longer sold');
-    if((s.objectives.stock[type]||0)>=E.dailyStock)throw Error('Stock sold out. Refresh the shop or return tomorrow.');
+    if(offer.promoCost){if(s.promoTokens<offer.promoCost)throw Error('Requires '+offer.promoCost+' Promo Tokens');s.promoTokens-=offer.promoCost}
+    else if((s.objectives.stock[type]||0)>=E.dailyStock)throw Error('Stock sold out. Refresh the shop or return tomorrow.');
     if(currency==='coins'){if(!s.unlimitedCoins){if(s.coins<p.cost)throw Error('Not enough Coins');s.coins-=p.cost}}
     else{if(s.squadBattleTokens<offer.tokens)throw Error('Not enough Squad Battle Tokens');s.squadBattleTokens-=offer.tokens}
-    s.objectives.stock[type]=(s.objectives.stock[type]||0)+1;
+    if(!offer.promoCost)s.objectives.stock[type]=(s.objectives.stock[type]||0)+1;
     s.packTokens[type]=(s.packTokens[type]||0)+1;O.progress(s,'shopBuy');save();return p}
   function objectiveClaim(id){let r=O.claim(get(),id);if(r)save();return r}
+  function grantPromoTokens(amount){get().promoTokens+=amount;save()}
   function objectiveReroll(id){let r=O.reroll(get(),id);save();return r}
   function refreshShop(){let cost=O.refreshStock(get());save();return cost}
   function onObjectiveProgress(event,amount=1){let changed=O.progress(get(),event,amount);if(changed)save();return changed}
