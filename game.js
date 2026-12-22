@@ -844,7 +844,7 @@
         '<div class="row between"><div class="row">'+back()+btn('Random matchup','random')+btn('Swap sides','swap')+'</div>'+btn('Match setup →','setup',true)+'</div><div class="hint">LB / RB · LEAGUE TABS &nbsp; A / CROSS · CONFIRM &nbsp; B / CIRCLE · BACK</div></section>';
     }
     if(s==='picker'){
-      let list=ROSTERS.map((r,i)=>({r,i})).filter(({r})=>league==='All clubs'?r.league!=='International':r.league===league);
+      let list=ROSTERS.map((r,i)=>({r,i})).filter(({r})=>!r.utVirtual&&(league==='All clubs'?r.league!=='International':r.league===league));
       html='<section class="panel wide">'+title('CLUB SELECT',pickerSide===0?'Choose home club':'Choose away club')+
         '<div class="tabs">'+leagues.map((l,i)=>'<button class="'+(league===l?'primary':'')+'" data-cmd="league'+i+'">'+l+'</button>').join('')+'</div>'+
         '<div class="club-list">'+list.map(({r,i})=>'<button data-cmd="pick'+i+'"><span class="mini-crest" style="--kit:'+r.color+'">'+r.id+'</span><span>'+r.name+'<small>'+r.league+' · '+r.formation+'</small></span><b>'+r.ratings[3]+'</b></button>').join('')+'</div>'+
@@ -979,7 +979,7 @@
     if(cmd==='leave'){active=false;paused=false;charge=0;if(mode==='ut')UltimateTeam.abandon();show('home');if(mode==='ut')UltimateTeamUI.open();return}
     if(cmd==='swap'){teams.reverse();show('teams');return}
     if(cmd==='random'){
-      let pool=ROSTERS.map((r,i)=>({r,i})).filter(({r})=>league==='All clubs'?r.league!=='International':r.league===league);
+      let pool=ROSTERS.map((r,i)=>({r,i})).filter(({r})=>!r.utVirtual&&(league==='All clubs'?r.league!=='International':r.league===league));
       let a=pool.splice(Math.floor(Math.random()*pool.length),1)[0];let b=pool[Math.floor(Math.random()*pool.length)];
       if(a&&b){teams=[a.i,b.i];show('teams')}return;
     }

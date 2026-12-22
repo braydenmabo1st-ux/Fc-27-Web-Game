@@ -26,7 +26,7 @@ assert.equal(ut.buildSquad('highest','all'),true);assert.equal(s.squad.length,23
 let coins=s.coins,tokenPulls=ut.openTokenPack('bronze',()=>.01);assert.equal(tokenPulls.length,5);assert.equal(s.coins,coins);assert.equal(s.squadBattleTokens,0);
 s.packTokens.bronze=0;coins=s.coins;let pulls=ut.openPack('bronze',()=>.95);
 assert.equal(pulls.length,5);assert(pulls.every(p=>p.card.tier==='silver'));
-assert.equal(s.coins,coins-500);assert(pulls.slice(1).every(p=>p.duplicate));
+assert.equal(s.coins,coins-750);assert(pulls.slice(1).every(p=>p.duplicate));
 assert.throws(()=>ut.assign(0,pulls[0].id),/Goalkeepers/);
 assert.equal(ut.assign(1,pulls[0].id),true);
 let deck=ut.deck();assert.equal(deck.length,4);
