@@ -1,0 +1,10 @@
+const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict');
+let data=new Map(),ctx=vm.createContext({console,localStorage:{getItem:k=>data.get(k)||null,setItem:(k,v)=>data.set(k,v)}});
+for(let f of ['rosters.js','playstyles.js','reward-codes.js','ut-core.js'])vm.runInContext(fs.readFileSync(__dirname+'/../'+f,'utf8'),ctx);
+let ut=ctx.UltimateTeam,start=ut.get().coins;
+assert.equal(ut.redeemCode(' kickoff27 ').coins,1000);
+assert.equal(ut.get().coins,start+1000);
+assert.throws(()=>ut.redeemCode('KICKOFF27'),/already redeemed/);
+assert.throws(()=>ut.redeemCode('unknown'),/Unknown/);
+ut.restore(ut.exportSave());assert.throws(()=>ut.redeemCode('KICKOFF27'),/already redeemed/);
+console.log('PASS reward redemption and persistence');
