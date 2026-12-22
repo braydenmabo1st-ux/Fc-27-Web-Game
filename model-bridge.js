@@ -32,7 +32,10 @@ globalThis.ModelBridge=(()=>{
     let primary=team.primaryHex||team.color||'#ffffff',secondary=team.secondaryHex||team.trim||'#222222';
     let key=JSON.stringify(['surface',mat.map.uuid,role,role==='hair'?hair:skin]);
     if(maps.has(key))return maps.get(key);
-    let c=document.createElement('canvas');c.width=c.height=512;
+    // Match rigs use a compact atlas. The source detail is preserved in the
+    // sampled luminance while avoiding a 512² CPU pass per skin color.
+    const size=256;
+    let c=document.createElement('canvas');c.width=c.height=size;
     let ctx=c.getContext('2d',{willReadFrequently:true});
     if(['jersey','shorts','socks'].includes(role)){
       ctx.fillStyle=role==='shorts'?(team.short||primary):primary;ctx.fillRect(0,0,512,512);
@@ -47,18 +50,18 @@ globalThis.ModelBridge=(()=>{
     }else{
       let levelKey=mat.map.uuid+'|'+role,levels=surfaceLevels.get(levelKey);
       if(!levels){
-        ctx.drawImage(mat.map.image,0,0,512,512);
-        let d=ctx.getImageData(0,0,512,512).data,sum=0,count=0;
-        for(let y=180;y<365;y+=4)for(let x=120;x<390;x+=4){
-          let i=(y*512+x)*4,l=d[i]*.3+d[i+1]*.59+d[i+2]*.11;
+        ctx.drawImage(mat.map.image,0,0,size,size);
+        let d=ctx.getImageData(0,0,size,size).data,sum=0,count=0;
+        for(let y=90;y<183;y+=2)for(let x=60;x<195;x+=2){
+          let i=(y*size+x)*4,l=d[i]*.3+d[i+1]*.59+d[i+2]*.11;
           if(l>45&&l<210){sum+=l;count++}
         }
         let baseline=count?sum/count:145;
-        levels=new Float32Array(512*512);
+        levels=new Float32Array(size*size);
         for(let n=0;n<levels.length;n++){
           let i=n*4,l=d[i]*.3+d[i+1]*.59+d[i+2]*.11;
           let level=Math.max(.70,Math.min(1.22,1+(l-baseline)/255*.65));
-          let u=(n%512)/512,v=Math.floor(n/512)/512;
+          let u=(n%size)/size,v=Math.floor(n/size)/size;
           if(role==='face'&&details?.eyeMasks)for(let m of details.eyeMasks){
             let dist=((u-m.u)/m.ru)**2+((v-m.v)/m.rv)**2;
             if(dist<1){let blend=(1-dist)**2*.78;level=level*(1-blend)+blend}
@@ -68,7 +71,7 @@ globalThis.ModelBridge=(()=>{
         }
         surfaceLevels.set(levelKey,levels);
       }
-      let pixels=ctx.createImageData(512,512),d=pixels.data;
+      let pixels=ctx.createImageData(size,size),d=pixels.data;
       let col=[1,3,5].map(i=>parseInt((role==='hair'?hair:skin).slice(i,i+2),16));
       for(let n=0;n<levels.length;n++){
         let i=n*4,l=levels[n];d[i]=col[0]*l;d[i+1]=col[1]*l;d[i+2]=col[2]*l;d[i+3]=255;
@@ -116,7 +119,21 @@ globalThis.ModelBridge=(()=>{
           if(role==='eyes'){c.vertexColors=true}
           c.roughness=role==='eyes'?.48:role==='boots'?.38:role==='hair'?.84:role==='skin'||role==='face'?.66:.88;
           if(role!=='unknown'){
-            try{c.map=textureFor(m,role,appearance,team,p);c.color.set(0xffffff)}catch(e){console.warn('Player texture fallback',role,e)}
+            try{
+              c.map=textureFor(m,role,appearance,team,p);
+              // An untextured material must retain its player color. White here
+              // made missing atlas maps render as grey heads and hair.
+              if(c.map)c.color.set(0xffffff);
+              else if(['skin','face'].includes(role))c.color.set(appearance.skinToneHex||'#b98d70');
+              else if(role==='hair')c.color.set(appearance.hairColorHex||'#39281e');
+              else if(role==='shorts')c.color.set(team.short||team.color);
+              else if(['jersey','socks'].includes(role))c.color.set(team.color||'#ffffff');
+              else if(role==='boots')c.color.set(appearance.bootColorHex||'#dce0d7');
+            }catch(e){
+              if(['skin','face'].includes(role)){c.map=null;c.color.set(appearance.skinToneHex||'#b98d70')}
+              else if(role==='hair'){c.map=null;c.color.set(appearance.hairColorHex||'#39281e')}
+              console.warn('Player texture fallback',role,e);
+            }
           }
           if(role==='eyes'){c.map=eyeTexture(appearance.eyeColorHex);c.color.set(0xffffff);c.roughness=.46;}
           if(['jersey','shorts','socks'].includes(role)){

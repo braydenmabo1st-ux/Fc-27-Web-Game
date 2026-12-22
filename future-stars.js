@@ -70,3 +70,15 @@ globalThis.FUTURE_STARS_PLAYERS=`
   return {name,position,overall:+rating,stats,statsSource:supplied?'provided':'gameplay preset',playstyles};
 });
 globalThis.futureStarsPlayers=globalThis.FUTURE_STARS_PLAYERS;
+// Keep stable card indices for existing saves while applying tracker snapshots.
+if(globalThis.FUTBIN_FUTURE_STARS){
+  const normalize=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]/g,'');
+  const tracker=new Map(globalThis.FUTBIN_FUTURE_STARS.map(p=>[normalize(p.name),p]));
+  for(let p of globalThis.FUTURE_STARS_PLAYERS){
+    let row=tracker.get(normalize(p.name));
+    if(!row)continue;
+    p.overall=row.overall;p.position=row.position;
+    p.stats=Object.fromEntries(['pac','sho','pas','dri','def','phy'].map((k,i)=>[k,row.stats[i]]));
+    p.statsSource='FUTBIN tracker snapshot';
+  }
+}

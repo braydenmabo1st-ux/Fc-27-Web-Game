@@ -30,6 +30,21 @@ The 48 World Cup squads use the public squad dataset. Italy and Denmark use nati
 The corrected Korean player heights use the [FC Tokyo profile](https://www.fctokyo.co.jp/en/news/details/341212/) and [Kashima Antlers profile](https://www.antlers.co.jp/en/blogs/news/104610). Kim Seung-gyu’s partial rating record uses [FIFACM](https://www.fifacm.com/26/player/191655). Frantzdy Pierrot’s beard is based on a [public photo description](https://static.bongda24h.vn/medias/original/2026/05/22/frantzdy-pierrot-haiti-2205155639.jpg); his skin and hair remain unverified.
 
 
+### Future Stars and appearance update
+
+The bundled FUTBIN tracker snapshot supplies 46 matching Future Stars card
+ratings, positions and six face stats. The FC27 community CSV supplies unique
+name matches for 47 of the 60 local promo entries, including EA ID,
+nationality, club and height. These are snapshots, not live upgrades.
+Unmatched records retain their previous values. Appearance samples are
+estimates from public portrait references, and hair styles remain subject to
+review. The available FC27 CSV does not contain individual face meshes or
+hair/skin fields. The model therefore still uses a shared base mesh and
+procedural hair where no individual reference is available.
+
+Sources: [FUTBIN Future Stars tracker](https://www.futbin.com/dynamic-players/future-stars)
+and [FC27 community dataset](https://github.com/mattabelhom/fc-27-players-dataset).
+
 ### Walkout nationality data
 
 Primary nationality data comes from the [FC 27 community dataset](https://github.com/mattabelhom/fc-27-players-dataset), sourced from FIFPlay on October 11, 2026. The generator matches roster IDs and unique promo names. Local national-team records and the earlier [FC26 DataHub](https://github.com/ismailoksuz/EAFC26-DataHub/blob/main/data/players.csv) provide fallbacks.

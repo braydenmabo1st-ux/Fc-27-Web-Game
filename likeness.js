@@ -55,6 +55,10 @@ const LikenessLibrary=(()=>{
     });
     for(let [id,rows] of records){
       let p=[...rows].sort((a,b)=>quality(b)-quality(a))[0],a=p.appearance||{};
+      let sample=globalThis.FC27_APPEARANCE_SAMPLES?.[id]||
+        globalThis.FC27_APPEARANCE_SAMPLES?.['ea:'+p.eaId];
+      if(['unverified neutral','unverified placeholder'].includes(a.source)&&sample)a={...a,...sample,
+        hairStyleStatus:'needs review',facialHairStatus:'needs review'};
       let measurement=measurements[p.eaId]||datasetMeasurements[p.eaId]||datasetByName[p.name];
       if(measurement&&!rows.some(row=>row.name===measurement.name))measurement=null;
       if(a.source==='unverified neutral'&&wikiAppearance[p.name]){

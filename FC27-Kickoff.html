@@ -100331,6 +100331,10 @@ ROSTERS.push(...[
 ]);
 
 </script><script>
+// Estimated from public portrait references; styles require review.
+globalThis.FC27_APPEARANCE_SAMPLES={"ea:190286":{"skinToneHex":"#d7b28b","hairColorHex":"#595545","hairStyle":"short_textured","facialHair":"none","source":"Wikipedia portrait estimate","photoReference":"https://en.wikipedia.org/wiki/Sergio_Canales","appearanceStatus":"needs review"}};
+
+</script><script>
 // Canonical, immutable visual profiles. No name hashes or random appearance choices.
 const LikenessLibrary=(()=>{
   const profiles=new Map();
@@ -100388,6 +100392,10 @@ const LikenessLibrary=(()=>{
     });
     for(let [id,rows] of records){
       let p=[...rows].sort((a,b)=>quality(b)-quality(a))[0],a=p.appearance||{};
+      let sample=globalThis.FC27_APPEARANCE_SAMPLES?.[id]||
+        globalThis.FC27_APPEARANCE_SAMPLES?.['ea:'+p.eaId];
+      if(['unverified neutral','unverified placeholder'].includes(a.source)&&sample)a={...a,...sample,
+        hairStyleStatus:'needs review',facialHairStatus:'needs review'};
       let measurement=measurements[p.eaId]||datasetMeasurements[p.eaId]||datasetByName[p.name];
       if(measurement&&!rows.some(row=>row.name===measurement.name))measurement=null;
       if(a.source==='unverified neutral'&&wikiAppearance[p.name]){
@@ -101600,7 +101608,10 @@ globalThis.ModelBridge=(()=>{
     let primary=team.primaryHex||team.color||'#ffffff',secondary=team.secondaryHex||team.trim||'#222222';
     let key=JSON.stringify(['surface',mat.map.uuid,role,role==='hair'?hair:skin]);
     if(maps.has(key))return maps.get(key);
-    let c=document.createElement('canvas');c.width=c.height=512;
+    // Match rigs use a compact atlas. The source detail is preserved in the
+    // sampled luminance while avoiding a 512² CPU pass per skin color.
+    const size=256;
+    let c=document.createElement('canvas');c.width=c.height=size;
     let ctx=c.getContext('2d',{willReadFrequently:true});
     if(['jersey','shorts','socks'].includes(role)){
       ctx.fillStyle=role==='shorts'?(team.short||primary):primary;ctx.fillRect(0,0,512,512);
@@ -101615,18 +101626,18 @@ globalThis.ModelBridge=(()=>{
     }else{
       let levelKey=mat.map.uuid+'|'+role,levels=surfaceLevels.get(levelKey);
       if(!levels){
-        ctx.drawImage(mat.map.image,0,0,512,512);
-        let d=ctx.getImageData(0,0,512,512).data,sum=0,count=0;
-        for(let y=180;y<365;y+=4)for(let x=120;x<390;x+=4){
-          let i=(y*512+x)*4,l=d[i]*.3+d[i+1]*.59+d[i+2]*.11;
+        ctx.drawImage(mat.map.image,0,0,size,size);
+        let d=ctx.getImageData(0,0,size,size).data,sum=0,count=0;
+        for(let y=90;y<183;y+=2)for(let x=60;x<195;x+=2){
+          let i=(y*size+x)*4,l=d[i]*.3+d[i+1]*.59+d[i+2]*.11;
           if(l>45&&l<210){sum+=l;count++}
         }
         let baseline=count?sum/count:145;
-        levels=new Float32Array(512*512);
+        levels=new Float32Array(size*size);
         for(let n=0;n<levels.length;n++){
           let i=n*4,l=d[i]*.3+d[i+1]*.59+d[i+2]*.11;
           let level=Math.max(.70,Math.min(1.22,1+(l-baseline)/255*.65));
-          let u=(n%512)/512,v=Math.floor(n/512)/512;
+          let u=(n%size)/size,v=Math.floor(n/size)/size;
           if(role==='face'&&details?.eyeMasks)for(let m of details.eyeMasks){
             let dist=((u-m.u)/m.ru)**2+((v-m.v)/m.rv)**2;
             if(dist<1){let blend=(1-dist)**2*.78;level=level*(1-blend)+blend}
@@ -101636,7 +101647,7 @@ globalThis.ModelBridge=(()=>{
         }
         surfaceLevels.set(levelKey,levels);
       }
-      let pixels=ctx.createImageData(512,512),d=pixels.data;
+      let pixels=ctx.createImageData(size,size),d=pixels.data;
       let col=[1,3,5].map(i=>parseInt((role==='hair'?hair:skin).slice(i,i+2),16));
       for(let n=0;n<levels.length;n++){
         let i=n*4,l=levels[n];d[i]=col[0]*l;d[i+1]=col[1]*l;d[i+2]=col[2]*l;d[i+3]=255;
@@ -101684,7 +101695,21 @@ globalThis.ModelBridge=(()=>{
           if(role==='eyes'){c.vertexColors=true}
           c.roughness=role==='eyes'?.48:role==='boots'?.38:role==='hair'?.84:role==='skin'||role==='face'?.66:.88;
           if(role!=='unknown'){
-            try{c.map=textureFor(m,role,appearance,team,p);c.color.set(0xffffff)}catch(e){console.warn('Player texture fallback',role,e)}
+            try{
+              c.map=textureFor(m,role,appearance,team,p);
+              // An untextured material must retain its player color. White here
+              // made missing atlas maps render as grey heads and hair.
+              if(c.map)c.color.set(0xffffff);
+              else if(['skin','face'].includes(role))c.color.set(appearance.skinToneHex||'#b98d70');
+              else if(role==='hair')c.color.set(appearance.hairColorHex||'#39281e');
+              else if(role==='shorts')c.color.set(team.short||team.color);
+              else if(['jersey','socks'].includes(role))c.color.set(team.color||'#ffffff');
+              else if(role==='boots')c.color.set(appearance.bootColorHex||'#dce0d7');
+            }catch(e){
+              if(['skin','face'].includes(role)){c.map=null;c.color.set(appearance.skinToneHex||'#b98d70')}
+              else if(role==='hair'){c.map=null;c.color.set(appearance.hairColorHex||'#39281e')}
+              console.warn('Player texture fallback',role,e);
+            }
           }
           if(role==='eyes'){c.map=eyeTexture(appearance.eyeColorHex);c.color.set(0xffffff);c.roughness=.46;}
           if(['jersey','shorts','socks'].includes(role)){
@@ -103196,6 +103221,10 @@ globalThis.AccountStore=(()=>{
 })();
 
 </script><script>
+// FUTBIN Future Stars tracker snapshot, 2026-12-21. Stats order PAC/SHO/PAS/DRI/DEF/PHY.
+globalThis.FUTBIN_FUTURE_STARS=[{"overall":90,"position":"RW","stats":[90,86,87,91,53,66],"name":"Victoria López Serrano Felix"},{"overall":90,"position":"RM","stats":[91,87,84,90,45,80],"name":"Rayan Vitor Simplício Rocha"},{"overall":89,"position":"LM","stats":[93,85,82,88,51,63],"name":"Rio Ngumoha"},{"overall":89,"position":"CB","stats":[83,64,77,76,89,87],"name":"Marc Pubill Pagès"},{"overall":89,"position":"CDM","stats":[81,76,85,90,88,85],"name":"Kobbie Mainoo"},{"overall":88,"position":"CDM","stats":[80,70,84,86,85,88],"name":"Myles Lewis-Skelly"},{"overall":88,"position":"LW","stats":[88,84,83,89,52,75],"name":"Mika Godts"},{"overall":88,"position":"ST","stats":[86,88,75,88,39,74],"name":"Paris Brunner"},{"overall":88,"position":"RM","stats":[88,85,87,90,60,77],"name":"Franco Mastantuono"},{"overall":87,"position":"CB","stats":[80,52,65,70,89,85],"name":"Jacobo Ramón Naveros"},{"overall":87,"position":"CAM","stats":[86,82,87,89,55,62],"name":"Gilberto Mora"},{"overall":87,"position":"ST","stats":[90,85,82,87,42,84],"name":"Yoan Bonny"},{"overall":87,"position":"LB","stats":[92,64,81,87,83,75],"name":"Nathaniel Brown"},{"overall":87,"position":"RB","stats":[90,71,77,86,85,70],"name":"Gisele Thompson"},{"overall":86,"position":"CM","stats":[77,84,89,89,79,80],"name":"Tom Bischof"},{"overall":86,"position":"LB","stats":[83,67,84,86,86,79],"name":"Lewis Hall"},{"overall":86,"position":"CM","stats":[83,83,86,88,78,77],"name":"Lily Yohannes"},{"overall":86,"position":"CM","stats":[78,81,89,88,82,82],"name":"Alex Scott"},{"overall":86,"position":"LW","stats":[87,85,84,89,56,77],"name":"Kerim Alajbegović"},{"overall":86,"position":"ST","stats":[89,85,72,84,31,87],"name":"Nicolò Tresoldi"},{"overall":85,"position":"ST","stats":[89,83,70,84,44,86],"name":"Julian Hall"},{"overall":85,"position":"ST","stats":[85,85,73,82,46,88],"name":"Carlos Espí Escrihuela"},{"overall":85,"position":"CB","stats":[78,38,65,75,87,87],"name":"Jon Martín Vicente"},{"overall":85,"position":"CDM","stats":[83,72,82,85,86,65],"name":"Laura Blindkilde Brown"},{"overall":85,"position":"CAM","stats":[84,82,86,89,72,63],"name":"Josh King"},{"overall":85,"position":"GK","stats":[88,64,82,84,82,74],"name":"Xavi Espart Font"},{"overall":85,"position":"LW","stats":[87,83,82,88,58,77],"name":"Cora Zicai"},{"overall":85,"position":"CM","stats":[85,82,85,88,75,82],"name":"Pedro Fernández"},{"overall":85,"position":"CM","stats":[84,84,82,89,78,76],"name":"Johan Manzambi"},{"overall":85,"position":"CAM","stats":[80,81,84,84,76,85],"name":"Peio Canales Urtasun"},{"overall":85,"position":"LB","stats":[86,48,76,80,83,81],"name":"Jorrel Hato"},{"overall":85,"position":"CB","stats":[82,48,70,75,86,83],"name":"Finn Jeltsch"},{"overall":85,"position":"ST","stats":[92,87,73,84,35,84],"name":"Merveille Kanjinga"},{"overall":85,"position":"CAM","stats":[85,83,84,87,39,66],"name":"Julio César Enciso"},{"overall":84,"position":"CAM","stats":[79,80,82,84,78,79],"name":"Wieke Kaptein"},{"overall":84,"position":"CDM","stats":[78,72,78,84,82,79],"name":"Claire Hutton"},{"overall":84,"position":"CAM","stats":[84,82,84,86,50,73],"name":"Fernando López González"},{"overall":84,"position":"ST","stats":[83,85,70,82,43,86],"name":"Will Lankshear"},{"overall":84,"position":"RM","stats":[88,77,80,87,42,81],"name":"Othmane Maamma"},{"overall":84,"position":"CM","stats":[83,82,84,84,73,75],"name":"Divine Mukasa"},{"overall":84,"position":"LM","stats":[88,79,78,87,40,76],"name":"Ilhan Fakili"},{"overall":84,"position":"ST","stats":[89,82,76,82,48,84],"name":"Franculino Djú"},{"overall":84,"position":"CDM","stats":[82,68,78,79,80,84],"name":"Ousmane Diabate"},{"overall":84,"position":"RM","stats":[86,76,78,83,77,84],"name":"Arda Okan Kurtulan"},{"overall":84,"position":"CAM","stats":[84,79,80,89,40,74],"name":"Brajan Gruda"},{"overall":84,"position":"CAM","stats":[86,77,84,87,57,66],"name":"Flávio Ferreira Gonçalves"}];
+
+</script><script>
 // Local Future Stars card data. Stat order is PAC, SHO, PAS, DRI, DEF, PHY.
 globalThis.FUTURE_STARS_PLAYERS=`
 90|Victoria López Serrano Felix|RW|90 86 87 91 53 66
@@ -103268,6 +103297,22 @@ globalThis.FUTURE_STARS_PLAYERS=`
   return {name,position,overall:+rating,stats,statsSource:supplied?'provided':'gameplay preset',playstyles};
 });
 globalThis.futureStarsPlayers=globalThis.FUTURE_STARS_PLAYERS;
+// Keep stable card indices for existing saves while applying tracker snapshots.
+if(globalThis.FUTBIN_FUTURE_STARS){
+  const normalize=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]/g,'');
+  const tracker=new Map(globalThis.FUTBIN_FUTURE_STARS.map(p=>[normalize(p.name),p]));
+  for(let p of globalThis.FUTURE_STARS_PLAYERS){
+    let row=tracker.get(normalize(p.name));
+    if(!row)continue;
+    p.overall=row.overall;p.position=row.position;
+    p.stats=Object.fromEntries(['pac','sho','pas','dri','def','phy'].map((k,i)=>[k,row.stats[i]]));
+    p.statsSource='FUTBIN tracker snapshot';
+  }
+}
+
+</script><script>
+// FC27 community dataset, 2026-10-11. Unique exact normalized name matches.
+globalThis.FC27_PROMO_METADATA={"0":{"name":"Victoria López Serrano Felix","eaId":271446,"nation":"Spain","club":"FC Barcelona","heightCm":160},"1":{"name":"Rayan Vítor Simplício Rocha","eaId":83494,"nation":"Brazil","club":"AFC Bournemouth","heightCm":185},"2":{"name":"Rio Ngumoha","eaId":80376,"nation":"England","club":"Liverpool","heightCm":170},"3":{"name":"Marc Pubill Pagès","eaId":266039,"nation":"Spain","club":"Atlético de Madrid","heightCm":190},"4":{"name":"Kobbie Mainoo","eaId":269136,"nation":"England","club":"Man Utd","heightCm":181},"5":{"name":"Myles Lewis-Skelly","eaId":278773,"nation":"England","club":"Arsenal","heightCm":178},"6":{"name":"Mika Godts","eaId":258378,"nation":"Belgium","club":"Paris SG","heightCm":176},"8":{"name":"Franco Mastantuono","eaId":279173,"nation":"Argentina","club":"Fiorentina","heightCm":177},"9":{"name":"Jacobo Ramón Naveros","eaId":70966,"nation":"Spain","club":"Como 1907","heightCm":196},"10":{"name":"Gilberto Mora","eaId":79399,"nation":"Mexico","club":"Club Tijuana","heightCm":168},"11":{"name":"Yoan Bonny","eaId":259565,"nation":"Ivory Coast","club":"Lombardia FC","heightCm":189},"12":{"name":"Nathaniel Brown","eaId":269701,"nation":"Germany","club":"FC Bayern München","heightCm":180},"14":{"name":"Tom Bischof","eaId":263765,"nation":"Germany","club":"FC Bayern München","heightCm":176},"15":{"name":"Lewis Hall","eaId":266127,"nation":"England","club":"Newcastle Utd","heightCm":179},"16":{"name":"Lily Yohannes","eaId":277951,"nation":"United States","club":"OL","heightCm":174},"19":{"name":"Nicolò Tresoldi","eaId":266895,"nation":"Germany","club":"Club Brugge","heightCm":183},"20":{"name":"Julian Hall","eaId":278174,"nation":"United States","club":"Red Bulls","heightCm":175},"21":{"name":"Carlos Espí Escrihuela","eaId":70967,"nation":"Spain","club":"Real Madrid","heightCm":194},"22":{"name":"Jon Martín Vicente","eaId":277225,"nation":"Spain","club":"Real Sociedad","heightCm":185},"23":{"name":"Laura Blindkilde Brown","eaId":265317,"nation":"England","club":"Manchester City","heightCm":162},"24":{"name":"Josh King","eaId":70786,"nation":"England","club":"Fulham","heightCm":173},"25":{"name":"Robin Risser","eaId":271918,"nation":"France","club":"RC Lens","heightCm":193},"27":{"name":"Cora Zicai","eaId":265057,"nation":"Germany","club":"VfL Wolfsburg","heightCm":175},"29":{"name":"Johan Manzambi","eaId":276694,"nation":"Switzerland","club":"Aston Villa","heightCm":183},"30":{"name":"Peio Canales Urtasun","eaId":75263,"nation":"Spain","club":"Athletic Club","heightCm":175},"31":{"name":"Jorrel Hato","eaId":272978,"nation":"Netherlands","club":"Chelsea","heightCm":null},"32":{"name":"Finn Jeltsch","eaId":278780,"nation":"Germany","club":"VfB Stuttgart","heightCm":187},"33":{"name":"Merveille Kanjinga","eaId":77050,"nation":"DR Congo","club":"Paris SG","heightCm":180},"34":{"name":"Julio César Enciso","eaId":255434,"nation":"Paraguay","club":"Ipswich","heightCm":173},"35":{"name":"Wieke Kaptein","eaId":276285,"nation":"Netherlands","club":"Chelsea","heightCm":173},"36":{"name":"Claire Hutton","eaId":279699,"nation":"United States","club":"Bay FC","heightCm":168},"37":{"name":"Fernando López González","eaId":75628,"nation":"Spain","club":"Wolves","heightCm":188},"38":{"name":"Will Lankshear","eaId":75272,"nation":"England","club":"Middlesbrough","heightCm":189},"39":{"name":"Othmane Maamma","eaId":279078,"nation":"Morocco","club":"Watford","heightCm":180},"40":{"name":"Divine Mukasa","eaId":81539,"nation":"England","club":"West Ham","heightCm":180},"43":{"name":"Ousmane Diabate","eaId":84016,"nation":"Guinea","club":"Gençlerbirliği","heightCm":183},"44":{"name":"Arda Okan Kurtulan","eaId":269237,"nation":"Albania","club":"Göztepe","heightCm":183},"45":{"name":"Brajan Gruda","eaId":272612,"nation":"Germany","club":"RB Leipzig","heightCm":178},"48":{"name":"Milton Delgado","eaId":72006,"nation":"Argentina","club":"Boca Juniors","heightCm":166},"49":{"name":"Mathias de Amorim","eaId":277811,"nation":"Portugal","club":"FC Famalicão","heightCm":174},"50":{"name":"Gilberto Dambi Batista","eaId":276442,"nation":"Guinea Bissau","club":"Moreirense FC","heightCm":187},"52":{"name":"Niko Tsakiris","eaId":266518,"nation":"United States","club":"SJ Earthquakes","heightCm":178},"55":{"name":"Tate Johnson","eaId":77035,"nation":"United States","club":"Whitecaps FC","heightCm":170},"56":{"name":"Pietra Tordin","eaId":76334,"nation":"United States","club":"Portland Timbers","heightCm":167},"57":{"name":"Kat Rader","eaId":83034,"nation":"United States","club":"Houston Dynamo","heightCm":170},"58":{"name":"Mimi Van Zanten","eaId":83029,"nation":"Jamaica","club":"San Diego Wave","heightCm":165},"59":{"name":"Riley Jackson","eaId":277633,"nation":"United States","club":"NC Courage","heightCm":172}};
 
 </script><script>
 /* Shared gamepad polling for menus and match input. */
@@ -103384,13 +103429,19 @@ globalThis.UltimateTeam=(()=>{
   ROSTERS.push(promoTeam);
   const promoCards=(globalThis.FUTURE_STARS_PLAYERS||[]).map((fs,index)=>{
     let n=normalizeName(fs.name),matches=baseCards.filter(c=>normalizeName(c.player.name)===n);
+    let metadata=globalThis.FC27_PROMO_METADATA?.[index];
+    if(metadata?.name!==fs.name)metadata=null;
+    if(!matches.length&&metadata)matches=baseCards.filter(c=>Number(c.player.eaId)===metadata.eaId);
     if(!matches.length)matches=baseCards.filter(c=>n.startsWith(normalizeName(c.player.name)+' ')&&normalizeName(c.player.name).includes(' '));
     if(!matches.length&&n.includes(' ')){let aliases=baseCards.filter(c=>normalizeName(c.player.name).endsWith(' '+n));if(new Set(aliases.map(c=>c.playerId)).size===1)matches=aliases}
     let base=matches[0];
     let player=base?.player;
     if(!player){
       let stat=fs.stats||{pac:fs.overall,sho:fs.overall,pas:fs.overall,dri:fs.overall,def:fs.overall,phy:fs.overall};
-      player={id:'fs-player-'+index,name:fs.name,shirtName:fs.name.split(' ').at(-1),pos:fs.position,overall:fs.overall,number:0,appearance:{source:'unverified placeholder',skinToneHex:'#b98d70',hairColorHex:'#39281e',hairStyle:'short_textured',facialHair:'none'},ratings:Object.fromEntries(Object.entries(stat).map(([k,v])=>[k.toUpperCase(),v]))};
+      player={id:'fs-player-'+index,eaId:metadata?.eaId,name:fs.name,shirtName:fs.name.split(' ').at(-1),pos:fs.position,overall:fs.overall,number:0,
+        heightCm:metadata?.heightCm||undefined,nation:metadata?.nation||'',club:metadata?.club||'',
+        appearance:{source:'unverified placeholder',skinToneHex:'#b98d70',hairColorHex:'#39281e',hairStyle:'short_textured',facialHair:'none'},
+        ratings:Object.fromEntries(Object.entries(stat).map(([k,v])=>[k.toUpperCase(),v]))};
       PlayStyles.setStyles(player,fs.playstyles||[],[]);
       promoTeam.players.push(player);
     }
@@ -103398,7 +103449,7 @@ globalThis.UltimateTeam=(()=>{
     let boosted={...player,pos:fs.position,overall:fs.overall,ratings:fs.stats?{...player.ratings,...Object.fromEntries(Object.entries(fs.stats).map(([k,v])=>[k.toUpperCase(),v]))}:player.ratings};
     PlayStyles.setStyles(boosted,(fs.playstyles||[]).slice(1),(fs.playstyles||[]).slice(0,1));
     let promo={set:'Future Stars',index,name:fs.name,overall:fs.overall,position:fs.position,stats:fs.stats,playstyles:fs.playstyles,statsSource:fs.statsSource||'provided'};
-    let card=Object.freeze({key,league:base?.league||'international',teamId,teamIndex:base?.teamIndex??promoTeamIndex,playerId,player:boosted,nation:base?.nation||'',overall:fs.overall,position:fs.position,tier:'gold',promo});
+    let card=Object.freeze({key,league:base?.league||'international',teamId,teamIndex:base?.teamIndex??promoTeamIndex,playerId,player:boosted,nation:base?.nation||metadata?.nation||'',overall:fs.overall,position:fs.position,tier:'gold',promo});
     pool.set(key,card);return card;
   });
   if(promoTeam.players.length&&typeof LikenessLibrary!=='undefined'){
