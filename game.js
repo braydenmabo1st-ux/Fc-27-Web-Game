@@ -10,7 +10,7 @@
   const coopKeys=new Set(),coopActions={Numpad1:'pass',Numpad2:'shot',Numpad3:'through',Numpad0:'lob'};
   let state='home',device='keyboard',teams=[14,35],league='All clubs',focus=0,telemetry=false;
   let padDiagnostic={connected:0,name:'No controller',last:'Waiting for input'};
-  function connectedPads(){return Array.from(navigator.getGamepads?.()||[]).filter(Boolean)}
+  function connectedPads(){return GamepadInput.read()}
   function notePads(pads){padDiagnostic.connected=pads.length;padDiagnostic.name=pads.map(p=>p.id||'Standard controller').join(' · ')||'No controller'}
   function controllerStatus(){return 'Controllers '+padDiagnostic.connected+' · '+padDiagnostic.name+' · '+padDiagnostic.last}
   window.addEventListener('gamepadconnected',e=>{notePads(connectedPads());padDiagnostic.last='connected · '+(e.gamepad.id||'Gamepad')});
@@ -121,7 +121,7 @@
     coopCharge={type,source,id:p.id,power:0};
   }
   function coopPads(){
-    let pads=Array.from(navigator.getGamepads?navigator.getGamepads():[]).filter(Boolean);
+    let pads=GamepadInput.read();
     return {first:pads[0],second:pads[1],p2:coopPad==='first'?pads[0]:pads[1]};
   }
   function coopStatus(){let pads=coopPads();return 'P1 · '+(coopPad==='first'?'Keyboard':pads.first?'Gamepad + keyboard':'Keyboard')+'  |  P2 · '+(pads.p2?'Gamepad connected':'Keyboard / gamepad waiting')}

@@ -103155,6 +103155,19 @@ globalThis.FUTURE_STARS_PLAYERS=`
 globalThis.futureStarsPlayers=globalThis.FUTURE_STARS_PLAYERS;
 
 </script><script>
+/* Shared gamepad polling for menus and match input. */
+globalThis.GamepadInput=(()=>{
+  function read(){
+    try{return Array.from(navigator.getGamepads?.()||[]).filter(p=>p&&p.connected!==false)}
+    catch{return []}
+  }
+  function editing(el){
+    return !!el&&(/^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName)||el.isContentEditable);
+  }
+  return {read,editing};
+})();
+
+</script><script>
 // Local Ultimate Team progression. Player identities always resolve to the existing roster.
 globalThis.UltimateTeam=(()=>{
   const leagues={"Premier League":"premier_league","La Liga":"laliga",Bundesliga:"bundesliga",International:"international"};
@@ -103329,7 +103342,7 @@ globalThis.UltimateTeam=(()=>{
       inventory,squad,formation:formationData[s.formation]?s.formation:'4-2-3-1',managerId:managers.some(m=>m.id===s.managerId)?s.managerId:'mgr:england',
       claimedRanks:sameDay&&Array.isArray(s.claimedRanks)?s.claimedRanks.filter(x=>rankIds.has(x)):['bronze_3'],previewedRanks:currentWeek&&Array.isArray(s.previewedRanks)?s.previewedRanks.filter(x=>rankIds.has(x)):[],highestRank:sameDay?highest:'bronze_3',
       matchesPlayed:sameDay?Math.min(12,n(s.matchesPlayed??s.played?.length)):0,squadBattleTokens:n(s.squadBattleTokens)+weekReward+(rankMigration?1:0),
-      serial:Math.max(n(s.serial),...inventory.map(i=>+i.id.slice(1)),0),deckRevision:n(s.deckRevision),played:Array.isArray(s.played)?s.played.filter(x=>typeof x==='string').slice(-100):[],
+      serial:Math.max(n(s.serial),...inventory.map(i=>+i.id.slice(1)),0),deckRevision:n(s.deckRevision)+(sameDay?0:1),played:sameDay&&Array.isArray(s.played)?s.played.filter(x=>typeof x==='string').slice(-100):[],
       packTokens:Object.fromEntries([...new Set([...tiers,'players','elite',...Object.keys(s.packTokens||{}).filter(k=>k.startsWith('admin:'))])].map(t=>[t,n(s.packTokens?.[t])+(t==='bronze'?weekReward+(rankMigration?1:0):0)]))};
   }
   function save(){try{state.updatedAt=Date.now();localStorage.setItem(storageKey,JSON.stringify(state))}catch(e){console.warn('Ultimate Team save unavailable',e)}}
@@ -103456,13 +103469,13 @@ globalThis.UltimateTeam=(()=>{
   }
   function refresh(){let s=get();if(deck().some(d=>!d.played))throw Error('Play all 4 opponents before resetting the deck');s.deckRevision++;s.played=[];save();return deck()}
   function prepareBattle(id,difficulty){
-    let s=get(),op=deck().find(d=>d.id===id);
+    rolloverDaily();let s=get(),op=deck().find(d=>d.id===id);
     if(!op||op.played||!difficulties.includes(difficulty))throw Error('Select an available opponent and difficulty');
     let cards=s.squad.map(item);if(cards.length!==23||cards.some((c,i)=>!c||(i<18&&([0,11].includes(i)!==(c.position==='GK'))))||new Set(cards.map(c=>c.playerId)).size!==23)throw Error('Fill all 23 squad slots with unique players and goalkeepers in both goalkeeper slots');
     session={id,difficulty,ranked:s.matchesPlayed<12,tier:op.tier};return [team(cards.slice(0,18),'My Club','UT'),team(op.cards,op.label,'SB')];
   }
   function finish(score){
-    if(!session)return null;let s=get(),{id,difficulty,ranked}=session;session=null;
+    if(!session)return null;rolloverDaily();let s=get(),{id,difficulty,ranked}=session;session=null;
     if(s.played.includes(id))return null;
     let [forGoals,against]=score,win=forGoals>against,draw=forGoals===against,clean=against===0;
     let multiplier=1+difficulties.indexOf(difficulty)*.12;
@@ -103727,13 +103740,14 @@ globalThis.UltimateTeamUI=(()=>{
   }
   function pollPad(dt){
     let root=$('ut-shell');if(root.hidden){padPrev=[];return false}
-    let p=Array.from(navigator.getGamepads?.()||[]).find(Boolean);if(!p)return true;
+    if(GamepadInput.editing(document.activeElement)){padPrev=[];return true}
+    let p=GamepadInput.read()[0];if(!p){padPrev=[];return true}
     let now=p.buttons.map(b=>b.pressed),edge=i=>now[i]&&!padPrev[i];
     let dir=now[12]||now[14]||(p.axes[0]||0)<-.6||(p.axes[1]||0)<-.6?-1:now[13]||now[15]||(p.axes[0]||0)>.6||(p.axes[1]||0)>.6?1:0;
     padNav-=dt;
     let buttons=[...root.querySelectorAll('button:not([disabled]),select')];
     if(dir&&padNav<=0&&buttons.length){let i=buttons.indexOf(document.activeElement);buttons[(i+dir+buttons.length)%buttons.length].focus();padNav=.2}
-    if(edge(0))document.activeElement?.click();
+    if(edge(0)){if(buttons.includes(document.activeElement))document.activeElement.click();else buttons[0]?.focus()}
     if(edge(1)){if(page==='hub'){close();callbacks.exit?.()}else navigate('hub')}
     padPrev=now;return true;
   }
@@ -103767,7 +103781,7 @@ globalThis.AccountUI=(()=>{
   const coopKeys=new Set(),coopActions={Numpad1:'pass',Numpad2:'shot',Numpad3:'through',Numpad0:'lob'};
   let state='home',device='keyboard',teams=[14,35],league='All clubs',focus=0,telemetry=false;
   let padDiagnostic={connected:0,name:'No controller',last:'Waiting for input'};
-  function connectedPads(){return Array.from(navigator.getGamepads?.()||[]).filter(Boolean)}
+  function connectedPads(){return GamepadInput.read()}
   function notePads(pads){padDiagnostic.connected=pads.length;padDiagnostic.name=pads.map(p=>p.id||'Standard controller').join(' · ')||'No controller'}
   function controllerStatus(){return 'Controllers '+padDiagnostic.connected+' · '+padDiagnostic.name+' · '+padDiagnostic.last}
   window.addEventListener('gamepadconnected',e=>{notePads(connectedPads());padDiagnostic.last='connected · '+(e.gamepad.id||'Gamepad')});
@@ -103878,7 +103892,7 @@ globalThis.AccountUI=(()=>{
     coopCharge={type,source,id:p.id,power:0};
   }
   function coopPads(){
-    let pads=Array.from(navigator.getGamepads?navigator.getGamepads():[]).filter(Boolean);
+    let pads=GamepadInput.read();
     return {first:pads[0],second:pads[1],p2:coopPad==='first'?pads[0]:pads[1]};
   }
   function coopStatus(){let pads=coopPads();return 'P1 · '+(coopPad==='first'?'Keyboard':pads.first?'Gamepad + keyboard':'Keyboard')+'  |  P2 · '+(pads.p2?'Gamepad connected':'Keyboard / gamepad waiting')}

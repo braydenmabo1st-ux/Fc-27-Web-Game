@@ -237,13 +237,14 @@ globalThis.UltimateTeamUI=(()=>{
   }
   function pollPad(dt){
     let root=$('ut-shell');if(root.hidden){padPrev=[];return false}
-    let p=Array.from(navigator.getGamepads?.()||[]).find(Boolean);if(!p)return true;
+    if(GamepadInput.editing(document.activeElement)){padPrev=[];return true}
+    let p=GamepadInput.read()[0];if(!p){padPrev=[];return true}
     let now=p.buttons.map(b=>b.pressed),edge=i=>now[i]&&!padPrev[i];
     let dir=now[12]||now[14]||(p.axes[0]||0)<-.6||(p.axes[1]||0)<-.6?-1:now[13]||now[15]||(p.axes[0]||0)>.6||(p.axes[1]||0)>.6?1:0;
     padNav-=dt;
     let buttons=[...root.querySelectorAll('button:not([disabled]),select')];
     if(dir&&padNav<=0&&buttons.length){let i=buttons.indexOf(document.activeElement);buttons[(i+dir+buttons.length)%buttons.length].focus();padNav=.2}
-    if(edge(0))document.activeElement?.click();
+    if(edge(0)){if(buttons.includes(document.activeElement))document.activeElement.click();else buttons[0]?.focus()}
     if(edge(1)){if(page==='hub'){close();callbacks.exit?.()}else navigate('hub')}
     padPrev=now;return true;
   }

@@ -172,7 +172,7 @@ globalThis.UltimateTeam=(()=>{
       inventory,squad,formation:formationData[s.formation]?s.formation:'4-2-3-1',managerId:managers.some(m=>m.id===s.managerId)?s.managerId:'mgr:england',
       claimedRanks:sameDay&&Array.isArray(s.claimedRanks)?s.claimedRanks.filter(x=>rankIds.has(x)):['bronze_3'],previewedRanks:currentWeek&&Array.isArray(s.previewedRanks)?s.previewedRanks.filter(x=>rankIds.has(x)):[],highestRank:sameDay?highest:'bronze_3',
       matchesPlayed:sameDay?Math.min(12,n(s.matchesPlayed??s.played?.length)):0,squadBattleTokens:n(s.squadBattleTokens)+weekReward+(rankMigration?1:0),
-      serial:Math.max(n(s.serial),...inventory.map(i=>+i.id.slice(1)),0),deckRevision:n(s.deckRevision),played:Array.isArray(s.played)?s.played.filter(x=>typeof x==='string').slice(-100):[],
+      serial:Math.max(n(s.serial),...inventory.map(i=>+i.id.slice(1)),0),deckRevision:n(s.deckRevision)+(sameDay?0:1),played:sameDay&&Array.isArray(s.played)?s.played.filter(x=>typeof x==='string').slice(-100):[],
       packTokens:Object.fromEntries([...new Set([...tiers,'players','elite',...Object.keys(s.packTokens||{}).filter(k=>k.startsWith('admin:'))])].map(t=>[t,n(s.packTokens?.[t])+(t==='bronze'?weekReward+(rankMigration?1:0):0)]))};
   }
   function save(){try{state.updatedAt=Date.now();localStorage.setItem(storageKey,JSON.stringify(state))}catch(e){console.warn('Ultimate Team save unavailable',e)}}
@@ -299,13 +299,13 @@ globalThis.UltimateTeam=(()=>{
   }
   function refresh(){let s=get();if(deck().some(d=>!d.played))throw Error('Play all 4 opponents before resetting the deck');s.deckRevision++;s.played=[];save();return deck()}
   function prepareBattle(id,difficulty){
-    let s=get(),op=deck().find(d=>d.id===id);
+    rolloverDaily();let s=get(),op=deck().find(d=>d.id===id);
     if(!op||op.played||!difficulties.includes(difficulty))throw Error('Select an available opponent and difficulty');
     let cards=s.squad.map(item);if(cards.length!==23||cards.some((c,i)=>!c||(i<18&&([0,11].includes(i)!==(c.position==='GK'))))||new Set(cards.map(c=>c.playerId)).size!==23)throw Error('Fill all 23 squad slots with unique players and goalkeepers in both goalkeeper slots');
     session={id,difficulty,ranked:s.matchesPlayed<12,tier:op.tier};return [team(cards.slice(0,18),'My Club','UT'),team(op.cards,op.label,'SB')];
   }
   function finish(score){
-    if(!session)return null;let s=get(),{id,difficulty,ranked}=session;session=null;
+    if(!session)return null;rolloverDaily();let s=get(),{id,difficulty,ranked}=session;session=null;
     if(s.played.includes(id))return null;
     let [forGoals,against]=score,win=forGoals>against,draw=forGoals===against,clean=against===0;
     let multiplier=1+difficulties.indexOf(difficulty)*.12;

@@ -1,0 +1,13 @@
+const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict'),path=require('node:path');
+const code=fs.readFileSync(path.join(__dirname,'..','gamepad-input.js'),'utf8');
+let nav={},ctx=vm.createContext({navigator:nav});vm.runInContext(code,ctx);
+let input=ctx.GamepadInput;
+assert.equal(input.read().length,0);
+nav.getGamepads=()=>[null,{id:'Pad 1',connected:true},{id:'Old',connected:false},{id:'Pad 2',connected:true}];
+assert.equal(input.read().length,2);
+nav.getGamepads=()=>{throw Error('Unavailable')};
+assert.equal(input.read().length,0);
+for(let tagName of ['INPUT','TEXTAREA','SELECT'])assert(input.editing({tagName}));
+assert(input.editing({isContentEditable:true}));
+assert(!input.editing({tagName:'BUTTON'}));
+console.log('PASS gamepad connection and input focus checks');
