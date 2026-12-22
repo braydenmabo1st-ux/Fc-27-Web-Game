@@ -141,7 +141,7 @@ globalThis.UltimateTeamUI=(()=>{
     let root=$('ut-shell');root.hidden=false;
     let content=page==='hub'?hub():page==='squad'?squad():page==='management'?management():page==='club'?club():page==='store'?store():page==='packs'?packsPage():page==='tokens'?tokenStore():page==='codes'?codePage():page==='pass'?seasonPass():page==='battles'?battles():page==='reveal'?revealPage():page==='results'?results():'';
     root.innerHTML='<div class="ut-wrap">'+nav()+(notice?'<div role="status" class="ut-notice">'+esc(notice)+'</div>':'')+content+'</div>';
-    let codeForm=$('ut-code-form');if(codeForm)codeForm.addEventListener('submit',e=>{e.preventDefault();try{let r=UltimateTeam.redeemCode($('ut-code-input').value);notice='Reward claimed'+(r.coins?' · '+r.coins+' Coins':'')+(r.pack?' · Pack added':'')}catch(err){notice=err.message}render(false)});
+    let codeForm=$('ut-code-form');if(codeForm)codeForm.addEventListener('submit',e=>{e.preventDefault();try{let r=UltimateTeam.redeemCode($('ut-code-input').value);notice='Reward claimed'+(r.coins?' · '+r.coins+' Coins':'')+(r.sp?' · '+r.sp+' SP':'')+(r.pack?' · Pack added':'')}catch(err){notice=err.message}render(false)});
     if(focus&&!codeForm)root.focus({preventScroll:true});
     if(walkoutPending){
       let c=walkoutPending;walkoutPending=null;

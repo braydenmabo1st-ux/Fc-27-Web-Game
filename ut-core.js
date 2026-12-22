@@ -192,8 +192,8 @@ globalThis.UltimateTeam=(()=>{
     s.redeemedCodes??=[];if(s.redeemedCodes.includes(code))throw Error('Code already redeemed');
     if(reward.pack&&!packs[reward.pack])throw Error('Reward pack unavailable');
     let coins=Number.isSafeInteger(reward.coins)&&reward.coins>0?reward.coins:0;
-    s.coins+=coins;if(reward.pack)s.packTokens[reward.pack]=(s.packTokens[reward.pack]||0)+1;
-    s.redeemedCodes.push(code);save();return {coins,pack:reward.pack||null};
+    let sp=Number.isSafeInteger(reward.sp)&&reward.sp>0?reward.sp:0;s.coins+=coins;s.sp=(s.sp||0)+sp;if(reward.pack)s.packTokens[reward.pack]=(s.packTokens[reward.pack]||0)+1;
+    s.redeemedCodes.push(code);save();return {coins,sp,pack:reward.pack||null};
   }
   function unlockPremium(){let s=get();if(s.premiumPassUnlocked)return true;if(s.coins<10000)throw Error('Premium Pass costs 10,000 Coins');s.coins-=10000;s.premiumPassUnlocked=true;save();return true}
   function claimSeason(level,club=false){let s=get(),row=seasonTrack().find(x=>x.level===level),key=level+(club?':club':':free');if(!row||s.sp<row.sp||s.seasonPassClaims.includes(key)||club&&!s.premiumPassUnlocked)return false;let reward=club?row.club:row.free;s.seasonPassClaims.push(key);if(reward.type==='coins')s.coins+=reward.amount;if(reward.type==='tokens')s.squadBattleTokens+=reward.amount;if(reward.type==='pack')s.packTokens[reward.pack]=(s.packTokens[reward.pack]||0)+1;if(reward.type==='promo'){let p=promoCatalog()[reward.index],c=baseCards.find(x=>x.playerId===p.playerId&&x.teamId===p.teamId);if(c)addCard(c)}save();return reward}

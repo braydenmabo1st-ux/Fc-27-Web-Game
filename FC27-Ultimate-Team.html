@@ -103246,11 +103246,8 @@ globalThis.GamepadInput=(()=>{
 })();
 
 </script><script>
-/* Edit these game reward codes before publishing. */
 globalThis.FC27_REWARD_CODES=Object.freeze({
-  COINS100K:{coins:100000},
-  KICKOFF27:{coins:1000},
-  FUTURE27:{pack:'admin:Future Stars Pack'}
+  SEASON250K:{coins:250000,sp:300}
 });
 
 </script><script>
@@ -103448,8 +103445,8 @@ globalThis.UltimateTeam=(()=>{
     s.redeemedCodes??=[];if(s.redeemedCodes.includes(code))throw Error('Code already redeemed');
     if(reward.pack&&!packs[reward.pack])throw Error('Reward pack unavailable');
     let coins=Number.isSafeInteger(reward.coins)&&reward.coins>0?reward.coins:0;
-    s.coins+=coins;if(reward.pack)s.packTokens[reward.pack]=(s.packTokens[reward.pack]||0)+1;
-    s.redeemedCodes.push(code);save();return {coins,pack:reward.pack||null};
+    let sp=Number.isSafeInteger(reward.sp)&&reward.sp>0?reward.sp:0;s.coins+=coins;s.sp=(s.sp||0)+sp;if(reward.pack)s.packTokens[reward.pack]=(s.packTokens[reward.pack]||0)+1;
+    s.redeemedCodes.push(code);save();return {coins,sp,pack:reward.pack||null};
   }
   function unlockPremium(){let s=get();if(s.premiumPassUnlocked)return true;if(s.coins<10000)throw Error('Premium Pass costs 10,000 Coins');s.coins-=10000;s.premiumPassUnlocked=true;save();return true}
   function claimSeason(level,club=false){let s=get(),row=seasonTrack().find(x=>x.level===level),key=level+(club?':club':':free');if(!row||s.sp<row.sp||s.seasonPassClaims.includes(key)||club&&!s.premiumPassUnlocked)return false;let reward=club?row.club:row.free;s.seasonPassClaims.push(key);if(reward.type==='coins')s.coins+=reward.amount;if(reward.type==='tokens')s.squadBattleTokens+=reward.amount;if(reward.type==='pack')s.packTokens[reward.pack]=(s.packTokens[reward.pack]||0)+1;if(reward.type==='promo'){let p=promoCatalog()[reward.index],c=baseCards.find(x=>x.playerId===p.playerId&&x.teamId===p.teamId);if(c)addCard(c)}save();return reward}
@@ -103789,7 +103786,7 @@ globalThis.UltimateTeamUI=(()=>{
     let root=$('ut-shell');root.hidden=false;
     let content=page==='hub'?hub():page==='squad'?squad():page==='management'?management():page==='club'?club():page==='store'?store():page==='packs'?packsPage():page==='tokens'?tokenStore():page==='codes'?codePage():page==='pass'?seasonPass():page==='battles'?battles():page==='reveal'?revealPage():page==='results'?results():'';
     root.innerHTML='<div class="ut-wrap">'+nav()+(notice?'<div role="status" class="ut-notice">'+esc(notice)+'</div>':'')+content+'</div>';
-    let codeForm=$('ut-code-form');if(codeForm)codeForm.addEventListener('submit',e=>{e.preventDefault();try{let r=UltimateTeam.redeemCode($('ut-code-input').value);notice='Reward claimed'+(r.coins?' · '+r.coins+' Coins':'')+(r.pack?' · Pack added':'')}catch(err){notice=err.message}render(false)});
+    let codeForm=$('ut-code-form');if(codeForm)codeForm.addEventListener('submit',e=>{e.preventDefault();try{let r=UltimateTeam.redeemCode($('ut-code-input').value);notice='Reward claimed'+(r.coins?' · '+r.coins+' Coins':'')+(r.sp?' · '+r.sp+' SP':'')+(r.pack?' · Pack added':'')}catch(err){notice=err.message}render(false)});
     if(focus&&!codeForm)root.focus({preventScroll:true});
     if(walkoutPending){
       let c=walkoutPending;walkoutPending=null;
