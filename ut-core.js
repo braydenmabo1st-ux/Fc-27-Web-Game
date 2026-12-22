@@ -187,7 +187,7 @@ globalThis.UltimateTeam=(()=>{
   function promoCatalog(){return promoNames.map((name,i)=>{let c=[...pool.values()].filter(x=>x.tier==='gold')[(hash(name)+i*97)%byTier.gold.length];return {id:'promo-'+i,name,tag:['PROMO','DERBY','TACTICS','FINISHER','RISING STAR'][i],lore:['A blazing new chapter','Built for the big occasion','The minds behind the match','Clinical under pressure','Tomorrow starts now'][i],playerId:c.playerId,teamId:c.teamId,overall:Math.min(99,c.overall+4+i),playstylePlus:(PlayStyles?.list?.(c.player)||[])[0]||'rapid',accent:['#f6ad32','#3adcf2','#9686ff','#ee5586','#63db8d'][i]}})}
   function seasonTrack(){return Array.from({length:30},(_,i)=>({level:i+1,sp:(i+1)*100,free:i%5===0?{type:'promo',index:i/5%5|0}:i%3===0?{type:'tokens',amount:1}:i%2===0?{type:'pack',pack:'bronze'}:{type:'coins',amount:250},club:i===19?{type:'pack',pack:'admin:Future Stars Pack'}:i%10===9?{type:'pack',pack:'gold'}:i%4===3?{type:'pack',pack:'silver'}:{type:'coins',amount:500}}))}
   function redeemCode(input){
-    let code=String(input||'').trim().toUpperCase(),reward=globalThis.FC27_REWARD_CODES?.[code],s=get();
+    let code=String(input||'').normalize('NFKC').trim().toUpperCase().replace(/[\s-]+/g,''),reward=globalThis.FC27_REWARD_CODES?.[code],s=get();
     if(!reward||!Object.hasOwn(globalThis.FC27_REWARD_CODES,code))throw Error('Unknown reward code');
     s.redeemedCodes??=[];if(s.redeemedCodes.includes(code))throw Error('Code already redeemed');
     if(reward.pack&&!packs[reward.pack])throw Error('Reward pack unavailable');

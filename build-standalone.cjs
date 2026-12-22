@@ -7,11 +7,11 @@ let html=fs.readFileSync(path.join(root,'index.html'),'utf8');
 const relative=path.relative(path.dirname(path.resolve(destination)),root).split(path.sep).join('/');
 html=html.replace('<head>','<head><base href="'+(relative?'./'+relative+'/':'./')+'">');
 html=html.replace(/<link rel="stylesheet" href="([^"]+)">/g,(_,file)=>{
-  const css=fs.readFileSync(path.join(root,file),'utf8');
+  const css=fs.readFileSync(path.join(root,file.split('?')[0]),'utf8');
   return '<style>\n'+css+'\n</style>';
 });
 html=html.replace(/<script(?: defer)? src="([^"]+)"><\/script>/g,(_,file)=>{
-  const js=fs.readFileSync(path.join(root,file),'utf8');
+  const js=fs.readFileSync(path.join(root,file.split('?')[0]),'utf8');
   if(/<\/script/i.test(js))throw Error('Cannot inline script closing tag in '+file);
   return '<script>\n'+js+'\n</script>';
 });
