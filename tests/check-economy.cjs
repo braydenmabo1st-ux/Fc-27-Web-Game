@@ -25,6 +25,12 @@ for(let key of Object.keys(C.packs)){
   let odds=Object.values(U.packOdds(key));
   assert(Math.abs(odds.reduce((a,b)=>a+b,0)-1)<1e-9);
 }
+assert(U.packOdds('standard')['thunderstruck-icons']>=.01,'Standard pack has at least 1% icon odds');
+assert(U.packOdds('jumbo')['thunderstruck-icons']>U.packOdds('standard')['thunderstruck-icons']);
+assert(U.packOdds('prime')['thunderstruck-icons']>U.packOdds('jumbo')['thunderstruck-icons']);
+let iconPull=U.openPack('standard',()=>.999,'token');
+assert.equal(iconPull[0].card.rarity,'thunderstruck');
+assert.equal(iconPull[0].card.promo?.isIcon,true);
 for(let [key,rarity] of [['futureGuaranteed','future-stars'],['thunderGuaranteed','thunderstruck']]){
   let pulls=U.openPack(key,()=>.5,'token');
   assert.equal(pulls.length,3);

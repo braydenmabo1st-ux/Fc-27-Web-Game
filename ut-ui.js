@@ -149,7 +149,7 @@ globalThis.UltimateTeamUI=(()=>{
     let odds=UltimateTeam.packOdds(type);if(!odds)return '';
     let p=economy.packs[type],fixed=(p?.guarantees||[]).map(g=>g==='future-stars'?'Future Stars':g==='thunderstruck'?'Thunderstruck':g==='promo'?'Promo':g+' OVR');
     return '<details class="ut-odds"><summary>Details · Pack odds</summary>'+(fixed.length?'<p>Guaranteed: '+esc(fixed.join(' · '))+'</p>':'')+'<p>Average chance per player slot</p><dl>'+
-      Object.entries(odds).map(([tier,prob])=>'<div><dt>'+tier[0].toUpperCase()+tier.slice(1)+'</dt><dd>'+(prob*100).toFixed(2)+'%</dd></div>').join('')+'</dl></details>';
+      Object.entries(odds).map(([tier,prob])=>'<div><dt>'+ (tier==='thunderstruck-icons'?'Thunderstruck Icon':tier[0].toUpperCase()+tier.slice(1))+'</dt><dd>'+(prob*100).toFixed(2)+'%</dd></div>').join('')+'</dl></details>';
   }
   function store(){
     let s=ut(),o=s.objectives;
