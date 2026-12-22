@@ -13,7 +13,7 @@ globalThis.CardArt=(()=>{
   function image(card){
     let index=card?.promo?.index;
     return theme(card)==='thunderstruck'&&Number.isInteger(index)&&index>=0&&index<91
-      ? './assets/cards/thunder-players/'+String(index).padStart(2,'0')+'.png?v=sharp1':null;
+      ? './assets/cards/thunder-players/'+String(index).padStart(2,'0')+'.png?v=cutout2':null;
   }
   return {theme,classes,image};
 })();
