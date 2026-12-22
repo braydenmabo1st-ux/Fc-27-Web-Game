@@ -23,16 +23,19 @@ const MatchOfficials=(()=>{
     ref.phase+=Math.hypot(...ref.v)*dt*2.5;
   }
   function assess(p,q,ball,kind,lastMan=false){
-    let b=[ball.p[0],ball.p[2]],ballFirst=dist(p.p,b)+.15<dist(q.p,b);
+    let b=[ball.p[0],ball.p[2]],pBall=dist(p.p,b),qBall=dist(q.p,b),contactDelta=pBall-qBall,ballFirst=contactDelta<-.15;
     let toward=[p.p[0]-q.p[0],p.p[1]-q.p[1]];
     let behind=toward[0]*Math.sin(q.yaw)+toward[1]*Math.cos(q.yaw)<-.42;
-    let speed=Math.hypot(...p.v),late=kind==='slide'&&dist(p.p,b)>1.1;
-    let heavy=kind==='body'&&speed>6.5;
+    let relative=Math.hypot((p.v?.[0]||0)-(q.v?.[0]||0),(p.v?.[1]||0)-(q.v?.[1]||0));
+    let speed=Math.hypot(...p.v),late=kind==='slide'&&pBall>1.1;
+    let heavy=kind==='body'&&relative>6.5;
     if(ballFirst&&!heavy)return {foul:false,ballFirst};
     let foul=behind||late||heavy;
-    let red=foul&&((kind==='slide'&&behind&&(speed>7.3||(speed>6.1&&lastMan)))||
+    let dogso=foul&&!!lastMan&&behind&&relative>4.8;
+    let red=foul&&(dogso||(kind==='slide'&&behind&&speed>7.3)||
       (kind==='body'&&behind&&speed>7.7));
-    return {foul,ballFirst,severity:red?'red':foul?'yellow':null,reason:late?'Late challenge':behind?'Challenge from behind':'Reckless contact'};
+    return {foul,ballFirst,contactDelta,relativeSpeed:relative,dogso,severity:red?'red':foul?'yellow':null,
+      reason:dogso?'DOGSO · Last defender':late?'Late challenge':behind?'Challenge from behind':'Reckless contact'};
   }
   function discipline(p,severity){
     if(severity==='red'){p.sentOff=true;return 'red'}

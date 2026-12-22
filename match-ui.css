@@ -18,6 +18,7 @@
 #ref-call[data-kind="yellow"] #ref-icon{background:#f8d335}#ref-call[data-kind="red"] #ref-icon{background:#f44a44}
 #ref-call[data-kind="foul"] #ref-icon,#ref-call[data-kind="free"] #ref-icon{background:#e6f3ef;border-radius:50%;width:13px;height:13px}
 #ref-call[data-kind="advantage"] #ref-icon{background:#44df9a}
+#ref-call[data-kind="offside"] #ref-icon{background:#f8d335;border-radius:50%;width:13px;height:13px;box-shadow:0 0 12px #f8d33599}
 body:not(.playing) #ref-call{display:none!important}
 #player-tag{position:fixed;z-index:1;pointer-events:none;transform:translate(-50%,-100%);padding:3px 8px;border-radius:4px;background:#10201ddd;color:#e9ffba;border:1px solid #b9f44a88;font:800 10px/1.2 Segoe UI,Arial,sans-serif;letter-spacing:.5px;white-space:nowrap;box-shadow:0 2px 6px #0005}
 #details-chip{position:fixed;right:24px;top:76px;z-index:7;padding:8px 12px;border-radius:24px;background:#142420ed;color:#d5ff9a;font-size:11px}
