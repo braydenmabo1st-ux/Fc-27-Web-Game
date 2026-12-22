@@ -1,10 +1,10 @@
 const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict');
 let data=new Map(),ctx=vm.createContext({console,localStorage:{getItem:k=>data.get(k)||null,setItem:(k,v)=>data.set(k,v)}});
-for(let f of ['rosters.js','playstyles.js','reward-codes.js','ut-core.js'])vm.runInContext(fs.readFileSync(__dirname+'/../'+f,'utf8'),ctx);
+for(let f of ['rosters.js','playstyles.js','reward-codes.js','economy-config.js','objectives.js','ut-core.js'])vm.runInContext(fs.readFileSync(__dirname+'/../'+f,'utf8'),ctx);
 let ut=ctx.UltimateTeam,start=ut.get().coins,sp=ut.get().sp;
-let reward=ut.redeemCode(' season250k ');
-assert.equal(reward.coins,250000);assert.equal(reward.sp,300);
-assert.equal(ut.get().coins,start+250000);assert.equal(ut.get().sp,sp+300);
+let reward=ut.redeemCode(' coins2million ');
+assert.equal(reward.coins,2000000);assert.equal(reward.sp,0);
+assert.equal(ut.get().coins,start+2000000);assert.equal(ut.get().sp,sp);
 for(let code of ['KICKOFF27','FUTURE27','COINS100K'])assert.throws(()=>ut.redeemCode(code),/Unknown/);
-ut.restore(ut.exportSave());assert.throws(()=>ut.redeemCode('SEASON250K'),/already redeemed/);
+ut.restore(ut.exportSave());assert.throws(()=>ut.redeemCode('COINS2MILLION'),/already redeemed/);
 console.log('PASS replacement reward code and persistence');

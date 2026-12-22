@@ -12,6 +12,11 @@
 body:not(.playing):has(.home) #vignette{background:linear-gradient(90deg,#07100ee0 0%,#08110d9c 37%,#07100d2b 100%),radial-gradient(ellipse at 65% 40%,transparent 38%,#0710147a 100%)}body:not(.playing):has(.home)::before{content:"";position:fixed;inset:0;z-index:1;pointer-events:none;background:radial-gradient(ellipse at 72% 22%,#d4be5a14,transparent 38%),radial-gradient(ellipse at 78% 72%,#5ac97013,transparent 44%);animation:homeStadiumGlow 14s ease-in-out infinite alternate}@keyframes homeStadiumGlow{from{opacity:.55;transform:scale(1)}to{opacity:1;transform:scale(1.04)}}.home .ut-entry{transform:translateY(0);transition:transform .16s ease,background .16s ease,border-color .16s ease,box-shadow .16s ease}.home .ut-entry:hover,.home .ut-entry:focus-visible,.home .ut-entry.focus{transform:translateY(-2px)}.home .mode-options{gap:12px}.home-tools{padding-top:12px;border-top:1px solid #ffffff18}
  .account-open{position:fixed;z-index:100;right:18px;top:16px;padding:9px 14px;border:1px solid #bd995a;border-radius:5px;background:#101a20;color:#fff;font-weight:800;cursor:pointer}.autosave-status{position:fixed;z-index:100;right:100px;top:22px;color:#c9d4d7;font-size:11px}.account-card{min-width:min(460px,88vw);padding:24px;background:#101a20;color:#f5f3e9;border:1px solid #b89b5a;border-radius:12px}.account-card label{display:grid;gap:6px;margin:12px 0}.account-card input{padding:10px;background:#19272d;color:white;border:1px solid #536168;border-radius:4px}.account-card button{padding:9px 12px;background:#283940;color:white;border:1px solid #75878a;border-radius:4px;cursor:pointer}.account-actions{display:flex;flex-wrap:wrap;gap:8px}.account-note{display:block;margin-top:16px;font-size:12px;opacity:.75}.account-close{float:right}.account-card::backdrop{background:#020609bb}.ut-season-track,.ut-season-promos{display:flex;gap:14px;margin:18px 0}.sp-track{display:flex;gap:0;overflow-x:auto;overscroll-behavior-inline:contain;padding:24px 20px 30px;background:radial-gradient(ellipse at 18% 0,#896023 0,#32271c 34%,#11171d 76%);border-radius:10px;scroll-snap-type:x mandatory}.sp-level{position:relative;min-width:174px;padding:0 13px;scroll-snap-align:center}.sp-level:after{content:'';position:absolute;z-index:0;left:calc(100% - 4px);top:32px;width:30px;height:5px;background:#8b66e9;box-shadow:0 0 12px #aa7dff}.sp-level-label{display:block;margin:0 0 10px 6px;color:#f1ce82;font-size:18px}.sp-tiles{display:flex;gap:8px}.sp-tile{position:relative;isolation:isolate;display:flex;flex-direction:column;justify-content:space-between;gap:8px;min-width:126px;min-height:142px;padding:14px 12px;transform:skew(-7deg);border:1px solid #d6c597;background:linear-gradient(145deg,#6f562f,#201e20 65%);box-shadow:0 8px 20px #0008}.sp-tile>*{transform:skew(7deg)}.sp-tile.premium{background:linear-gradient(145deg,#523c77,#171923 68%);border-color:#a987f2}.sp-tile.featured{outline:3px solid #ffcb65;box-shadow:0 0 22px #ffb33b99}.sp-ribbon{position:absolute;top:0;right:7px;writing-mode:vertical-rl;background:#9c72ef;color:#fff;padding:7px 4px;font-size:9px;letter-spacing:1px}.sp-tile.claimed:after{content:'✓';position:absolute;right:7px;bottom:7px;color:#55ed84;font-size:23px;text-shadow:0 0 10px #42ff8c}.sp-number{font-size:27px;color:#f2d996}.sp-reward{font-size:12px;font-weight:800}.sp-progress{height:9px;background:#30273e;border-radius:10px;overflow:hidden}.sp-progress i{display:block;height:100%;background:linear-gradient(90deg,#714ad2,#c39bff);box-shadow:0 0 14px #a16cff}
 .account-card{position:relative}.account-close{position:absolute;right:12px;top:10px;font-size:24px;line-height:1;padding:4px 9px!important}
+.home{border:1px solid #c8e89c32;background:linear-gradient(145deg,#162729f5,#101c22ed);box-shadow:0 25px 70px #0007,inset 0 1px #ffffff15}
+.home h1{color:#f5f8ef;text-shadow:0 2px 24px #b9f44a18}
+.home .ut-entry{border-radius:10px;box-shadow:inset 0 1px #ffffff30}
+.home .ut-entry:focus-visible{outline:2px solid #d7ff91;outline-offset:3px}
+@media(prefers-reduced-motion:reduce){body:not(.playing):has(.home)::before{animation:none}}
 
 </style><style>
 #menu.controls-view{z-index:10;background:#071416b8;pointer-events:auto}
@@ -340,6 +345,37 @@ body:not(.playing) .panel.home{width:min(790px,94vw)}.home .mode-options{display
 .ut-card.card--screenshot .ut-card-styles{display:flex;flex-wrap:wrap;justify-content:center;gap:3px}
 .ut-pitch-slot:has(.ut-mini-screenshot){max-width:104px}
 .ut-art-fallback{width:100%}
+
+/* Broadcast collection and progression */
+.fc27-feature{padding:clamp(20px,4vw,48px);margin:16px 0;background:radial-gradient(ellipse at 85% 0%,#b9f44a25,transparent 45%),linear-gradient(120deg,#172a2a,#101a20 65%,#29233b);border:1px solid #ffffff25;border-radius:16px}
+.fc27-feature h1,.fc27-pass h1{margin:10px 0 14px}
+.fc27-feature small,.fc27-objective small,.fc27-offer>small{color:#c6ec87;letter-spacing:.14em;font-weight:800}
+.fc27-section{margin:26px 0}
+.fc27-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(245px,100%),1fr));gap:14px;margin:12px 0}
+.fc27-objective,.fc27-offer{display:flex;flex-direction:column;align-items:stretch;gap:9px;padding:20px!important;background:linear-gradient(145deg,#243238,#141d24 70%)!important;border:1px solid #ffffff28!important;border-radius:13px;min-width:0}
+.fc27-objective h3,.fc27-offer h3{font-size:21px;letter-spacing:-.04em}
+.fc27-objective p,.fc27-offer p{font-size:14px}
+.fc27-objective button,.fc27-offer button{margin:0;text-align:center}
+.fc27-meter,.fc27-pass .sp-progress{height:7px;border-radius:20px;background:#ffffff17;overflow:hidden}
+.fc27-meter i,.fc27-pass .sp-progress i{display:block;height:100%;background:linear-gradient(90deg,#77c64f,#d2f681);transition:width .3s}
+.fc27-claimed{color:#a7ec83;font-weight:800}
+.fc27-pack-mark{display:grid;place-items:center;height:85px;color:#f6da89;font-size:43px;background:radial-gradient(ellipse,#caa44f40,transparent 70%);text-shadow:0 0 22px #e4bd50}
+.fc27-offer.specialist .fc27-pack-mark{color:#c4a2ff;text-shadow:0 0 24px #985bff}
+.fc27-offer.volatile .fc27-pack-mark{color:#83e4ff;text-shadow:0 0 24px #35cbff}
+.fc27-pass .sp-track{display:flex;gap:16px;overflow-x:auto;padding:20px 6px;align-items:stretch;scroll-snap-type:x proximity}
+.fc27-pass .sp-level{flex:0 0 175px;scroll-snap-align:start;min-width:0}
+.fc27-pass .sp-tiles{display:grid;grid-template-columns:1fr;gap:10px}
+.fc27-pass .sp-tile{display:flex;flex-direction:column;justify-content:space-between;min-height:135px;gap:9px}
+.fc27-pass .sp-tile.featured{box-shadow:0 0 18px #f1d57355}
+.fc27-pass .sp-tile.claimed{border-color:#7fda8d!important}
+.fc27-pass .sp-progress{margin-top:16px}
+.ut-nav{gap:8px;flex-wrap:wrap}
+.ut-nav button,.fc27-objective button,.fc27-offer button{transition:background .16s,border-color .16s,transform .16s}
+.ut-nav button:focus-visible,.fc27-objective button:focus-visible,.fc27-offer button:focus-visible{outline:2px solid #d4f791;outline-offset:3px}
+button:disabled{opacity:.58;cursor:not-allowed}
+@media(max-width:650px){.fc27-feature{padding:20px}.fc27-pass .sp-level{flex-basis:145px}.fc27-objective,.fc27-offer{padding:14px!important}}
+@media(prefers-reduced-motion:reduce){.fc27-meter i,.fc27-pass .sp-progress i,.ut-nav button,.fc27-objective button,.fc27-offer button{transition:none}}
+
 </style></head>
 <body><button class="account-open" data-account-open>Account</button><span id="autosave-status" class="autosave-status">Guest save · local</span><div id="ut-shell" tabindex="-1" aria-label="Ultimate Team" hidden></div><canvas id="pitch" aria-label="Live 3D soccer stadium"></canvas>
 <div id="vignette"></div><div id="brand"><b>FC<span>27</span></b><small>ULTIMATE TEAM / CLUB</small></div>
@@ -106676,8 +106712,175 @@ for(const row of THUNDER_GAMEPLAY_PRESETS){
   }
 
 </script><script>
+// All progression and shop balance values live here.
+globalThis.FC27_ECONOMY = {
+  startingCoins: 3000,
+  premiumCost: 10000,
+  premiumXpMultiplier: 1.1,
+  seasonDays: 28,
+  seasonEpoch: '2026-01-01T00:00:00Z',
+  levelXp: 100,
+  levels: 30,
+  dailyRerollCost: 500,
+  dailyRerolls: 1,
+  premiumExtraRerolls: 1,
+  dailyStock: 4,
+  stockRefreshCost: 1500,
+  stockRefreshStep: 1500,
+  pityStep: 5,
+  pityGoldWeight: 3,
+  pityMaxBonus: 15,
+  matchCoins: { win: 250, draw: 150, loss: 100, goal: 20, maxGoals: 4 },
+  matchXp: { win: 100, draw: 65, loss: 40, cleanSheet: 25, goal: 10 },
+  difficultyCoinStep: 0.08,
+  battle: { xpFactor: 0.35, minXp: 25, winCoins: 350, drawCoins: 225, lossCoins: 150, goalCoins: 25, maxGoals: 5 },
+  chemistryWinThreshold: 22,
+  // One player per pack. Weights sum to 100. Specialist favors midfielders.
+  packs: {
+    standard: { name: 'Standard Pack', coins: 1200, tokens: 2, weights: [55, 32, 12, 1] },
+    specialist: { name: 'Midfield Specialist Pack', coins: 4200, tokens: 5, weights: [25, 43, 28, 4], positions: ['CM','CDM','CAM','LM','RM'] },
+    volatile: { name: 'Volatile Pack', coins: 8500, tokens: 9, weights: [55, 15, 23, 7] }
+  },
+  daily: [
+    { id:'daily-clean', title:'Lock it down', detail:'Win a match without conceding.', event:'cleanWin', target:1, xp:35, coins:250 },
+    { id:'daily-score', title:'Clinical finishing', detail:'Score three or more goals in a match.', event:'threeGoals', target:1, xp:35, coins:250 },
+    { id:'daily-win', title:'Match winner', detail:'Win two matches.', event:'win', target:2, xp:40, coins:300 },
+    { id:'daily-shop', title:'Scout wisely', detail:'Buy a pack from the rotating shop.', event:'shopBuy', target:1, xp:25, coins:150 },
+    { id:'daily-draw', title:'Stay solid', detail:'Finish a match without conceding.', event:'cleanSheet', target:1, xp:30, coins:200 },
+    { id:'daily-play', title:'Match practice', detail:'Complete two matches.', event:'match', target:2, xp:30, coins:200 }
+  ],
+  weekly: [
+    { id:'weekly-clean', title:'Defensive masterclass', detail:'Win three matches without conceding.', event:'cleanWin', target:3, xp:120, coins:900 },
+    { id:'weekly-win', title:'Winning habits', detail:'Win five matches.', event:'win', target:5, xp:120, coins:900 },
+    { id:'weekly-score', title:'Attacking patterns', detail:'Score at least three goals in three matches.', event:'threeGoals', target:3, xp:120, coins:900 },
+    { id:'weekly-chem', title:'Club connections', detail:'Win two matches with at least 22 squad chemistry.', event:'chemWin', target:2, xp:120, coins:900 }
+  ],
+  milestone: [
+    { id:'milestone-clean', title:'Fortress', detail:'Earn ten clean-sheet wins.', event:'cleanWin', target:10, xp:250, coins:1800 },
+    { id:'milestone-win', title:'Club champion', detail:'Win twenty matches.', event:'win', target:20, xp:300, coins:2000 },
+    { id:'milestone-score', title:'Attacking identity', detail:'Score at least three goals in ten matches.', event:'threeGoals', target:10, xp:250, coins:1800 }
+  ],
+  // Repeating reward patterns keep the full 30-level track easy to tune.
+  freeRewards: [
+    { type:'coins', amount:400 }, { type:'pack', pack:'standard' },
+    { type:'coins', amount:600 }, { type:'tokens', amount:2 },
+    { type:'cosmetic', name:'Club Spotlight' }
+  ],
+  premiumRewards: [
+    { type:'cosmetic', name:'Aurora Crest' }, { type:'pack', pack:'specialist' },
+    { type:'coins', amount:800 }, { type:'tokens', amount:3 },
+    { type:'pack', pack:'volatile' }
+  ]
+};
+
+</script><script>
+// Deterministic calendar and progression helpers. Mutations are saved by UltimateTeam.
+globalThis.FC27Objectives = (() => {
+  const C = globalThis.FC27_ECONOMY, day = 86400000;
+  const integer = n => Number.isSafeInteger(n) && n >= 0 ? n : 0;
+  function calendar(now = Date.now()) {
+    const d = Math.floor(now / day), monday = d - ((d + 3) % 7 + 7) % 7;
+    const epoch = Date.parse(C.seasonEpoch), span = C.seasonDays * day;
+    const season = Math.floor((now - epoch) / span);
+    return { daily:String(d), weekly:String(monday), season:String(season),
+      seasonEnd:epoch + (season + 1) * span, dailyEnd:(d + 1) * day };
+  }
+  function normalize(raw, now = Date.now()) {
+    let c = calendar(now), r = raw && typeof raw === 'object' ? raw : {};
+    let out = { season:c.season, daily:c.daily, weekly:c.weekly, progress:{}, claimed:{},
+      rerolled:[], rerolls:0, stockDay:c.daily, stock:{}, refreshes:0, pity:{},
+      cosmetics:Array.isArray(r.cosmetics) ? r.cosmetics.filter(x=>typeof x==='string').slice(0,100) : [],
+      equipped:typeof r.equipped==='string'?r.equipped:'',
+      feedback:r.feedback===true };
+    for (let tier of ['daily','weekly','milestone']) {
+      if (tier !== 'milestone' && r[tier] !== c[tier]) continue;
+      for (let o of C[tier]) {
+        out.progress[o.id] = Math.min(o.target, integer(r.progress?.[o.id]));
+        if (r.claimed?.[o.id] === true) out.claimed[o.id] = true;
+      }
+    }
+    if (r.daily === c.daily) {
+      out.rerolled = Array.isArray(r.rerolled) ? r.rerolled.filter(id=>C.daily.some(o=>o.id===id)) : [];
+      out.rerolls = integer(r.rerolls);
+    }
+    if (r.stockDay === c.daily) {
+      out.refreshes = integer(r.refreshes);
+      for (let k of Object.keys(C.packs)) out.stock[k] = integer(r.stock?.[k]);
+    }
+    for (let k of Object.keys(C.packs)) out.pity[k] = integer(r.pity?.[k]);
+    return out;
+  }
+  function sync(s, now = Date.now()) {
+    const previous = s.objectives, c = calendar(now);
+    if (previous && previous.season === c.season && previous.daily === c.daily && previous.weekly === c.weekly) return previous;
+    const next = normalize(previous, now);
+    if (previous && previous.season !== next.season) {
+      s.sp = 0; s.seasonPassClaims = []; s.premiumPassUnlocked = false;
+    }
+    s.objectives = next;
+    return next;
+  }
+  function list(s, now = Date.now()) {
+    let o = sync(s, now);
+    let offset=((Number(o.daily)%C.daily.length)+C.daily.length)%C.daily.length;
+    let daily = [...C.daily.slice(offset),...C.daily.slice(0,offset)]
+      .filter(x=>!o.rerolled.includes(x.id)).slice(0,3);
+    return [...daily.map(x=>({...x,tier:'daily'})), ...C.weekly.map(x=>({...x,tier:'weekly'})),
+      ...C.milestone.map(x=>({...x,tier:'milestone'}))];
+  }
+  function progress(s, event, amount = 1, now = Date.now()) {
+    let o = sync(s, now);
+    if (!Number.isSafeInteger(amount) || amount < 1) return false;
+    let changed = false;
+    for (let task of list(s, now)) if (task.event === event && !o.claimed[task.id]) {
+      let before = o.progress[task.id] || 0;
+      o.progress[task.id] = Math.min(task.target, before + amount);
+      changed ||= before !== o.progress[task.id];
+    }
+    return changed;
+  }
+  function claim(s, id, now = Date.now()) {
+    let o = sync(s, now), task = list(s, now).find(x=>x.id===id);
+    if (!task || o.claimed[id] || (o.progress[id] || 0) < task.target) return null;
+    o.claimed[id] = true;
+    let xp = Math.round(task.xp * (s.premiumPassUnlocked ? C.premiumXpMultiplier : 1));
+    s.sp += xp; s.coins += task.coins;
+    return {xp, coins:task.coins};
+  }
+  function reroll(s, id, now = Date.now()) {
+    let o = sync(s, now), task = list(s, now).find(x=>x.id===id && x.tier==='daily');
+    if (!task || o.claimed[id]) throw Error('Choose an unclaimed daily objective');
+    if (o.rerolls >= C.dailyRerolls + (s.premiumPassUnlocked ? C.premiumExtraRerolls : 0)) throw Error('Daily reroll limit reached');
+    let replacement = C.daily.find(x=>!list(s, now).some(y=>y.id===x.id) && !o.rerolled.includes(x.id));
+    if (!replacement) throw Error('No daily replacements available');
+    if (!s.unlimitedCoins && s.coins < C.dailyRerollCost) throw Error('Not enough Coins');
+    if (!s.unlimitedCoins) s.coins -= C.dailyRerollCost;
+    o.rerolled.push(id); o.rerolls++; return replacement;
+  }
+  function odds(s, key, now = Date.now()) {
+    let o = sync(s, now), p = C.packs[key];
+    if (!p) return null;
+    let bonus = Math.min(C.pityMaxBonus, Math.floor(o.pity[key] / C.pityStep) * C.pityGoldWeight);
+    let w = [...p.weights]; w[2] += bonus;
+    let total = w.reduce((a,b)=>a+b,0);
+    return w.map(x=>x/total);
+  }
+  function stockPrice(s, now = Date.now()) {
+    let o = sync(s, now); return C.stockRefreshCost + o.refreshes * C.stockRefreshStep;
+  }
+  function refreshStock(s, now = Date.now()) {
+    let o = sync(s, now), cost = stockPrice(s, now);
+    if (!s.unlimitedCoins && s.coins < cost) throw Error('Not enough Coins');
+    if (!s.unlimitedCoins) s.coins -= cost;
+    o.stock = {}; o.refreshes++; return cost;
+  }
+  return {calendar,normalize,sync,list,progress,claim,reroll,odds,stockPrice,refreshStock};
+})();
+
+</script><script>
 // Local Ultimate Team progression. Player identities always resolve to the existing roster.
 globalThis.UltimateTeam=(()=>{
+  const E=globalThis.FC27_ECONOMY, O=globalThis.FC27Objectives;
   const leagues={"Premier League":"premier_league","La Liga":"laliga",Bundesliga:"bundesliga",International:"international"};
   const leagueLabels=Object.fromEntries(Object.entries(leagues).map(([a,b])=>[b,a]));
   const tiers=['bronze','silver','gold'];
@@ -106745,6 +106948,10 @@ globalThis.UltimateTeam=(()=>{
   for(let p of Object.values(packs))p.cost=Math.max(1,Math.round(p.cost*.9));
   for(let p of Object.values(tokenPacks))p.tokens=Math.max(1,Math.round(p.tokens*.9));
   for(let [name,cost,tokens] of priceRows.slice(0,8)){let key="admin:"+name;packs[key].cost=cost;tokenPacks[key].tokens=tokens}
+  for (let [key,p] of Object.entries(E.packs)) {
+    packs[key]={name:p.name,cost:p.coins,count:1};
+    tokenPacks[key]={label:p.name,tokens:p.tokens,packType:key,detail:'One weighted player item'};
+  }
   const managers=[
     {id:'mgr:england',name:'Premier League Manager',league:'premier_league',nation:'England'},
     {id:'mgr:spain',name:'LaLiga Manager',league:'laliga',nation:'Spain'},
@@ -106838,7 +107045,7 @@ globalThis.UltimateTeam=(()=>{
     return out;
   }
   function fresh(){
-    let s={version:1,week:week(),cycleKey:localDay(),dailyPoints:0,dailyMatches:0,pendingDailyClaim:null,sp:0,seasonPassClaims:[],premiumPassUnlocked:false,redeemedCodes:[],pendingPicks:[],updatedAt:Date.now(),coins:3000,points:0,claimed:[],claimedRanks:['bronze_3'],previewedRanks:[],highestRank:'bronze_3',matchesPlayed:0,squadBattleTokens:1,inventory:[],squad:[],formation:'4-2-3-1',managerId:'mgr:england',serial:0,deckRevision:0,played:[],packTokens:{bronze:1,silver:0,gold:0,players:0,elite:0}};
+    let s={version:1,week:week(),cycleKey:localDay(),dailyPoints:0,dailyMatches:0,pendingDailyClaim:null,sp:0,seasonPassClaims:[],premiumPassUnlocked:false,redeemedCodes:[],pendingPicks:[],updatedAt:Date.now(),coins:E.startingCoins,points:0,claimed:[],claimedRanks:['bronze_3'],previewedRanks:[],highestRank:'bronze_3',matchesPlayed:0,squadBattleTokens:1,inventory:[],squad:[],formation:'4-2-3-1',managerId:'mgr:england',serial:0,deckRevision:0,played:[],packTokens:{bronze:1,silver:0,gold:0,players:0,elite:0}};
     let candidates=baseCards.filter(c=>c.overall>=65&&c.overall<=78);
     let starters=lineup(candidates,rng(27),11,slots);
     let extras=lineup(candidates.filter(c=>!starters.some(x=>x.playerId===c.playerId)),rng(71),12,benchRoles.concat(['CM','ST','CB','RW','CDM']));
@@ -106847,6 +107054,8 @@ globalThis.UltimateTeam=(()=>{
   }
   function validate(s){
     if(!s||s.version!==1||!Array.isArray(s.inventory)||!Array.isArray(s.squad))throw Error('Invalid save');
+    if(s.objectives?.season!==undefined&&s.objectives.season!==O.calendar().season)
+      s={...s,sp:0,seasonPassClaims:[],premiumPassUnlocked:false};
     let inventory=[],ids=new Set();
     for(let item of s.inventory.slice(0,5000))if(item&&/^i\d+$/.test(item.id)&&!ids.has(item.id)&&pool.has(item.key)){let migrated=item.promo?.set==='Future Stars'?promoCards.find(c=>normalizeName(c.promo.name)===normalizeName(item.promo.name)):null;ids.add(item.id);inventory.push({id:item.id,key:migrated?.key||item.key})}
     let used=new Set(),squad=[];
@@ -106863,11 +107072,15 @@ globalThis.UltimateTeam=(()=>{
       claimedRanks:sameDay&&Array.isArray(s.claimedRanks)?s.claimedRanks.filter(x=>rankIds.has(x)):['bronze_3'],previewedRanks:currentWeek&&Array.isArray(s.previewedRanks)?s.previewedRanks.filter(x=>rankIds.has(x)):[],highestRank:sameDay?highest:'bronze_3',
       matchesPlayed:sameDay?Math.min(12,n(s.matchesPlayed??s.played?.length)):0,squadBattleTokens:n(s.squadBattleTokens)+weekReward+(rankMigration?1:0),
       serial:Math.max(n(s.serial),...inventory.map(i=>+i.id.slice(1)),0),deckRevision:n(s.deckRevision)+(sameDay?0:1),played:sameDay&&Array.isArray(s.played)?s.played.filter(x=>typeof x==='string').slice(-100):[],
-      packTokens:Object.fromEntries([...new Set([...tiers,'players','elite',...Object.keys(s.packTokens||{}).filter(k=>k.startsWith('admin:'))])].map(t=>[t,n(s.packTokens?.[t])+(t==='bronze'?weekReward+(rankMigration?1:0):0)]))};
+      objectives:O.normalize(s.objectives),
+      packTokens:Object.fromEntries([...new Set([...tiers,'players','elite',...Object.keys(s.packTokens||{}).filter(k=>Object.hasOwn(packs,k))])].map(t=>[t,n(s.packTokens?.[t])+(t==='bronze'?weekReward+(rankMigration?1:0):0)]))};
   }
-  function save(){try{state.updatedAt=Date.now();localStorage.setItem(storageKey,JSON.stringify(state));return true}catch(e){console.warn('Ultimate Team save unavailable',e);return false}}
-  function init(){if(state)return;try{let raw=localStorage.getItem(storageKey);if(!raw&&globalThis.AccountStore?.current().id==='guest')raw=localStorage.getItem('fc27-ultimate-team-v1');state=raw?validate(JSON.parse(raw)):fresh()}catch{state=fresh()}save()}
-  function get(){init();return state}
+  function save(syncAccount=true){try{state.updatedAt=Date.now();localStorage.setItem(storageKey,JSON.stringify(state));
+    let account=globalThis.AccountStore?.current();
+    if(syncAccount&&account?.signedIn&&storageKey==='fc27-ultimate-team-v1-'+String(account.id).replace(/[^a-z0-9_-]/gi,'_'))globalThis.AccountStore.autosave();
+    return true}catch(e){console.warn('Ultimate Team save unavailable',e);return false}}
+  function init(){if(state)return;try{let raw=localStorage.getItem(storageKey);if(!raw&&globalThis.AccountStore?.current().id==='guest')raw=localStorage.getItem('fc27-ultimate-team-v1');state=raw?validate(JSON.parse(raw)):fresh()}catch{state=fresh()}save(false)}
+  function get(){init();O.sync(state);return state}
   function exportSave(){return typeof structuredClone==='function'?structuredClone(get()):JSON.parse(JSON.stringify(get()))}
   function importSave(doc){state=validate(doc);save();return state}
   function switchAccount(id){save();storageKey='fc27-ultimate-team-v1-'+String(id||'guest').replace(/[^a-z0-9_-]/gi,'');state=null;return get()}
@@ -106876,14 +107089,9 @@ globalThis.UltimateTeam=(()=>{
   const promoNames=['Solaris Surge','Neon Derby','Midnight Architects','Velvet Striker','Apex Academy'];
   function promoCatalog(){return promoNames.map((name,i)=>{let c=[...pool.values()].filter(x=>x.tier==='gold')[(hash(name)+i*97)%byTier.gold.length];return {id:'promo-'+i,name,tag:['PROMO','DERBY','TACTICS','FINISHER','RISING STAR'][i],lore:['A blazing new chapter','Built for the big occasion','The minds behind the match','Clinical under pressure','Tomorrow starts now'][i],playerId:c.playerId,teamId:c.teamId,overall:Math.min(99,c.overall+4+i),playstylePlus:(PlayStyles?.list?.(c.player)||[])[0]||'rapid',accent:['#f6ad32','#3adcf2','#9686ff','#ee5586','#63db8d'][i]}})}
   function seasonTrack(){
-    return Array.from({length:30},(_,i)=>{
-      let band=Math.floor(i/5),free=i%5===4?{type:'pack',pack:i<10?'gold':'admin:2x 81+ Rare Gold Players'}:
-        i%4===2?{type:'tokens',amount:2+band}:{type:'coins',amount:2500+band*1500};
-      let club=i===19?{type:'pack',pack:'admin:Future Stars Pack'}:
-        i%3===2?{type:'pack',pack:band<2?'gold':band<4?'admin:3x 83+':'admin:2x 84+'}:
-        {type:'coins',amount:5000+band*3000};
-      return {level:i+1,sp:(i+1)*100,free,club};
-    });
+    function reward(pattern,i){let r={...pattern[i%pattern.length]};if(r.type==='cosmetic')r.name+=' · '+(i+1);return r}
+    return Array.from({length:E.levels},(_,i)=>({level:i+1,sp:(i+1)*E.levelXp,
+      free:reward(E.freeRewards,i),club:reward(E.premiumRewards,i)}));
   }
   function redeemCode(input){
     let code=String(input||'').normalize('NFKC').trim().toUpperCase().replace(/[\s-]+/g,''),reward=globalThis.FC27_REWARD_CODES?.[code],s=get();
@@ -106897,14 +107105,26 @@ globalThis.UltimateTeam=(()=>{
     let sp=Number.isSafeInteger(reward.sp)&&reward.sp>0?reward.sp:0;s.coins+=coins;s.sp=(s.sp||0)+sp;if(reward.pack)s.packTokens[reward.pack]=(s.packTokens[reward.pack]||0)+1;
     if(!reward.repeatable)s.redeemedCodes.push(code);save();return {coins,sp,unlimitedCoins:reward.unlimitedCoins===true,setCoins:reward.setCoins,pack:reward.pack||null};
   }
-  function unlockPremium(){let s=get();if(s.premiumPassUnlocked)return true;if(!s.unlimitedCoins&&s.coins<10000)throw Error('Premium Pass costs 10,000 Coins');if(!s.unlimitedCoins)s.coins-=10000;s.premiumPassUnlocked=true;save();return true}
-  function claimSeason(level,club=false){let s=get(),row=seasonTrack().find(x=>x.level===level),key=level+(club?':club':':free');if(!row||s.sp<row.sp||s.seasonPassClaims.includes(key)||club&&!s.premiumPassUnlocked)return false;let reward=club?row.club:row.free;s.seasonPassClaims.push(key);if(reward.type==='coins')s.coins+=reward.amount;if(reward.type==='tokens')s.squadBattleTokens+=reward.amount;if(reward.type==='pack')s.packTokens[reward.pack]=(s.packTokens[reward.pack]||0)+1;if(reward.type==='promo'){let p=promoCatalog()[reward.index],c=baseCards.find(x=>x.playerId===p.playerId&&x.teamId===p.teamId);if(c)addCard(c)}save();return reward}
+  function unlockPremium(){let s=get();if(s.premiumPassUnlocked)return true;if(!s.unlimitedCoins&&s.coins<E.premiumCost)throw Error('Premium Pass costs '+E.premiumCost.toLocaleString()+' Coins');if(!s.unlimitedCoins)s.coins-=E.premiumCost;s.premiumPassUnlocked=true;save();return true}
+  function claimSeason(level,club=false,persist=true){let s=get(),row=seasonTrack().find(x=>x.level===level),key=level+(club?':club':':free');if(!row||s.sp<row.sp||s.seasonPassClaims.includes(key)||club&&!s.premiumPassUnlocked)return false;let reward=club?row.club:row.free;s.seasonPassClaims.push(key);if(reward.type==='coins')s.coins+=reward.amount;if(reward.type==='tokens')s.squadBattleTokens+=reward.amount;if(reward.type==='pack')s.packTokens[reward.pack]=(s.packTokens[reward.pack]||0)+1;if(reward.type==='cosmetic'&&!s.objectives.cosmetics.includes(reward.name))s.objectives.cosmetics.push(reward.name);if(persist)save();return reward}
   function claimAvailableSeason(){
     let s=get(),count=0;
-    for(let row of seasonTrack())for(let premium of [false,true])if(claimSeason(row.level,premium))count++;
+    for(let row of seasonTrack())for(let premium of [false,true])if(claimSeason(row.level,premium,false))count++;
+    if(count)save();
     return count;
   }
-  function awardMatch(score,difficulty='Semi-Pro'){let s=get(),gf=score[0],ga=score[1],win=gf>ga,draw=gf===ga,coins=(win?250:draw?150:100)+Math.min(4,gf)*20,sp=Math.round((win?100:draw?65:40)+(ga===0?25:0)+Math.min(4,gf)*10);coins=Math.round(coins*(1+.08*Math.max(0,difficulties.indexOf(difficulty))));s.coins+=coins;s.sp=(s.sp||0)+sp;save();return {coins,sp}}
+  function recordMatch(score){
+    let s=get(),[gf,ga]=score;
+    O.progress(s,'match');if(gf>ga)O.progress(s,'win');
+    if(ga===0)O.progress(s,'cleanSheet');
+    if(gf>ga&&ga===0)O.progress(s,'cleanWin');
+    if(gf>ga&&chemistry().total>=E.chemistryWinThreshold)O.progress(s,'chemWin');
+    if(gf>=3)O.progress(s,'threeGoals');
+  }
+  function awardMatch(score,difficulty='Semi-Pro'){let s=get(),gf=score[0],ga=score[1],win=gf>ga,draw=gf===ga,
+    m=E.matchCoins,x=E.matchXp,coins=(win?m.win:draw?m.draw:m.loss)+Math.min(m.maxGoals,gf)*m.goal,
+    sp=Math.round((win?x.win:draw?x.draw:x.loss)+(ga===0?x.cleanSheet:0)+Math.min(m.maxGoals,gf)*x.goal);
+    coins=Math.round(coins*(1+E.difficultyCoinStep*Math.max(0,difficulties.indexOf(difficulty))));s.coins+=coins;s.sp+=sp;recordMatch(score);save();return {coins,sp}}
   function adminGrantCoins(amount){let n=Math.floor(Number(amount));if(n<1||n>100000000)throw Error('Enter a positive coin amount');get().coins+=n;save();return n}
   function adminGrantSP(amount){let n=Math.floor(Number(amount));if(n<1||n>10000000)throw Error('Enter a positive SP amount');get().sp=(get().sp||0)+n;save();return n}
   function adminGrantPack(name,count){if(!adminPackCatalog.includes(name))throw Error('Unknown pack');let key='admin:'+name;if(!packs[key])packs[key]={name,cost:0,odds:[0,0,1]};let s=get();s.packTokens[key]=(s.packTokens[key]||0)+Math.max(1,Math.min(10,count|0));save();return key}
@@ -106916,6 +107136,7 @@ globalThis.UltimateTeam=(()=>{
     return /Thunderstruck|Storm Surge/i.test(pack.name)?0.28:/ultimate|jumbo rare|guarantee|promo|future stars|icon|elite/i.test(pack.name)?0.14:/mega|rare gold|85\+|84\+/i.test(pack.name)?0.085:/premium gold|gold|83\+|82\+/i.test(pack.name)?0.05:/silver|81\+|80\+/i.test(pack.name)?0.025:0.01;
   }
   function packOdds(type){
+    if(E.packs[type])return Object.fromEntries(['bronze','silver','gold','promo'].map((k,i)=>[k,O.odds(get(),type)[i]]));
     let p=packs[type];if(!p)return null;
     let floor=Math.max(p.minOverall||0,type==='elite'?85:0);
     let base=baseCards.filter(c=>c.overall>=floor);
@@ -106941,6 +107162,20 @@ globalThis.UltimateTeam=(()=>{
   }
   function openPack(type,random=Math.random,payment='wallet'){
     let s=get(),pack=packs[type];if(!pack)throw Error('Unknown pack');
+    if(E.packs[type]){
+      if(payment==='wallet'){buyPack(type);return openOwnedPack(type,random)}
+      if(s.inventory.length>=5000)throw Error('Club storage is full');
+      let weights=O.odds(s,type),roll=random(),index=0;
+      while(index<3&&roll>=weights[index]){roll-=weights[index];index++}
+      let candidates=index===3?promoCards:byTier[tiers[index]],positions=E.packs[type].positions;
+      if(positions){let focused=candidates.filter(c=>positions.includes(c.position));if(focused.length)candidates=focused}
+      if(!candidates.length)throw Error('No players available for this tier');
+      let c=candidates[Math.min(candidates.length-1,Math.floor(random()*candidates.length))];
+      if(payment==='wallet'){if(s.packTokens[type]>0)s.packTokens[type]--;else if(!s.unlimitedCoins){if(s.coins<pack.cost)throw Error('Not enough Coins');s.coins-=pack.cost}}
+      let duplicate=s.inventory.some(x=>pool.get(x.key)?.playerId===c.playerId),id=addCard(c);
+      s.objectives.pity[type]=index>=2?0:(s.objectives.pity[type]||0)+1;
+      save();return [{id,card:c,duplicate,promo:c.promo||null}];
+    }
     let pick=/Player Pick|Promo Pick/i.test(pack.name),count=pick?(+pack.name.match(/1 of (\d+)/i)?.[1]||3):(pack.count||5);
     if(s.inventory.length+(pick?1:count)>5000)throw Error('Club storage is full');
     let thunderOnly=/Thunderstruck Guarantee|Thunderstruck Player Pick/i.test(pack.name),fsOnly=/Future Stars Guarantee|Future Stars Player Pick/i.test(pack.name),promoOnly=/Guaranteed Promo|Promo Player Pick|Promo \+|85\+ Promo Pick|Icon\/Promo Bundle/.test(pack.name);
@@ -106979,7 +107214,19 @@ globalThis.UltimateTeam=(()=>{
     if(!p||!p.keys.includes(key))throw Error('Player pick is unavailable');
     let c=pool.get(key);addCard(c);s.pendingPicks=s.pendingPicks.filter(x=>x.id!==id);save();return c;
   }
-  function buyPack(type,currency='coins'){let p=packs[type];if(!p)throw Error('Unknown pack');let s=get();if(currency==='coins'){if(!s.unlimitedCoins){if(s.coins<p.cost)throw Error('Not enough Coins');s.coins-=p.cost}}else{let t=tokenPacks[type];if(!t||s.squadBattleTokens<t.tokens)throw Error('Not enough Squad Battle Tokens');s.squadBattleTokens-=t.tokens}s.packTokens[type]=(s.packTokens[type]||0)+1;save();return p}
+  function buyPack(type,currency='coins'){let p=packs[type];if(!p)throw Error('Unknown pack');let s=get(),offer=E.packs[type];
+    if(!offer)throw Error('This legacy pack is no longer sold');
+    if((s.objectives.stock[type]||0)>=E.dailyStock)throw Error('Stock sold out. Refresh the shop or return tomorrow.');
+    if(currency==='coins'){if(!s.unlimitedCoins){if(s.coins<p.cost)throw Error('Not enough Coins');s.coins-=p.cost}}
+    else{if(s.squadBattleTokens<offer.tokens)throw Error('Not enough Squad Battle Tokens');s.squadBattleTokens-=offer.tokens}
+    s.objectives.stock[type]=(s.objectives.stock[type]||0)+1;
+    s.packTokens[type]=(s.packTokens[type]||0)+1;O.progress(s,'shopBuy');save();return p}
+  function objectiveClaim(id){let r=O.claim(get(),id);if(r)save();return r}
+  function objectiveReroll(id){let r=O.reroll(get(),id);save();return r}
+  function refreshShop(){let cost=O.refreshStock(get());save();return cost}
+  function onObjectiveProgress(event,amount=1){let changed=O.progress(get(),event,amount);if(changed)save();return changed}
+  function equipCosmetic(name){let s=get();if(!s.objectives.cosmetics.includes(name))return false;s.objectives.equipped=name;save();return true}
+  function toggleFeedback(){let s=get();s.objectives.feedback=!s.objectives.feedback;save();return s.objectives.feedback}
   function openOwnedPack(type,random=Math.random){let s=get();if(!s.packTokens[type])throw Error('No unopened pack of this type');s.packTokens[type]--;try{return openPack(type,random,'token')}catch(e){s.packTokens[type]++;save();throw e}}
   function openTokenPack(id,random=Math.random){let pack=tokenPacks[id],s=get();if(!pack)throw Error('Unknown token store item');if(s.squadBattleTokens<pack.tokens)throw Error('Not enough Squad Battle Tokens');if(s.inventory.length>4995)throw Error('Club storage is full');s.squadBattleTokens-=pack.tokens;try{return openPack(pack.packType,random,'token')}catch(e){s.squadBattleTokens+=pack.tokens;save();throw e}}
   function assign(slot,id){
@@ -107058,8 +107305,9 @@ globalThis.UltimateTeam=(()=>{
     let multiplier=1+difficulties.indexOf(difficulty)*.12;
     let previous=s.points,goalDifference=Math.max(-3,Math.min(5,forGoals-against)),differenceBonus=goalDifference*8;
     let basePoints=Math.round(Math.max(20,(win?100:draw?60:30)+differenceBonus+Math.min(5,forGoals)*12+(clean?25:0))*multiplier),points=ranked?basePoints:0;
-    let coins=(win?350:draw?225:150)+Math.min(5,forGoals)*25;
-    s.points+=points;s.dailyPoints=(s.dailyPoints||0)+points;s.dailyMatches=(s.dailyMatches||0)+1;s.sp=(s.sp||0)+Math.max(25,Math.round(basePoints*.35));s.coins+=coins;s.played.push(id);if(ranked)s.matchesPlayed=Math.min(12,(s.matchesPlayed||0)+1);
+    let b=E.battle,coins=(win?b.winCoins:draw?b.drawCoins:b.lossCoins)+Math.min(b.maxGoals,forGoals)*b.goalCoins;
+    let sp=Math.max(b.minXp,Math.round(basePoints*b.xpFactor));
+    s.points+=points;s.dailyPoints=(s.dailyPoints||0)+points;s.dailyMatches=(s.dailyMatches||0)+1;s.sp+=sp;s.coins+=coins;s.played.push(id);recordMatch(score);if(ranked)s.matchesPlayed=Math.min(12,(s.matchesPlayed||0)+1);
     let rewards=[],rankRewards=[],tokensEarned=0;
     for(let r of SQUAD_BATTLES_RANKS)if(ranked&&r.minPoints>previous&&r.minPoints<=s.points&&!s.claimedRanks.includes(r.id)){
       s.claimedRanks.push(r.id);tokensEarned+=r.tokenReward;
@@ -107069,11 +107317,12 @@ globalThis.UltimateTeam=(()=>{
     s.squadBattleTokens+=tokensEarned;
     let newRank=rank();if(newRank.index>SQUAD_BATTLES_RANKS.findIndex(r=>r.id===s.highestRank))s.highestRank=newRank.id;
     if(ranked&&win&&clean){s.packTokens.bronze++;rewards.push('bronze pack · clean sheet')}
-    save();return {points,basePoints,coins,rewards,rankRewards,tokensEarned,matchesPlayed:s.matchesPlayed,rank:rank().name,ranked,unranked:!ranked,score:[...score]};
+    save();return {points,basePoints,coins,sp,rewards,rankRewards,tokensEarned,matchesPlayed:s.matchesPlayed,rank:rank().name,ranked,unranked:!ranked,score:[...score]};
   }
   function abandon(){session=null}
   function restore(doc){state=validate(doc);session=null;save();return state}
-  return {pool,tiers,packs,packOdds,adminPackCatalog,ranks:SQUAD_BATTLES_RANKS,SQUAD_BATTLES_RANKS,tokenPacks,difficulties,slots,formationData,benchRoles,managers,tier,leagueLabels,init,get,save,redeemCode,item,rank,previewRank,openPack,openOwnedPack,choosePick,buyPack,openTokenPack,assign,setFormation,setManager,chemistry,fitsPosition,buildSquad,deck,refresh,prepareBattle,finish,awardMatch,adminGrantCoins,adminGrantSP,adminGrantPack,unlockPremium,abandon,importCards,restore,rolloverDaily,claimDaily,nextResetAt,localDay,exportSave,importSave,switchAccount,seasonTrack,claimSeason,claimAvailableSeason,promoCatalog,
+  return {pool,tiers,packs,packOdds,adminPackCatalog,ranks:SQUAD_BATTLES_RANKS,SQUAD_BATTLES_RANKS,tokenPacks,difficulties,slots,formationData,benchRoles,managers,tier,leagueLabels,init,get,save,redeemCode,item,rank,previewRank,openPack,openOwnedPack,choosePick,buyPack,openTokenPack,assign,setFormation,setManager,chemistry,fitsPosition,buildSquad,deck,refresh,prepareBattle,finish,awardMatch,adminGrantCoins,adminGrantSP,adminGrantPack,unlockPremium,abandon,importCards,restore,rolloverDaily,claimDaily,nextResetAt,localDay,exportSave,importSave,switchAccount,seasonTrack,claimSeason,claimAvailableSeason,promoCatalog,objectiveClaim,objectiveReroll,refreshShop,onObjectiveProgress,
+    onObjectiveClaim:objectiveClaim,equipCosmetic,toggleFeedback,
     get importStatus(){return importStatus}};
 })();
 
@@ -107187,6 +107436,23 @@ globalThis.UltimateTeamUI=(()=>{
   let page='hub',selectedSlot=0,selectedOpponent='',difficulty='Semi-Pro',pulls=[],reveal=0,query='',tierFilter='all',offset=0,report=null,notice='',previewReturn='hub',duplicateOnly=false,battlesTab='scouting',rewardSelected='',allRewardsOpen=false,revealReturn='store';
   let callbacks={},padPrev=[],padNav=0,walkoutPending=null,dragSlot=null,squadView='details',builderPreset='highest',builderCap='all',compareKey='';
   const ut=()=>UltimateTeam.get();
+  const economy=globalThis.FC27_ECONOMY, objectives=globalThis.FC27Objectives;
+  function feedback(kind){
+    document.dispatchEvent(new CustomEvent('fc27:feedback',{detail:{kind}}));
+  }
+  let audioContext;
+  function playFeedback(){
+    if(!ut().objectives.feedback)return;
+    try{
+      navigator.vibrate?.(25);
+      let Audio=globalThis.AudioContext||globalThis.webkitAudioContext;if(!Audio)return;
+      audioContext??=new Audio();if(audioContext.state==='suspended')audioContext.resume().catch(()=>{});
+      let t=audioContext.currentTime,osc=audioContext.createOscillator(),gain=audioContext.createGain();
+      osc.type='sine';osc.frequency.setValueAtTime(440,t);osc.frequency.exponentialRampToValueAtTime(660,t+.09);
+      gain.gain.setValueAtTime(.035,t);gain.gain.exponentialRampToValueAtTime(.001,t+.14);
+      osc.connect(gain);gain.connect(audioContext.destination);osc.start(t);osc.stop(t+.15);
+    }catch{}
+  }
   const btn=(label,cmd,value='',cls='')=>'<button class="'+cls+'" data-ut="'+cmd+'" data-value="'+esc(value)+'">'+label+'</button>';
   function crest(c){
     let team=ROSTERS[c.teamIndex],entry=globalThis.CREST_INDEX?.[team.name]||Object.values(globalThis.CREST_INDEX||{}).find(x=>x.id===team.id);
@@ -107218,30 +107484,52 @@ globalThis.UltimateTeamUI=(()=>{
   }
   function nav(){
     return '<header class="ut-header"><div class="ut-brand">'+UltimateTeamIconRenderer.svg()+'<div><small>FC 27</small><b>Ultimate Team</b></div></div>'+
-      '<div class="ut-wallet">'+(ut().unlimitedCoins?'∞':ut().coins.toLocaleString())+' <small>COINS</small><span class="ut-token-wallet">◈ '+ut().squadBattleTokens+' <small>SB TOKENS</small></span><span>✦ '+(ut().sp||0)+' <small>SP</small></span></div>'+btn('Save','save-game')+btn('Account','account')+btn('Exit','exit')+'</header>'+
-      '<nav class="ut-nav">'+[['hub','Club'],['squad','Squad'],['store','Store'],['packs','Packs ('+Object.values(ut().packTokens).reduce((a,b)=>a+b,0)+')'],['tokens','Token Store'],['pass','Season Pass'],['codes','Code Redemption'],['battles','Squad Battles']].map(([p,n])=>btn(n,'nav',p,page===p?'selected':'')).join('')+'</nav>';
+      '<div class="ut-wallet">'+(ut().unlimitedCoins?'∞':ut().coins.toLocaleString())+' <small>COINS</small><span class="ut-token-wallet">◈ '+ut().squadBattleTokens+' <small>SB TOKENS</small></span><span>✦ '+(ut().sp||0)+' <small>XP</small></span><span>'+ (ut().premiumPassUnlocked?'PREMIUM':'FREE PASS')+'</span></div>'+btn('Save','save-game')+btn('Account','account')+btn('Exit','exit')+'</header>'+
+      '<nav class="ut-nav" aria-label="Ultimate Team navigation">'+[['hub','Club'],['squad','Squad'],['store','Store'],['packs','Packs ('+Object.values(ut().packTokens).reduce((a,b)=>a+b,0)+')'],['objectives','Objectives'+(claimableCount()?' · '+claimableCount():'')],['pass','Season Pass'],['codes','Code Redemption'],['battles','Squad Battles']].map(([p,n])=>btn(n,'nav',p,page===p?'selected':'')).join('')+'</nav>';
+  }
+  function claimableCount(){
+    let s=ut(),o=s.objectives;
+    return objectives.list(s).filter(t=>!o.claimed[t.id]&&(o.progress[t.id]||0)>=t.target).length;
+  }
+  function timeLeft(end){
+    let n=Math.max(0,Math.ceil((end-Date.now())/1000));
+    return Math.floor(n/86400)+'d '+String(Math.floor(n%86400/3600)).padStart(2,'0')+'h '+String(Math.floor(n%3600/60)).padStart(2,'0')+'m';
+  }
+  function objectivesPage(){
+    let s=ut(),o=s.objectives,cal=objectives.calendar(),tasks=objectives.list(s);
+    return '<section class="fc27-feature"><small>CLUB DIRECTIVES</small><h1>Objectives</h1><p>Play with purpose. Claim XP to advance your Season Pass.</p></section>'+
+      ['daily','weekly','milestone'].map(t=>'<section class="fc27-section"><div class="ut-title"><h2>'+t[0].toUpperCase()+t.slice(1)+'</h2><small>'+(t==='daily'?'Resets 00:00 UTC':t==='weekly'?'Resets Monday UTC':'Lifetime')+'</small></div><div class="fc27-grid">'+
+      tasks.filter(x=>x.tier===t).map(x=>{
+        let n=o.progress[x.id]||0,done=o.claimed[x.id],ready=n>=x.target;
+        let limit=economy.dailyRerolls+(s.premiumPassUnlocked?economy.premiumExtraRerolls:0);
+        return '<article class="fc27-objective"><small>'+t.toUpperCase()+'</small><h3>'+esc(x.title)+'</h3><p>'+esc(x.detail)+'</p><div class="fc27-meter"><i style="width:'+100*n/x.target+'%"></i></div><b>'+n+' / '+x.target+'</b><p>✦ '+x.xp+' XP · '+x.coins+' Coins'+(s.premiumPassUnlocked?' · +10% XP':'')+'</p>'+
+          (done?'<span class="fc27-claimed">✓ Claimed</span>':ready?btn('Claim reward','claim-objective',x.id,'primary'):'<button disabled>In progress</button>')+
+          (t==='daily'&&!done?(o.rerolls<limit?btn('Reroll · '+economy.dailyRerollCost+' Coins','reroll-objective',x.id):'<small>Daily rerolls used</small>'):'')+'</article>';
+      }).join('')+'</div></section>').join('');
   }
   function codePage(){return '<section class="ut-panel"><small>CLUB REWARDS</small><h1>Code Redemption</h1><p>Enter a game reward code to claim its benefits.</p><form id="ut-code-form"><label>Reward code <input id="ut-code-input" placeholder="Enter code" autocomplete="off" autocapitalize="characters" spellcheck="false" required></label> <button class="primary" type="submit">Redeem</button></form></section>'}
   function seasonPass(){
-    let rows=UltimateTeam.seasonTrack(),level=Math.min(30,Math.floor((ut().sp||0)/100));
+    let rows=UltimateTeam.seasonTrack(),level=Math.min(economy.levels,Math.floor((ut().sp||0)/economy.levelXp));
     function reward(r,club){
       let item=club?r.club:r.free,key=r.level+(club?':club':':free'),claimed=ut().seasonPassClaims.includes(key),
         available=ut().sp>=r.sp&&(!club||ut().premiumPassUnlocked);
       let label=item.type==='coins'?item.amount.toLocaleString()+' Coins':item.type==='tokens'?item.amount+' SB Tokens':
-        item.type==='pack'?(UltimateTeam.packs[item.pack]?.name||'Pack'):(UltimateTeam.promoCatalog()[item.index]?.name||'Promo');
+        item.type==='pack'?(UltimateTeam.packs[item.pack]?.name||'Pack'):item.type==='cosmetic'?item.name:'Reward';
       return '<article class="sp-tile '+(club?'premium':'free')+(r.level===Math.max(1,level)?' featured':'')+(claimed?' claimed':'')+'">'+
         '<small>'+(club?'PREMIUM':'BASIC')+'</small><span class="sp-reward">'+esc(label)+'</span>'+
         (claimed?'<b>✓ Claimed</b>':available?btn('Claim','claimpass'+(club?'club':''),r.level):'<button disabled>Locked</button>')+'</article>';
     }
-    return '<section class="ut-panel sp-screen"><small>SEASON PROGRESSION</small><h1>Season Pass</h1><p>✦ '+(ut().sp||0)+' SP · Level '+level+' / 30</p>'+
-      (!ut().premiumPassUnlocked?btn('Buy Premium Pass · 10,000 Coins','premium-buy','','primary'):'')+btn('Claim all available','claim-all-pass','','primary')+
-      '<div class="sp-progress"><i style="width:'+((ut().sp%100))+'%"></i></div><div class="sp-track">'+
+    return '<section class="ut-panel sp-screen fc27-pass"><small>SEASON PROGRESSION · ENDS IN <span data-season-clock>'+timeLeft(objectives.calendar().seasonEnd)+'</span></small><h1>Season Pass</h1><p>✦ '+(ut().sp||0)+' XP · Level '+level+' / '+economy.levels+'</p>'+
+      (!ut().premiumPassUnlocked?btn('Unlock Premium · '+economy.premiumCost.toLocaleString()+' Coins','premium-buy','','primary'):'<p>Premium active · +10% objective XP · extra daily reroll</p>')+btn('Claim all available','claim-all-pass','','primary')+
+      '<div class="sp-progress"><i style="width:'+(level>=economy.levels?100:ut().sp%economy.levelXp/economy.levelXp*100)+'%"></i></div><div class="sp-track">'+
       rows.map(r=>'<div class="sp-level"><b class="sp-level-label">LEVEL '+String(r.level).padStart(2,'0')+'</b><div class="sp-tiles">'+reward(r,false)+reward(r,true)+'</div></div>').join('')+'</div></section>';
   }
   function hub(){
-    return '<section class="ut-hero"><div><small>YOUR CLUB</small><h1>Ultimate Team</h1><p>Build your XI, open packs and earn rewards in Squad Battles.</p><div class="ut-actions">'+btn('Play Squad Battles','nav','battles','primary')+btn('Manage squad','nav','squad')+'</div></div><div class="ut-hero-mark">'+UltimateTeamIconRenderer.svg()+'</div></section>'+
+    return '<section class="ut-hero"><div><small>YOUR CLUB · '+esc(ut().objectives.equipped||'Club Crest')+'</small><h1>Ultimate Team</h1><p>Build your XI, open packs and earn rewards in Squad Battles.</p><div class="ut-actions">'+btn('Play Squad Battles','nav','battles','primary')+btn('Manage squad','nav','squad')+btn('Objectives','nav','objectives')+'</div></div><div class="ut-hero-mark">'+UltimateTeamIconRenderer.svg()+'</div></section>'+
       '<div class="ut-grid-two"><section class="ut-panel"><h2>Weekly rank</h2>'+rankBar()+'</section><section class="ut-panel"><h2>Club storage</h2><p>'+ut().inventory.length+' items · '+Object.values(ut().packTokens).reduce((a,b)=>a+b,0)+' reward packs</p>'+
-      '<div class="ut-actions">'+btn('Browse players','nav','club')+btn('Duplicate storage','duplicates')+btn('Export save','export')+btn('Import save','import')+'<input id="ut-import" type="file" accept=".json,application/json" hidden></div></section></div>';
+      '<div class="ut-actions">'+btn('Browse players','nav','club')+btn('Duplicate storage','duplicates')+btn('Export save','export')+btn('Import save','import')+'<input id="ut-import" type="file" accept=".json,application/json" hidden></div></section></div>'+
+      (ut().objectives.cosmetics.length?'<section class="ut-panel"><h2>Club titles</h2><div class="ut-actions">'+ut().objectives.cosmetics.map(n=>btn(esc(n)+(ut().objectives.equipped===n?' ✓':''),'equip-title',n)).join('')+'</div></section>':'')+
+      '<section class="ut-panel"><h2>Feedback</h2>'+btn('Sound &amp; haptics · '+(ut().objectives.feedback?'On':'Off'),'toggle-feedback')+'</section>';
   }
   function squad(){
     let s=ut(),chem=UltimateTeam.chemistry(),formation=UltimateTeam.formationData[s.formation]||UltimateTeam.formationData['4-2-3-1'],selected=UltimateTeam.item(s.squad[selectedSlot]),player=selected?.player||{},ratings=player.ratings||[],view=squadView,comp=compareKey?UltimateTeam.pool.get(compareKey):null;
@@ -107281,10 +107569,15 @@ globalThis.UltimateTeamUI=(()=>{
       Object.entries(odds).map(([tier,prob])=>'<div><dt>'+tier[0].toUpperCase()+tier.slice(1)+'</dt><dd>'+(prob*100).toFixed(2)+'%</dd></div>').join('')+'</dl></details>';
   }
   function store(){
-    return '<div class="ut-title"><div><small>COIN STORE</small><h2>Store · Buy Packs</h2></div></div><p>Purchased packs are added to your Packs inventory.</p>'+
-      '<div class="ut-pack-grid">'+Object.keys(UltimateTeam.packs).map(t=>{
-        let p=UltimateTeam.packs[t];return '<section class="ut-pack '+t+'"><div class="ut-pack-art">'+UltimateTeamIconRenderer.svg()+'</div><h3>'+p.name+'</h3><p>'+
-          (p.minOverall?p.count+' players · '+p.minOverall+'+ OVR guaranteed':(p.count||5)+' player items')+'</p><small>'+p.cost.toLocaleString()+' Coins</small>'+oddsDetails(t)+btn('Buy Pack','buy',t,'primary')+'</section>';
+    let s=ut(),o=s.objectives;
+    return '<section class="fc27-feature"><small>ROTATING COLLECTION</small><h1>Pack Store</h1><p>One player per pack. Odds adapt to your pity progress.</p></section>'+
+      '<div class="ut-title"><small>Stock resets 00:00 UTC · '+economy.dailyStock+' per pack</small>'+
+      btn('Refresh stock · '+objectives.stockPrice(s).toLocaleString()+' Coins','refresh-shop')+'</div><div class="fc27-grid">'+
+      Object.entries(economy.packs).map(([t,p])=>{
+        let left=Math.max(0,economy.dailyStock-(o.stock[t]||0)),miss=o.pity[t]||0;
+        return '<section class="ut-pack fc27-offer '+t+'"><div class="fc27-pack-mark" aria-hidden="true">◆</div><small>SCOUT COLLECTION · '+left+' LEFT</small><h3>'+esc(p.name)+'</h3><p>'+(p.positions?'Midfield-focused player pool':'All positions')+' · 1 player</p>'+
+          oddsDetails(t)+'<p>Gold weight bonus after '+economy.pityStep+' misses · '+miss+' current misses</p>'+
+          (left?btn(p.coins.toLocaleString()+' Coins','buy',t,'primary')+btn(p.tokens+' SB Tokens','buy-token',t):'<button disabled>Sold out</button>')+'</section>';
       }).join('')+'</div>';
   }
   function packsPage(){let pending=(ut().pendingPicks||[]).map(p=>'<section class="ut-pack"><h3>Unclaimed Player Pick</h3>'+btn('Choose player','resume-pick',p.id)+'</section>').join('');let entries=Object.entries(ut().packTokens).filter(([,n])=>n>0);return '<div class="ut-title"><div><small>UNOPENED ITEMS</small><h2>Packs</h2></div><b>'+entries.reduce((n,[,c])=>n+c,0)+' unopened</b></div><div class="ut-pack-grid">'+pending+entries.map(([k,n])=>'<section class="ut-pack"><h3>'+esc(UltimateTeam.packs[k]?.name||k)+'</h3><p>Owned · '+n+'</p>'+oddsDetails(k)+btn('Open Pack','open-owned',k,'primary')+'</section>').join('')+'</div>'+(entries.length?'':'<p>No unopened packs. Visit Store or Squad Battles rewards to get packs.</p>')}
@@ -107328,12 +107621,12 @@ globalThis.UltimateTeamUI=(()=>{
       (all?btn('Back to Store','nav',revealReturn,'primary'):btn('Reveal next','reveal','','primary')+btn('Reveal all','revealall'))+'</div>';
   }
   function results(){
-    return '<section class="ut-panel ut-results"><small>SQUAD BATTLES · FULL TIME'+(report.unranked?' · UNRANKED / CAP REACHED':'')+'</small><h2>'+report.score.join(' : ')+'</h2><p>'+(report.unranked?'0 Rank Pts · Base result '+report.basePoints+' pts (cap reached)':'+'+report.points+' Battle Points')+' · +'+report.coins+' coins'+(report.tokensEarned?' · ◈ '+report.tokensEarned+' Squad Battle Tokens':'')+'</p>'+
+    return '<section class="ut-panel ut-results"><small>SQUAD BATTLES · FULL TIME'+(report.unranked?' · UNRANKED / CAP REACHED':'')+'</small><h2>'+report.score.join(' : ')+'</h2><p>'+(report.unranked?'0 Rank Pts · Base result '+report.basePoints+' pts (cap reached)':'+'+report.points+' Battle Points')+' · +'+report.coins+' coins · +'+(report.sp||0)+' XP'+(report.tokensEarned?' · ◈ '+report.tokensEarned+' Squad Battle Tokens':'')+'</p>'+
       (report.rewards.length?'<p>Rank rewards · '+esc(report.rewards.join(', '))+'</p>':'')+rankBar()+btn('Continue','nav','battles','primary')+'</section>';
   }
   function render(focus=true){
     let root=$('ut-shell');root.hidden=false;
-    let content=page==='hub'?hub():page==='squad'?squad():page==='management'?management():page==='club'?club():page==='store'?store():page==='packs'?packsPage():page==='tokens'?tokenStore():page==='codes'?codePage():page==='pass'?seasonPass():page==='battles'?battles():page==='reveal'?revealPage():page==='results'?results():'';
+    let content=page==='hub'?hub():page==='squad'?squad():page==='management'?management():page==='club'?club():page==='store'||page==='tokens'?store():page==='packs'?packsPage():page==='objectives'?objectivesPage():page==='codes'?codePage():page==='pass'?seasonPass():page==='battles'?battles():page==='reveal'?revealPage():page==='results'?results():'';
     root.innerHTML='<div class="ut-wrap">'+nav()+(notice?'<div role="status" class="ut-notice">'+esc(notice)+'</div>':'')+content+'</div>';
     let codeForm=$('ut-code-form');if(codeForm)codeForm.addEventListener('submit',e=>{e.preventDefault();try{let r=UltimateTeam.redeemCode($('ut-code-input').value);notice=r.unlimitedCoins?'Unlimited Coins enabled':r.setCoins!==undefined?'Balance set to '+r.setCoins.toLocaleString()+' Coins':'Reward claimed'+(r.coins?' · '+r.coins+' Coins':'')+(r.sp?' · '+r.sp+' SP':'')+(r.pack?' · Pack added':'')}catch(err){notice=err.message}render(false)});
     if(focus&&!codeForm)root.focus({preventScroll:true});
@@ -107369,19 +107662,25 @@ globalThis.UltimateTeamUI=(()=>{
       if(cmd==='pack'){revealReturn=page;pulls=UltimateTeam.openPack(value);reveal=0;navigate('reveal');return}
       if(cmd==='buy'){UltimateTeam.buyPack(value,'coins');notice='Added to Packs!';page='packs'}
       if(cmd==='buy-token'){let p=UltimateTeam.tokenPacks[value];if(!p)throw Error('Unknown token pack');UltimateTeam.buyPack(p.packType,'tokens');notice='Added to Packs!';page='packs'}
+      if(cmd==='refresh-shop'){let cost=UltimateTeam.refreshShop();notice='Stock refreshed · '+cost.toLocaleString()+' Coins';page='store'}
+      if(cmd==='equip-title'){if(UltimateTeam.equipCosmetic(value))notice='Club title equipped'}
+      if(cmd==='toggle-feedback'){UltimateTeam.toggleFeedback();notice='Feedback preference saved'}
+      if(cmd==='claim-objective'){let r=UltimateTeam.onObjectiveClaim(value);if(!r)throw Error('Objective is not ready or already claimed');notice='Claimed · +'+r.xp+' XP · +'+r.coins+' Coins';page='objectives';feedback('objective-claim')}
+      if(cmd==='reroll-objective'){let r=UltimateTeam.objectiveReroll(value);notice='New daily objective · '+r.title;page='objectives'}
       if(cmd==='resume-pick'){let p=(ut().pendingPicks||[]).find(x=>x.id===value);if(!p)throw Error('Pick unavailable');pulls=[{pickId:p.id,choices:p.keys.map(k=>UltimateTeam.pool.get(k)),card:UltimateTeam.pool.get(p.keys[0])}];reveal=0;revealReturn='packs';navigate('reveal');return}
         if(cmd==='choose-pick'){let [id,key]=value.split('~'),c=UltimateTeam.choosePick(id,key);pulls=[{card:c}];reveal=1;walkoutPending=PackWalkout.qualifies(c)?c:null;navigate('reveal');return}
-        if(cmd==='open-owned'){revealReturn='packs';pulls=UltimateTeam.openOwnedPack(value);reveal=0;navigate('reveal');return}
+        if(cmd==='open-owned'){revealReturn='packs';pulls=UltimateTeam.openOwnedPack(value);reveal=0;feedback('pack-open');navigate('reveal');return}
       if(cmd==='tokenpack'){revealReturn='tokens';pulls=UltimateTeam.openTokenPack(value);reveal=0;navigate('reveal');return}
       if(cmd==='reveal'||cmd==='revealall'){
         let before=reveal;reveal=cmd==='reveal'?Math.min(pulls.length,reveal+1):pulls.length;
+        feedback('pack-reveal');
         walkoutPending=pulls.slice(before,reveal).find(p=>PackWalkout.qualifies(p.card))?.card||null;
       }
       if(cmd==='refresh'){UltimateTeam.refresh();selectedOpponent='';notice='Opponent deck refreshed'}
       if(cmd==='claim-daily'){let reward=UltimateTeam.claimDaily();notice=reward?'Previous day rewards claimed · '+reward.coins+' coins · '+reward.tokens+' Squad Battle Tokens':'No previous day rewards to claim'}
-      if(cmd==='claim-all-pass'){let n=UltimateTeam.claimAvailableSeason();notice=n?n+' rewards claimed and saved.':'No rewards available to claim.';page='pass'}
+      if(cmd==='claim-all-pass'){let n=UltimateTeam.claimAvailableSeason();notice=n?n+' rewards claimed and saved.':'No rewards available to claim.';page='pass';if(n)feedback('pass-claim')}
       if(cmd==='claimpass'||cmd==='claimpassclub'){if(!UltimateTeam.claimSeason(+value,cmd==='claimpassclub'))throw Error('Reach this Season Pass level before claiming');notice='Reward claimed and saved.';page='pass'}
-      if(cmd==='premium-buy'){UltimateTeam.unlockPremium();notice='Premium Pass unlocked for 10,000 Coins';page='pass'}
+      if(cmd==='premium-buy'){UltimateTeam.unlockPremium();notice='Premium Pass unlocked';page='pass';feedback('premium-unlock')}
       if(cmd==='battle'){let teams=UltimateTeam.prepareBattle(value,difficulty);close();callbacks.battle(teams,difficulty);return}
       if(cmd==='toggleview'){squadView=value;page='squad'}
       if(cmd==='build'){if(!UltimateTeam.buildSquad(builderPreset,builderCap))throw Error('Not enough eligible unique players to build this XI');selectedSlot=0;page='squad';notice='Squad built and saved'}
@@ -107397,7 +107696,12 @@ globalThis.UltimateTeamUI=(()=>{
   }
   function init(cb){
     callbacks=cb;
-    let autosaveLeft=180;if(typeof setInterval==='function')setInterval(()=>{let changed=UltimateTeam.rolloverDaily(),clock=$('ut-reset-countdown');if(clock)clock.textContent=resetCountdown();if(changed&&!$('ut-shell').hidden)render();if(AccountStore.isSignedIn()){autosaveLeft--;if(autosaveLeft<=0){AccountStore.autosave();autosaveLeft=180}let badge=$('autosave-status');if(badge)badge.textContent='Autosaved · '+autosaveLeft+'s'}},1000);
+    document.addEventListener?.('fc27:feedback',playFeedback);
+    let initial=objectives.calendar(),lastCalendar=[initial.daily,initial.weekly,initial.season].join('|'),autosaveLeft=180;if(typeof setInterval==='function')setInterval(()=>{let changed=UltimateTeam.rolloverDaily(),clock=$('ut-reset-countdown'),cal=objectives.calendar(),key=[cal.daily,cal.weekly,cal.season].join('|');
+      if(clock)clock.textContent=resetCountdown();
+      document.querySelectorAll('[data-season-clock]').forEach(el=>el.textContent=timeLeft(cal.seasonEnd));
+      if(key!==lastCalendar){lastCalendar=key;UltimateTeam.get();UltimateTeam.save();changed=true}
+      if(changed&&!$('ut-shell').hidden)render();if(AccountStore.isSignedIn()){autosaveLeft--;if(autosaveLeft<=0){AccountStore.autosave();autosaveLeft=180}let badge=$('autosave-status');if(badge)badge.textContent='Autosaved · '+autosaveLeft+'s'}},1000);
     UltimateTeamIconRenderer.canvas().catch(()=>{});
     let root=$('ut-shell');
     root.addEventListener('click',e=>{let b=e.target.closest('[data-ut]');if(b)click(b.dataset.ut,b.dataset.value,e.target)});

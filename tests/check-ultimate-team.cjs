@@ -1,7 +1,7 @@
 const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict');
 const p=require('node:path').resolve(__dirname,'..');
 let storage=new Map(),ctx=vm.createContext({console,localStorage:{getItem:k=>storage.get(k)||null,setItem:(k,v)=>storage.set(k,v)}});
-for(let f of ['rosters.js','likeness.js','playstyles.js','ut-core.js']){
+for(let f of ['rosters.js','likeness.js','playstyles.js','economy-config.js','objectives.js','ut-core.js']){
   // The catalog is available without rendering any badges.
   vm.runInContext(fs.readFileSync(p+'/'+f,'utf8'),ctx,{filename:f});
 }

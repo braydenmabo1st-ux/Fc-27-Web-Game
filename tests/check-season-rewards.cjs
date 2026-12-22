@@ -1,6 +1,6 @@
 const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict');
 let c=vm.createContext({console,localStorage:{getItem:()=>null,setItem:()=>{}}});
-for(let f of ['rosters.js','likeness.js','playstyles.js','ut-core.js','player-nations-fallback.js','player-nations.js','pack-walkout.js'])vm.runInContext(fs.readFileSync(__dirname+'/../'+f,'utf8'),c);
+for(let f of ['rosters.js','likeness.js','playstyles.js','economy-config.js','objectives.js','ut-core.js','player-nations-fallback.js','player-nations.js','pack-walkout.js'])vm.runInContext(fs.readFileSync(__dirname+'/../'+f,'utf8'),c);
 let ut=c.UltimateTeam,s=ut.get(),coins=s.coins;s.sp=300;
 assert.equal(ut.claimAvailableSeason(),3);
 assert(s.coins>coins);assert.equal(ut.claimAvailableSeason(),0);

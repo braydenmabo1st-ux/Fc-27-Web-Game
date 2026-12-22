@@ -1,6 +1,6 @@
 const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict'),path=require('node:path');
 let storage=new Map(),ctx=vm.createContext({console,localStorage:{getItem:k=>storage.get(k)||null,setItem:(k,v)=>storage.set(k,v)}});
-for(let f of ['rosters.js','likeness.js','playstyles.js','future-stars.js','ut-core.js'])vm.runInContext(fs.readFileSync(path.join(__dirname,'..',f),'utf8'),ctx,{filename:f});
+for(let f of ['rosters.js','likeness.js','playstyles.js','future-stars.js','economy-config.js','objectives.js','ut-core.js'])vm.runInContext(fs.readFileSync(path.join(__dirname,'..',f),'utf8'),ctx,{filename:f});
 let ut=ctx.UltimateTeam,s=ut.get(),stars=ctx.FUTURE_STARS_PLAYERS;
 assert.equal(stars.length,60);
 let guarantee='admin:Future Stars Guarantee Pack';
