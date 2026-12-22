@@ -342,6 +342,14 @@ for(let n=0;n<playable.length;n++){
       p.roster.number===expected.xi[i].number&&p.appearance===expected.xi[i].appearance),'Club kickoff '+club);
   }
 }
+// Switching must preserve the numeric player index used by physics and HUD.
+ctx.test.setTeams([14,35]);ctx.test.start(false);ctx.test.prime();
+let previous=S().controlled;
+pad={axes:[0,0],buttons:Array.from({length:17},()=>({pressed:false,value:0}))};
+press(0);
+assert(Number.isInteger(S().controlled)&&S().controlled!==previous,'Controller switch stores player ID');
+for(let i=0;i<90;i++){ctx.test.simulate(1/60);if(i%30===0)callbacks.shift()?.(16000+i*1000/60)}
+assert(S().active&&S().players[S().controlled],'Match continues after switching');
 // A triggered run must continue through tactical replanning and rendering.
 ctx.test.setTeams([14,35]);ctx.test.start(false);ctx.test.prime();
 ctx.test.modStart();ctx.test.modEnd();

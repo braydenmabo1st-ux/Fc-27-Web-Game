@@ -104151,7 +104151,7 @@ globalThis.AccountUI=(()=>{
     coopPlayer=q?q.id:-1;return q;
   }
   function switchPlayer(){let q=players.filter(p=>!p.sentOff&&p.team===0&&p.slot!==0&&p.id!==controlled&&(mode!=='coop'||p.id!==coopPlayer))
-    .sort((a,b)=>dist(a.p,[ball.p[0],ball.p[2]])-dist(b.p,[ball.p[0],ball.p[2]]))[0];if(q)controlled=q}
+    .sort((a,b)=>dist(a.p,[ball.p[0],ball.p[2]])-dist(b.p,[ball.p[0],ball.p[2]]))[0];if(q)controlled=q.id}
   function coopInput(){
     let x=(coopKeys.has('Numpad6')?1:0)-(coopKeys.has('Numpad4')?1:0);
     let z=(coopKeys.has('Numpad5')?1:0)-(coopKeys.has('Numpad8')?1:0);
@@ -104527,14 +104527,15 @@ globalThis.AccountUI=(()=>{
         if(Math.abs(turning)>1.1&&len(p.v)>1&&simTime>(p.nextTurnStyle||0)){
           PlayStyles.activate(p,'turn',simTime);p.nextTurnStyle=simTime+.8;
         }
-        let turnRate=(controlledDribble?13:strafeDribble?10:9)*PlayStyles.scale(p,'turn')*(jockey?PlayStyles.scale(p,'jockey'):1);
+        let turnRate=(controlledDribble?13:strafeDribble?10:sprint?6.8:9)*PlayStyles.scale(p,'turn')*(jockey?PlayStyles.scale(p,'jockey'):1);
         p.yaw+=clamp(turning,-dt*turnRate,dt*turnRate);
         if(p.tackle){
           let t=p.tackle;v=[Math.sin(t.yaw),Math.cos(t.yaw)];
           p.yaw=t.yaw;
           s=t.kind==='slide'?8*Math.max(.12,1-t.age/.8):4*Math.max(.1,1-t.age/.4);
         }
-        for(let k=0;k<2;k++)p.v[k]=mix(p.v[k],v[k]*s,Math.min(1,dt*10));
+        let response=controlledDribble?12:strafeDribble?11:sprint?6.5:9;
+        for(let k=0;k<2;k++)p.v[k]=mix(p.v[k],v[k]*s,1-Math.exp(-dt*response));
       }else{
         let d=dir(p.team);
         p.stamina=clamp(p.stamina+dt*(len(p.v)>6?-6:6),0,100);
