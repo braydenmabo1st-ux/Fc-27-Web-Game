@@ -38,7 +38,7 @@ let ctx=vm.createContext({document,localStorage:{getItem:k=>storage.get(k)||null
   requestAnimationFrame:f=>callbacks.push(f),setTimeout:()=>0,Event:class{}});
 for(let file of ['rosters.js','likeness.js','playstyle-icons.js','playstyle-popups.js','playstyles.js','engine.js','ball-visual.js','footballer-rig.js','tactics.js','players.js','showcase.js','squad.js','officiating.js','goalkeeper.js','player-details.js','player-hud.js','gamepad-input.js','ut-core.js','pack-walkout.js','ut-ui.js','game.js']){
   let src=fs.readFileSync(root+'/'+file,'utf8');
-  if(file==='game.js')src=src.replace("  // Initialize a visible stadium tableau behind the main menu.\n  PlayerShowcase.init();","  mode='kickoff';globalThis.test={modStart,modEnd,pollPad,simulate,start,show,replayView,isReplaying,startTackle,resolveTackle,foul,placeSetPiece,kick,renderPlayer,updateHud,get:()=>({state,paused,active,half,elapsed,teams:[...teams],focus,players,matchSquads,controlsReturn,ball,controlled,charge,charging,pendingShot,settings,referee,advantage,setPiece,goalPause,replayFrames,detailsOpen,subCounts,stats}),beginUT(){let op=UltimateTeam.deck()[0],vs=UltimateTeam.prepareBattle(op.id, 'Beginner' ),n=ROSTERS.length;ROSTERS.push(...vs);teams=[n,n+1];mode='ut';start(false)},setTeams:t=>teams=t,setControl:i=>controlled=i,prime:()=>{resetPositions(0);restart=0;pendingShot=null;clearCharge();modDown=false;keys.clear();setPiece=null;advantage=null;}};\n  PlayerShowcase.init();");
+  if(file==='game.js')src=src.replace("  // Initialize a visible stadium tableau behind the main menu.\n  PlayerShowcase.init();","  mode='kickoff';globalThis.test={modStart,modEnd,pollPad,simulate,start,show,replayView,isReplaying,startTackle,resolveTackle,foul,placeSetPiece,kick,renderPlayer,updateHud,get:()=>({state,paused,active,half,elapsed,teams:[...teams],focus,players,matchSquads,controlsReturn,ball,controlled,charge,charging,pendingShot,settings,referee,advantage,setPiece,goalPause,replayFrames,detailsOpen,subCounts,stats}),beginUT(){let op=UltimateTeam.deck()[0],vs=UltimateTeam.prepareBattle(op.id, 'Beginner' ),n=ROSTERS.length;ROSTERS.push(...vs);teams=[n,n+1];mode='ut';start(false)},setTeams:t=>teams=t,setControl:i=>controlled=i,prime:()=>{resetPositions(0);restart=0;pendingShot=null;clearCharge();lastActionAt=-Infinity;modDown=false;keys.clear();setPiece=null;advantage=null;}};\n  PlayerShowcase.init();");
   vm.runInContext(src,ctx,{filename:file,timeout:30000});
 }
 const assert=(v,m)=>{if(!v)throw Error(m)};
@@ -350,6 +350,14 @@ press(0);
 assert(Number.isInteger(S().controlled)&&S().controlled!==previous,'Controller switch stores player ID');
 for(let i=0;i<90;i++){ctx.test.simulate(1/60);if(i%30===0)callbacks.shift()?.(16000+i*1000/60)}
 assert(S().active&&S().players[S().controlled],'Match continues after switching');
+// Off-ball Cross must not charge a pass or change the controlled identity.
+ctx.test.setTeams([14,35]);ctx.test.start(false);ctx.test.prime();
+let offBallId=S().controlled;
+S().ball.owner=S().players.find(p=>p.team===1&&p.slot===9).id;
+pad={axes:[0,0],buttons:Array.from({length:17},()=>({pressed:false,value:0}))};
+press(0);
+assert(S().controlled===offBallId&&!S().charging&&S().ball.owner!==offBallId,'Off-ball Cross is safe');
+ticks(30);
 // A triggered run must continue through tactical replanning and rendering.
 ctx.test.setTeams([14,35]);ctx.test.start(false);ctx.test.prime();
 ctx.test.modStart();ctx.test.modEnd();

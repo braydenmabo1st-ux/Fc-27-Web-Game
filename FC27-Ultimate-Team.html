@@ -104137,7 +104137,7 @@ globalThis.AccountUI=(()=>{
       if(console.table)console.table(audit);
     }
     score=[0,0];stats=[{shots:0,passes:0,tackles:0,possession:0},{shots:0,passes:0,tackles:0,possession:0}];
-    elapsed=0;half=1;direction=1;simTime=0;matchTime=0;goalPause=0;goalTime=-100;netImpact=[1000,0,0];active=true;paused=false;clearCharge();pendingShot=null;modDown=false;
+    elapsed=0;half=1;direction=1;simTime=0;lastActionAt=-Infinity;matchTime=0;goalPause=0;goalTime=-100;netImpact=[1000,0,0];active=true;paused=false;clearCharge();pendingShot=null;modDown=false;
     referee=MatchOfficials.create();advantage=null;setPiece=null;refCallTime=0;contactTimes.clear();turf=[];MatchOfficials.clear();
     resetPositions();restart=1.1;announce('KICKOFF');show('match');
   }
@@ -104169,13 +104169,13 @@ globalThis.AccountUI=(()=>{
     if(!down){
       if(coopCharge?.source!==source)return;
       let c=coopCharge;coopCharge=null;let p=players[c.id];
-      if(active&&!paused&&p&&!p.sentOff&&p.id===coopPlayer)kick(p,c.type,Math.max(.12,c.power));
+      if(active&&!paused&&p&&!p.sentOff&&p.id===coopPlayer&&ball?.owner===p.id)kick(p,c.type,Math.max(.12,c.power));
       return;
     }
     if(mode!=='coop'||state!=='match'||!active||paused||restart>0||goalPause>0||coopCharge)return;
     let p=players[coopPlayer];if(!p||p.sentOff)return;
     if(ball.owner!==p.id){
-      if(type==='pass'){selectCoop();return}
+      if(type==='pass')return;
       if(type==='shot'||type==='lob')startTackle(type==='lob'?'slide':'stand',p);
       return;
     }
@@ -104356,14 +104356,17 @@ globalThis.AccountUI=(()=>{
     if(decision.foul)foul(p,q,decision);
     else if(ballNear){ball.owner=p.id;ball.lock=.45;ball.assist=null}
   }
+  let lastActionAt=-Infinity;
   function beginCharge(type,source){
     if(!active||paused||restart>0||goalPause>0||charging||pendingShot)return;
-    let p=players[controlled];if(!p)return;
+    if(simTime-lastActionAt<.2)return;
+    let p=players[controlled];if(!p||p.sentOff||!ball)return;
     if(ball.owner!==p.id){
       if(type==='shot'&&ball.owner===null&&ball.p[1]>.55&&dist(p.p,[ball.p[0],ball.p[2]])<1.4&&p.cool<=0){
         ball.owner=p.id;kick(p,'shot',.75,{volley:true});return;
       }
-      if(type==='pass')switchPlayer();
+      lastActionAt=simTime;
+      if(type==='pass')return;
       if(type==='lob')startTackle('slide');
       if(type==='shot')startTackle('stand');
       return;
@@ -104378,7 +104381,8 @@ globalThis.AccountUI=(()=>{
     if(!charging||source!==chargeSource)return;
     let type=chargeType,id=chargePlayer,power=Math.max(.12,charge),go=chargeGo,powerShot=chargePowerShot,chip=chargeChip,special=chargeSpecial;
     let p=players[controlled];clearCharge();
-    if(!active||paused||!p||p.id!==id)return;
+    if(!active||paused||!p||p.sentOff||p.id!==id||ball?.owner!==id)return;
+    lastActionAt=simTime;
     if(type==='shot'&&powerShot&&ball.owner===p.id){
       let wind=.22/PlayStyles.scale(p,'powerShot');
       p.action='windup';p.act=wind+.06;pendingShot={id:p.id,power,delay:wind};return;
@@ -104440,6 +104444,8 @@ globalThis.AccountUI=(()=>{
   function stepSimulation(dt){
     simTime+=dt;
     if(!active||paused)return;
+    if(charging&&ball?.owner!==chargePlayer)clearCharge();
+    if(coopCharge&&ball?.owner!==coopCharge.id)coopCharge=null;
     if(refCallTime>0){refCallTime-=dt;if(refCallTime<=0)MatchOfficials.clear()}
     if(advantage){
       if(ball.owner!==null&&players[ball.owner].team!==advantage.team){let a=advantage;MatchOfficials.whistle();placeSetPiece(a.team,a.spot)}
@@ -104896,6 +104902,7 @@ globalThis.AccountUI=(()=>{
     }).join('');
   }
   function show(s){
+    if(s!=='match'){clearCharge();coopCharge=null;modDown=false;modUsed=false}
     if(detailsOpen)closeDetails();
     state=s;focus=0;
     $('details-chip').hidden=!detailAvailable();
