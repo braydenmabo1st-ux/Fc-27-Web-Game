@@ -34,7 +34,7 @@ globalThis.UltimateTeamUI=(()=>{
   }
   function card(c,actions=''){
     if(!c)return '<div class="ut-empty">Empty slot</div>';
-    return '<article class="ut-card '+CardArt.classes(c)+(CardArt.theme(c)==='future-stars'?' future-stars-card'+(c.overall>=88?' fs-high':''):'')+'">'+(CardArt.theme(c)==='future-stars'?'<em class="future-stars-tag">FUTURE STARS</em>':'')+'<div class="ut-card-top"><b>'+c.overall+'</b><span>'+esc(c.position)+'</span>'+crest(c)+'</div>'+portrait(c)+
+    return '<article class="ut-card '+CardArt.classes(c)+(CardArt.theme(c)==='future-stars'?' future-stars-card'+(c.overall>=88?' fs-high':''):'')+'">'+(CardArt.theme(c)==='future-stars'?'<em class="future-stars-tag">FUTURE STARS</em>':CardArt.theme(c)==='thunderstruck'?'<em class="storm-tag">THUNDERSTRUCK</em>':'')+'<div class="ut-card-top"><b>'+c.overall+'</b><span>'+esc(c.position)+'</span>'+crest(c)+'</div>'+portrait(c)+
       '<strong class="ut-card-name">'+esc(c.player.shirtName||c.player.name)+'</strong><small>'+esc(UltimateTeam.leagueLabels[c.league])+' · '+esc(ROSTERS[c.teamIndex].id)+'</small>'+
       '<div class="ut-card-styles">'+PlayStyles.list(c.player).slice(0,4).map(n=>PlayStyles.badge(n,PlayStyles.isPlus(c.player,n))).join('')+'</div>'+actions+'</article>';
   }

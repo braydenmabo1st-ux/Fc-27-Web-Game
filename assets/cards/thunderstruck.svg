@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 340">
+<defs>
+<linearGradient id="rim" x2=".8" y2="1"><stop stop-color="#fff3b0"/><stop offset=".24" stop-color="#76501b"/><stop offset=".48" stop-color="#fff0a1"/><stop offset=".7" stop-color="#ac7029"/><stop offset="1" stop-color="#eccc75"/></linearGradient>
+<radialGradient id="storm"><stop stop-color="#85521b"/><stop offset=".45" stop-color="#30251d"/><stop offset="1" stop-color="#101017"/></radialGradient>
+<filter id="glow"><feGaussianBlur stdDeviation="3"/></filter>
+<clipPath id="shield"><path d="M12 42 Q53 36 94 12 Q108 27 120 7 Q132 27 146 12 Q190 36 228 42 L224 287 Q220 311 120 332 Q20 311 16 287Z"/></clipPath>
+</defs>
+<g clip-path="url(#shield)">
+<path fill="url(#storm)" d="M0 0h240v340H0z"/>
+<path fill="#56402b" d="m24 201 103-128 72 98-112 38z"/>
+<path fill="#211c1a" d="m24 201 103-128-40 136 112-38-72-98z"/>
+<g fill="none" stroke="#ffbc47" stroke-width="4" filter="url(#glow)"><path d="m31 40 27 42-13 23 39 22-12 34 25 21M206 34l-27 54 13 19-32 35 24 15-18 46"/></g>
+<g fill="none" stroke="#ffe6a0" stroke-width="1.5"><path d="m31 40 27 42-13 23 39 22-12 34 25 21M206 34l-27 54 13 19-32 35 24 15-18 46M58 82l22-7 11 14m88-1-18-8-9 12"/></g>
+<path fill="#151218" fill-opacity=".82" d="M0 220h240v120H0z"/>
+<path stroke="#c99947" d="M12 220h216"/>
+</g>
+<path fill="none" stroke="url(#rim)" stroke-width="5" d="M12 42 Q53 36 94 12 Q108 27 120 7 Q132 27 146 12 Q190 36 228 42 L224 287 Q220 311 120 332 Q20 311 16 287Z"/>
+</svg>

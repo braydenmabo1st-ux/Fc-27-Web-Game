@@ -4,7 +4,7 @@ globalThis.UltimateTeam=(()=>{
   const leagueLabels=Object.fromEntries(Object.entries(leagues).map(([a,b])=>[b,a]));
   const tiers=['bronze','silver','gold'];
   const packs={bronze:{name:'Bronze Pack',cost:750,odds:[.9,.1,0]},silver:{name:'Silver Pack',cost:2500,odds:[0,.88,.12]},gold:{name:'Gold Pack',cost:5000,odds:[0,0,1]},players:{name:'Players Pack',cost:1400,odds:[.25,.45,.3]},elite:{name:'Elite Upgrade Pack',cost:2400,odds:[0,0,1]}};
-  const adminPackCatalog=['Bronze Pack','Premium Bronze Pack','Silver Pack','Premium Silver Pack','Gold Pack','Premium Gold Pack','Rare Gold Pack','Mega Pack','Rare Mega Pack','Jumbo Rare Players Pack','Ultimate Pack','2x 81+ Rare Gold Players','3x 80+','5x 81+','2x 82+','3x 83+','2x 84+','3x 84+','2x 85+','3x 85+','86+ Double Upgrade','87+ Single Guarantee','88+ Guarantee','1 of 3 80+ Player Pick','1 of 3 82+ Player Pick','1 of 4 84+ Player Pick','1 of 3 Promo Player Pick','Solaris Surge Pack','Neon Derby Pack','Midnight Architects Pack','Guaranteed Promo Pack','Promo + 2x 84+ Combo Pack','Icon / Hero Foundation Pack','Squad Battles Elite Rewards Pack','Future Stars Pack','Future Stars Guarantee Pack','1 of 3 Future Stars Player Pick'];
+  const adminPackCatalog=['Bronze Pack','Premium Bronze Pack','Silver Pack','Premium Silver Pack','Gold Pack','Premium Gold Pack','Rare Gold Pack','Mega Pack','Rare Mega Pack','Jumbo Rare Players Pack','Ultimate Pack','2x 81+ Rare Gold Players','3x 80+','5x 81+','2x 82+','3x 83+','2x 84+','3x 84+','2x 85+','3x 85+','86+ Double Upgrade','87+ Single Guarantee','88+ Guarantee','1 of 3 80+ Player Pick','1 of 3 82+ Player Pick','1 of 4 84+ Player Pick','1 of 3 Promo Player Pick','Solaris Surge Pack','Neon Derby Pack','Midnight Architects Pack','Guaranteed Promo Pack','Promo + 2x 84+ Combo Pack','Icon / Hero Foundation Pack','Squad Battles Elite Rewards Pack','Future Stars Pack','Future Stars Guarantee Pack','1 of 3 Future Stars Player Pick','Thunderstruck Pack','Thunderstruck Guarantee Pack','1 of 3 Thunderstruck Player Pick','Storm Surge Mega Pack','Future Stars + Thunderstruck Dual Pack','87+ Triple Upgrade','1 of 4 85+ Promo Pick','Ultimate Icon/Promo Bundle'];
   for(let name of adminPackCatalog){let k='admin:'+name,m=name.match(/^(\d+)x\s*(\d+)\+/i),single=name.match(/^(\d+)\+\s/),pick=name.match(/^1 of (\d+) (\d+)\+/i),count=m?+m[1]:pick?+pick[1]:single?1:/Jumbo Rare/.test(name)?24:/Ultimate Pack/.test(name)?30:/Mega/.test(name)?18:5,floor=m?+m[2]:pick?+pick[2]:single?+single[1]:0;if(!packs[k])packs[k]={name,cost:0,odds:[0,0,1],count,minOverall:floor}}
   const SQUAD_BATTLES_RANKS=[
     {id:'bronze_3',label:'Bronze 3',minPoints:0,crestVariant:'bronze-3',packRewards:[{type:'bronze',count:1}],tokenReward:1},
@@ -49,7 +49,7 @@ globalThis.UltimateTeam=(()=>{
   const slots=formationData['4-2-3-1'].roles;
   const benchRoles=['GK','CB','CM','ST','LB','RW','CF'];
   const tokenPacks={bronze:{label:'Bronze Pack',tokens:1,packType:'bronze',detail:'Five Bronze items with a Silver chance'},silver:{label:'Silver Pack',tokens:2,packType:'silver',detail:'Five Silver items with a Gold chance'},players:{label:'Players Pack',tokens:3,packType:'players',detail:'Five mixed-tier player items'},gold:{label:'Gold Pack',tokens:4,packType:'gold',detail:'Five Gold items'},elite:{label:'Elite Upgrade Pack',tokens:6,packType:'elite',detail:'Five Gold items · guaranteed 85+ OVR pool'}};
-  const priceRows=[
+  const priceRows=[['Thunderstruck Pack',150000,42],['Thunderstruck Guarantee Pack',280000,70],['1 of 3 Thunderstruck Player Pick',360000,85],['Storm Surge Mega Pack',195000,52],['Future Stars + Thunderstruck Dual Pack',310000,76],['87+ Triple Upgrade',240000,60],['1 of 4 85+ Promo Pick',210000,55],['Ultimate Icon/Promo Bundle',420000,100],
     ['Premium Bronze Pack',1250,2,12],['Premium Silver Pack',3750,3,12],['Premium Gold Pack',7500,5,12],['Rare Gold Pack',15000,7,12],['Mega Pack',35000,14,18],['Rare Mega Pack',55000,20,18],['Jumbo Rare Players Pack',100000,32,24],['Ultimate Pack',300000,75,30],
     ['2x 81+ Rare Gold Players',18000,8],['3x 80+',15000,7],['5x 81+',30000,12],['2x 82+',22000,10],['3x 83+',35000,14],['2x 84+',65000,22],['3x 84+',85000,26],['2x 85+',95000,28],['3x 85+',125000,35],['86+ Double Upgrade',150000,40],['87+ Single Guarantee',160000,42],['88+ Guarantee',220000,55],
     ['1 of 3 80+ Player Pick',18000,8],['1 of 3 82+ Player Pick',28000,12],['1 of 4 84+ Player Pick',95000,28],['1 of 3 Promo Player Pick',180000,48],
@@ -66,6 +66,7 @@ globalThis.UltimateTeam=(()=>{
   // Store-wide 10% discount. Token prices use whole tokens.
   for(let p of Object.values(packs))p.cost=Math.max(1,Math.round(p.cost*.9));
   for(let p of Object.values(tokenPacks))p.tokens=Math.max(1,Math.round(p.tokens*.9));
+  for(let [name,cost,tokens] of priceRows.slice(0,8)){let key="admin:"+name;packs[key].cost=cost;tokenPacks[key].tokens=tokens}
   const managers=[
     {id:'mgr:england',name:'Premier League Manager',league:'premier_league',nation:'England'},
     {id:'mgr:spain',name:'LaLiga Manager',league:'laliga',nation:'Spain'},
@@ -92,9 +93,9 @@ globalThis.UltimateTeam=(()=>{
   const promoTeam={id:'FS',name:'Future Stars',league:'International',utVirtual:true,color:'#7255db',primaryColor:'#7255db',secondaryColor:'#17132b',dark:'#7255db',trim:'#b8ebff',short:'#17132b',formation:'4-2-3-1',shape:ROSTERS[0].shape,players:[]};
   const promoTeamIndex=ROSTERS.length;
   ROSTERS.push(promoTeam);
-  const promoCards=(globalThis.FUTURE_STARS_PLAYERS||[]).map((fs,index)=>{
+  const makePromoCards=(dataset,setName,prefix)=>dataset.map((fs,index)=>{
     let n=normalizeName(fs.name),matches=baseCards.filter(c=>normalizeName(c.player.name)===n);
-    let metadata=globalThis.FC27_PROMO_METADATA?.[index];
+    let metadata=prefix==='future-stars'?globalThis.FC27_PROMO_METADATA?.[index]:null;
     if(metadata?.name!==fs.name)metadata=null;
     if(!matches.length&&metadata)matches=baseCards.filter(c=>Number(c.player.eaId)===metadata.eaId);
     if(!matches.length)matches=baseCards.filter(c=>n.startsWith(normalizeName(c.player.name)+' ')&&normalizeName(c.player.name).includes(' '));
@@ -103,20 +104,21 @@ globalThis.UltimateTeam=(()=>{
     let player=base?.player;
     if(!player){
       let stat=fs.stats||{pac:fs.overall,sho:fs.overall,pas:fs.overall,dri:fs.overall,def:fs.overall,phy:fs.overall};
-      player={id:'fs-player-'+index,eaId:metadata?.eaId,name:fs.name,shirtName:fs.name.split(' ').at(-1),pos:fs.position,overall:fs.overall,number:0,
+      player={id:prefix+'-player-'+index,eaId:metadata?.eaId,name:fs.name,shirtName:fs.name.split(' ').at(-1),pos:fs.position,overall:fs.overall,number:0,
         heightCm:metadata?.heightCm||undefined,nation:metadata?.nation||'',club:metadata?.club||'',
         appearance:{source:'unverified placeholder',skinToneHex:'#b98d70',hairColorHex:'#39281e',hairStyle:'short_textured',facialHair:'none'},
         ratings:Object.fromEntries(Object.entries(stat).map(([k,v])=>[k.toUpperCase(),v]))};
       PlayStyles.setStyles(player,fs.playstyles||[],[]);
       promoTeam.players.push(player);
     }
-    let playerId=base?.playerId||player.id,teamId=base?.teamId||'FS',key='future-stars|'+index;
+    let playerId=base?.playerId||player.id,teamId=base?.teamId||'FS',key=prefix+'|'+index;
     let boosted={...player,pos:fs.position,overall:fs.overall,ratings:fs.stats?{...player.ratings,...Object.fromEntries(Object.entries(fs.stats).map(([k,v])=>[k.toUpperCase(),v]))}:player.ratings};
     PlayStyles.setStyles(boosted,(fs.playstyles||[]).slice(1),(fs.playstyles||[]).slice(0,1));
-    let promo={set:'Future Stars',index,name:fs.name,overall:fs.overall,position:fs.position,stats:fs.stats,playstyles:fs.playstyles,statsSource:fs.statsSource||'provided'};
-    let card=Object.freeze({key,league:base?.league||'international',teamId,teamIndex:base?.teamIndex??promoTeamIndex,playerId,player:boosted,nation:base?.nation||metadata?.nation||'',overall:fs.overall,position:fs.position,tier:'gold',promo});
+    let promo={set:setName,index,name:fs.name,overall:fs.overall,position:fs.position,stats:fs.stats,playstyles:fs.playstyles,statsSource:fs.statsSource||'provided'};
+    let card=Object.freeze({key,league:base?.league||'international',teamId,teamIndex:base?.teamIndex??promoTeamIndex,playerId,player:boosted,nation:base?.nation||metadata?.nation||'',overall:fs.overall,position:fs.position,tier:'gold',rarity:prefix,isPromo:true,tracker:fs.tracker,promo});
     pool.set(key,card);return card;
   });
+  const promoCards=[...makePromoCards(globalThis.FUTURE_STARS_PLAYERS||[],'Future Stars','future-stars'),...makePromoCards(globalThis.THUNDERSTRUCK_PLAYERS||[],'Thunderstruck','thunderstruck')];
   if(promoTeam.players.length&&typeof LikenessLibrary!=='undefined'){
     LikenessLibrary.bind([promoTeam]);
     for(let c of promoCards)if(c.teamIndex===promoTeamIndex){
@@ -231,26 +233,30 @@ globalThis.UltimateTeam=(()=>{
   function addCard(c,promo=null){let s=get();if(s.inventory.length>=5000)throw Error('Club storage is full');let id='i'+(++s.serial);s.inventory.push({id,key:c.key,...(promo?{promo}: {})});return id}
   function openPack(type,random=Math.random,payment='wallet'){
     let s=get(),pack=packs[type];if(!pack)throw Error('Unknown pack');
-    let pick=/Player Pick/i.test(pack.name),count=pick?(+pack.name.match(/1 of (\d+)/i)?.[1]||3):(pack.count||5);
+    let pick=/Player Pick|Promo Pick/i.test(pack.name),count=pick?(+pack.name.match(/1 of (\d+)/i)?.[1]||3):(pack.count||5);
     if(s.inventory.length+(pick?1:count)>5000)throw Error('Club storage is full');
-    let fsOnly=/Future Stars Guarantee|Future Stars Player Pick/i.test(pack.name),promoOnly=/Guaranteed Promo|Promo Player Pick|Promo \+/.test(pack.name);
+    let thunderOnly=/Thunderstruck Guarantee|Thunderstruck Player Pick/i.test(pack.name),fsOnly=/Future Stars Guarantee|Future Stars Player Pick/i.test(pack.name),promoOnly=/Guaranteed Promo|Promo Player Pick|Promo \+|85\+ Promo Pick|Icon\/Promo Bundle/.test(pack.name);
     let floor=Math.max(pack.minOverall||0,type==='elite'?85:0);
     if(/86\+ Double/.test(pack.name)){floor=86;count=2}
-    if(/Future Stars Guarantee/i.test(pack.name))count=1;
+    if(/Future Stars Guarantee|Thunderstruck Guarantee/i.test(pack.name))count=1;
     let base=baseCards.filter(c=>c.overall>=floor),stars=promoCards.filter(c=>c.overall>=floor);
-    if(!base.length||((fsOnly||promoOnly)&&!stars.length))throw Error('No players meet the pack guarantee');
+    if(thunderOnly)stars=stars.filter(c=>c.rarity==='thunderstruck');
+    else if(fsOnly)stars=stars.filter(c=>c.rarity==='future-stars');
+    if(!base.length||((fsOnly||thunderOnly||promoOnly)&&!stars.length))throw Error('No players meet the pack guarantee');
     if(payment==='wallet'){if(s.packTokens[type]>0)s.packTokens[type]--;else if(s.coins>=pack.cost)s.coins-=pack.cost;else throw Error('Not enough coins')}
     let choose=a=>a[Math.min(a.length-1,Math.floor(random()*a.length))];
-    let grade=/ultimate|jumbo rare|guarantee|promo|future stars|icon|elite/i.test(pack.name)?0.14:/mega|rare gold|85\+|84\+/i.test(pack.name)?0.085:/premium gold|gold|83\+|82\+/i.test(pack.name)?0.05:/silver|81\+|80\+/i.test(pack.name)?0.025:0.01;
+    let grade=/Thunderstruck|Storm Surge/i.test(pack.name)?0.28:/ultimate|jumbo rare|guarantee|promo|future stars|icon|elite/i.test(pack.name)?0.14:/mega|rare gold|85\+|84\+/i.test(pack.name)?0.085:/premium gold|gold|83\+|82\+/i.test(pack.name)?0.05:/silver|81\+|80\+/i.test(pack.name)?0.025:0.01;
+    
     if(pick){
-      let keys=[],options=fsOnly||promoOnly?stars:base;
+      let keys=[],options=fsOnly||thunderOnly||promoOnly?stars:base;
       while(keys.length<count&&keys.length<options.length){let c=choose(options);if(!keys.includes(c.key))keys.push(c.key);else {let remaining=options.filter(x=>!keys.includes(x.key));keys.push(choose(remaining).key)}}
       let id='pick-'+Date.now()+'-'+s.serial;s.pendingPicks??=[];s.pendingPicks.push({id,keys});save();return [{pickId:id,choices:keys.map(k=>pool.get(k)),card:pool.get(keys[0])}];
     }
     let pulls=[];
     for(let i=0;i<count;i++){
-      let force=(fsOnly&&i===0)||(promoOnly&&i===0),c;
-      if(force||random()<grade)c=choose(stars);
+      let force=(fsOnly&&i===0)||(thunderOnly&&i===0)||(promoOnly&&i===0),c;
+      if(pack.name.startsWith('Future Stars + Thunderstruck')&&i<2)c=choose(stars.filter(x=>x.rarity===(i?'thunderstruck':'future-stars')));
+      else if(force||random()<grade)c=choose(stars);
       else{
         let roll=random(),t=roll<pack.odds[0]?'bronze':roll<pack.odds[0]+pack.odds[1]?'silver':'gold';
         let candidates=base.filter(x=>x.tier===t);c=choose(candidates.length?candidates:base);

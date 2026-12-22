@@ -288,6 +288,12 @@ body:not(.playing) .panel.home{width:min(790px,94vw)}.home .mode-options{display
 .sp-screen .sp-tile.premium small{color:#cbb3ff}
 .sp-screen .sp-progress{margin:16px 0}
 
+/* Thunderstruck cards */
+.card--thunderstruck{--card-art:url("./assets/cards/thunderstruck.svg");--rim:#e6b85b;--ink:#fff1ce;position:relative;color:#fff1ce!important;background:linear-gradient(145deg,#211a18,#49321c 50%,#111118)!important;border:2px solid #d7a64e!important;box-shadow:0 0 17px #e5a13c66;overflow:hidden}
+.ut-card.card--thunderstruck{background-image:url("./assets/cards/thunderstruck.svg")!important;background-size:100% 100%!important}
+.storm-tag{display:block;color:#ffdb87;font-size:9px;letter-spacing:1.3px;text-align:center}
+.pack-walkout--storm{background:radial-gradient(ellipse at center,#a86a29,#241a13 38%,#09090f 75%)!important}
+
 </style></head>
 <body><button class="account-open" data-account-open>Account</button><span id="autosave-status" class="autosave-status">Guest save · local</span><div id="ut-shell" tabindex="-1" aria-label="Ultimate Team" hidden></div><canvas id="pitch" aria-label="Live 3D soccer stadium"></canvas>
 <div id="vignette"></div><div id="brand"><b>FC<span>27</span></b><small>ULTIMATE TEAM / CLUB</small></div>
@@ -103319,6 +103325,106 @@ if(globalThis.FUTBIN_FUTURE_STARS){
 }
 
 </script><script>
+// Card face attributes supplied for this promo. PlayStyles are gameplay presets.
+globalThis.THUNDERSTRUCK_PLAYERS=`
+95|Ronaldo|ST|95 95 80 95 44 77
+94|Mia Hamm|ST|93 94 87 93 55 82
+94|Garrincha|RW|91 89 93 96 42 71
+92|Lamine Yamal Nasraoui Ebana|RW|90 87 90 95 43 72
+92|George Best|RW|93 90 85 93 60 73
+92|Caroline Seger|CM|83 84 92 88 86 86
+92|Vitinha|CM|84 85 91 93 82 82
+92|Oliver Kahn|GK|94 87 72 96 60 90
+92|Carlos Alberto Torres|RB|90 65 83 85 90 87
+92|Homare Sawa|CM|85 88 93 92 85 77
+92|Roberto Baggio|CAM|86 88 91 92 40 67
+92|Zlatan Ibrahimović|ST|87 94 83 91 50 90
+91|Harry Kane|ST|83 95 86 87 52 86
+91|Alessandro Nesta|CB|84 46 72 75 93 88
+91|Sócrates|CAM|86 89 90 92 50 84
+90|Caroline Graham Hansen|RW|89 88 89 91 50 77
+91|Claudia Pina Medina|LW|93 92 87 94 47 75
+91|Roberto Rivellino|CAM|88 90 92 94 47 73
+91|Emilio Butragueño Santos|ST|94 91 80 93 42 68
+91|Gabriel Magalhães|CB|81 46 70 75 93 88
+90|Frenkie de Jong|CM|82 81 91 90 85 86
+90|Vinícius Júnior|LW|94 87 81 93 32 72
+90|Bruno Fernandes|CAM|82 87 94 87 76 83
+90|Mariona Caldentey|LW|82 88 91 91 80 78
+90|Gabriel Batistuta|ST|87 93 75 83 39 82
+90|Kenan Yıldız|CAM|91 87 85 90 66 77
+90|Pavel Nedvěd|LM|88 87 89 90 55 78
+90|Giorgio Chiellini|CB|81 57 65 66 94 91
+90|Eric Cantona|ST|87 90 88 91 51 89
+89|Estêvão Willian Almeida|RM|96 84 84 92 43 68
+90|Virgil van Dijk|CB|80 62 78 78 91 90
+90|Laurent Blanc|CB|82 77 80 83 92 88
+90|Mohamed Salah|RM|90 87 86 90 48 78
+90|Philipp Lahm|RB|85 70 86 84 90 81
+89|Nico Schlotterbeck|CB|84 63 80 78 89 86
+89|Warren Zaïre-Emery|RB|85 75 83 84 87 90
+89|Dunga|CDM|80 79 84 83 89 87
+89|Abdukodir Khusanov|CB|90 45 71 75 88 88
+88|Julián Alvarez|ST|88 88 84 89 60 80
+88|Álvaro Fernández Carreras|LB|92 75 84 87 82 88
+89|Selma Bacha|LM|91 77 88 86 85 85
+89|Enzo Fernández|CDM|83 83 89 87 81 84
+89|Bum Kun Cha|ST|93 90 80 87 41 85
+88|Roger Ibañez da Silva|CB|88 54 70 74 86 87
+88|Elena Julve Pérez|RW|91 84 85 88 41 63
+87|Caroline Weir|CAM|83 85 87 88 71 74
+88|Malik Tillman|CAM|83 88 88 89 76 85
+88|Kessya Bussy|LW|92 85 83 90 49 65
+87|Jhon Durán|ST|90 88 78 87 43 91
+88|Julián Quiñones|ST|92 87 78 88 41 86
+88|Clara Mateo|ST|90 88 84 88 60 80
+88|Lena Oberdorf|CDM|80 68 82 80 88 88
+87|Reece James|RB|82 79 85 81 87 87
+88|Rayan Cherki|CAM|83 83 88 92 43 71
+87|Christian Pulisic|ST|88 86 84 86 52 75
+87|Micky van de Ven|CB|91 65 70 80 85 86
+87|Fiamma Benítez Ianuzzi|CAM|88 83 87 87 75 81
+86|Curtis Jones|CM|82 82 86 85 83 82
+86|Kevin Schade|LM|94 82 80 85 40 80
+86|Janou Levels|LB|88 75 84 85 84 76
+86|Moussa Diaby|LM|95 81 80 87 50 63
+87|Alphonso Davies|LB|95 73 84 87 80 82
+87|João Félix Sequeira|ST|86 87 84 86 50 76
+87|Isco|CAM|82 84 89 90 65 67
+87|Khéphren Thuram|CM|83 80 84 85 87 88
+87|Domenico Berardi|RW|86 87 88 88 42 83
+87|Leroy Sané|LM|91 86 85 90 36 73
+87|Adam Wharton|CDM|77 73 88 86 86 83
+87|Alexis Claude-Maurice|CAM|87 84 83 91 75 76
+87|Jordan Teze|RB|85 64 80 82 85 87
+87|Maximiliano Araújo|LM|91 81 84 87 75 82
+87|Nico Williams|LW|95 83 82 89 41 70
+87|David Alaba|CB|81 75 86 83 88 84
+87|Thomas Lemar|CM|85 85 87 88 80 76
+87|Kerolin Nicoli Israel Ferraz|CAM|88 83 85 88 45 82
+86|Manuel Neuer|GK|86 85 90 84 42 87
+86|Gabriel Silva Vieira|LW|96 83 81 85 34 72
+86|Ronald Araújo|CB|85 60 70 70 86 87
+86|Jean-Mattéo Bahoya|LM|90 83 79 87 56 70
+86|Mario Götze|CM|80 83 87 88 76 83
+86|Jonathan Ikoné|RW|90 80 81 87 46 77
+86|Thierry Rendall Correia|RB|93 62 80 86 84 84
+86|Julien Duranville|RM|92 81 83 90 40 67
+86|Orbelín Pineda|CAM|86 81 84 87 81 75
+86|Ruben Kluivert|CB|86 45 75 80 85 88
+86|Nestory Irankunda|RM|95 83 82 84 50 83
+86|Noa Lang|LM|88 83 85 89 57 78
+85|Georginio Rutter|ST|83 83 84 87 70 80
+85|Isaak Touré|CB|82 45 66 71 85 87
+85|Alberto Moleiro González|LM|89 83 82 87 55 75
+`.trim().split('\n').map(line=>{
+  const [ovr,name,position,values]=line.split('|');
+  const keys=position==='GK'?['div','han','kic','ref','spd','pos']:['pac','sho','pas','dri','def','phy'];
+  const playstyles=['CB','RB','LB','CDM'].includes(position)?['intercept']:position==='GK'?['far_reach']:['CM','CAM'].includes(position)?['incisive_pass']:['finesse_shot'];
+  return {name,position,overall:+ovr,stats:Object.fromEntries(values.split(' ').map((v,i)=>[keys[i],+v])),playstyles,rarity:'thunderstruck',tracker:{set:'Thunderstruck',upgradeStatus:'snapshot'}};
+});
+
+</script><script>
 // FC27 community dataset, 2026-10-11. Unique exact normalized name matches.
 globalThis.FC27_PROMO_METADATA={"0":{"name":"Victoria López Serrano Felix","eaId":271446,"nation":"Spain","club":"FC Barcelona","heightCm":160},"1":{"name":"Rayan Vítor Simplício Rocha","eaId":83494,"nation":"Brazil","club":"AFC Bournemouth","heightCm":185},"2":{"name":"Rio Ngumoha","eaId":80376,"nation":"England","club":"Liverpool","heightCm":170},"3":{"name":"Marc Pubill Pagès","eaId":266039,"nation":"Spain","club":"Atlético de Madrid","heightCm":190},"4":{"name":"Kobbie Mainoo","eaId":269136,"nation":"England","club":"Man Utd","heightCm":181},"5":{"name":"Myles Lewis-Skelly","eaId":278773,"nation":"England","club":"Arsenal","heightCm":178},"6":{"name":"Mika Godts","eaId":258378,"nation":"Belgium","club":"Paris SG","heightCm":176},"8":{"name":"Franco Mastantuono","eaId":279173,"nation":"Argentina","club":"Fiorentina","heightCm":177},"9":{"name":"Jacobo Ramón Naveros","eaId":70966,"nation":"Spain","club":"Como 1907","heightCm":196},"10":{"name":"Gilberto Mora","eaId":79399,"nation":"Mexico","club":"Club Tijuana","heightCm":168},"11":{"name":"Yoan Bonny","eaId":259565,"nation":"Ivory Coast","club":"Lombardia FC","heightCm":189},"12":{"name":"Nathaniel Brown","eaId":269701,"nation":"Germany","club":"FC Bayern München","heightCm":180},"14":{"name":"Tom Bischof","eaId":263765,"nation":"Germany","club":"FC Bayern München","heightCm":176},"15":{"name":"Lewis Hall","eaId":266127,"nation":"England","club":"Newcastle Utd","heightCm":179},"16":{"name":"Lily Yohannes","eaId":277951,"nation":"United States","club":"OL","heightCm":174},"19":{"name":"Nicolò Tresoldi","eaId":266895,"nation":"Germany","club":"Club Brugge","heightCm":183},"20":{"name":"Julian Hall","eaId":278174,"nation":"United States","club":"Red Bulls","heightCm":175},"21":{"name":"Carlos Espí Escrihuela","eaId":70967,"nation":"Spain","club":"Real Madrid","heightCm":194},"22":{"name":"Jon Martín Vicente","eaId":277225,"nation":"Spain","club":"Real Sociedad","heightCm":185},"23":{"name":"Laura Blindkilde Brown","eaId":265317,"nation":"England","club":"Manchester City","heightCm":162},"24":{"name":"Josh King","eaId":70786,"nation":"England","club":"Fulham","heightCm":173},"25":{"name":"Robin Risser","eaId":271918,"nation":"France","club":"RC Lens","heightCm":193},"27":{"name":"Cora Zicai","eaId":265057,"nation":"Germany","club":"VfL Wolfsburg","heightCm":175},"29":{"name":"Johan Manzambi","eaId":276694,"nation":"Switzerland","club":"Aston Villa","heightCm":183},"30":{"name":"Peio Canales Urtasun","eaId":75263,"nation":"Spain","club":"Athletic Club","heightCm":175},"31":{"name":"Jorrel Hato","eaId":272978,"nation":"Netherlands","club":"Chelsea","heightCm":null},"32":{"name":"Finn Jeltsch","eaId":278780,"nation":"Germany","club":"VfB Stuttgart","heightCm":187},"33":{"name":"Merveille Kanjinga","eaId":77050,"nation":"DR Congo","club":"Paris SG","heightCm":180},"34":{"name":"Julio César Enciso","eaId":255434,"nation":"Paraguay","club":"Ipswich","heightCm":173},"35":{"name":"Wieke Kaptein","eaId":276285,"nation":"Netherlands","club":"Chelsea","heightCm":173},"36":{"name":"Claire Hutton","eaId":279699,"nation":"United States","club":"Bay FC","heightCm":168},"37":{"name":"Fernando López González","eaId":75628,"nation":"Spain","club":"Wolves","heightCm":188},"38":{"name":"Will Lankshear","eaId":75272,"nation":"England","club":"Middlesbrough","heightCm":189},"39":{"name":"Othmane Maamma","eaId":279078,"nation":"Morocco","club":"Watford","heightCm":180},"40":{"name":"Divine Mukasa","eaId":81539,"nation":"England","club":"West Ham","heightCm":180},"43":{"name":"Ousmane Diabate","eaId":84016,"nation":"Guinea","club":"Gençlerbirliği","heightCm":183},"44":{"name":"Arda Okan Kurtulan","eaId":269237,"nation":"Albania","club":"Göztepe","heightCm":183},"45":{"name":"Brajan Gruda","eaId":272612,"nation":"Germany","club":"RB Leipzig","heightCm":178},"48":{"name":"Milton Delgado","eaId":72006,"nation":"Argentina","club":"Boca Juniors","heightCm":166},"49":{"name":"Mathias de Amorim","eaId":277811,"nation":"Portugal","club":"FC Famalicão","heightCm":174},"50":{"name":"Gilberto Dambi Batista","eaId":276442,"nation":"Guinea Bissau","club":"Moreirense FC","heightCm":187},"52":{"name":"Niko Tsakiris","eaId":266518,"nation":"United States","club":"SJ Earthquakes","heightCm":178},"55":{"name":"Tate Johnson","eaId":77035,"nation":"United States","club":"Whitecaps FC","heightCm":170},"56":{"name":"Pietra Tordin","eaId":76334,"nation":"United States","club":"Portland Timbers","heightCm":167},"57":{"name":"Kat Rader","eaId":83034,"nation":"United States","club":"Houston Dynamo","heightCm":170},"58":{"name":"Mimi Van Zanten","eaId":83029,"nation":"Jamaica","club":"San Diego Wave","heightCm":165},"59":{"name":"Riley Jackson","eaId":277633,"nation":"United States","club":"NC Courage","heightCm":172}};
 
@@ -103347,7 +103453,7 @@ globalThis.UltimateTeam=(()=>{
   const leagueLabels=Object.fromEntries(Object.entries(leagues).map(([a,b])=>[b,a]));
   const tiers=['bronze','silver','gold'];
   const packs={bronze:{name:'Bronze Pack',cost:750,odds:[.9,.1,0]},silver:{name:'Silver Pack',cost:2500,odds:[0,.88,.12]},gold:{name:'Gold Pack',cost:5000,odds:[0,0,1]},players:{name:'Players Pack',cost:1400,odds:[.25,.45,.3]},elite:{name:'Elite Upgrade Pack',cost:2400,odds:[0,0,1]}};
-  const adminPackCatalog=['Bronze Pack','Premium Bronze Pack','Silver Pack','Premium Silver Pack','Gold Pack','Premium Gold Pack','Rare Gold Pack','Mega Pack','Rare Mega Pack','Jumbo Rare Players Pack','Ultimate Pack','2x 81+ Rare Gold Players','3x 80+','5x 81+','2x 82+','3x 83+','2x 84+','3x 84+','2x 85+','3x 85+','86+ Double Upgrade','87+ Single Guarantee','88+ Guarantee','1 of 3 80+ Player Pick','1 of 3 82+ Player Pick','1 of 4 84+ Player Pick','1 of 3 Promo Player Pick','Solaris Surge Pack','Neon Derby Pack','Midnight Architects Pack','Guaranteed Promo Pack','Promo + 2x 84+ Combo Pack','Icon / Hero Foundation Pack','Squad Battles Elite Rewards Pack','Future Stars Pack','Future Stars Guarantee Pack','1 of 3 Future Stars Player Pick'];
+  const adminPackCatalog=['Bronze Pack','Premium Bronze Pack','Silver Pack','Premium Silver Pack','Gold Pack','Premium Gold Pack','Rare Gold Pack','Mega Pack','Rare Mega Pack','Jumbo Rare Players Pack','Ultimate Pack','2x 81+ Rare Gold Players','3x 80+','5x 81+','2x 82+','3x 83+','2x 84+','3x 84+','2x 85+','3x 85+','86+ Double Upgrade','87+ Single Guarantee','88+ Guarantee','1 of 3 80+ Player Pick','1 of 3 82+ Player Pick','1 of 4 84+ Player Pick','1 of 3 Promo Player Pick','Solaris Surge Pack','Neon Derby Pack','Midnight Architects Pack','Guaranteed Promo Pack','Promo + 2x 84+ Combo Pack','Icon / Hero Foundation Pack','Squad Battles Elite Rewards Pack','Future Stars Pack','Future Stars Guarantee Pack','1 of 3 Future Stars Player Pick','Thunderstruck Pack','Thunderstruck Guarantee Pack','1 of 3 Thunderstruck Player Pick','Storm Surge Mega Pack','Future Stars + Thunderstruck Dual Pack','87+ Triple Upgrade','1 of 4 85+ Promo Pick','Ultimate Icon/Promo Bundle'];
   for(let name of adminPackCatalog){let k='admin:'+name,m=name.match(/^(\d+)x\s*(\d+)\+/i),single=name.match(/^(\d+)\+\s/),pick=name.match(/^1 of (\d+) (\d+)\+/i),count=m?+m[1]:pick?+pick[1]:single?1:/Jumbo Rare/.test(name)?24:/Ultimate Pack/.test(name)?30:/Mega/.test(name)?18:5,floor=m?+m[2]:pick?+pick[2]:single?+single[1]:0;if(!packs[k])packs[k]={name,cost:0,odds:[0,0,1],count,minOverall:floor}}
   const SQUAD_BATTLES_RANKS=[
     {id:'bronze_3',label:'Bronze 3',minPoints:0,crestVariant:'bronze-3',packRewards:[{type:'bronze',count:1}],tokenReward:1},
@@ -103392,7 +103498,7 @@ globalThis.UltimateTeam=(()=>{
   const slots=formationData['4-2-3-1'].roles;
   const benchRoles=['GK','CB','CM','ST','LB','RW','CF'];
   const tokenPacks={bronze:{label:'Bronze Pack',tokens:1,packType:'bronze',detail:'Five Bronze items with a Silver chance'},silver:{label:'Silver Pack',tokens:2,packType:'silver',detail:'Five Silver items with a Gold chance'},players:{label:'Players Pack',tokens:3,packType:'players',detail:'Five mixed-tier player items'},gold:{label:'Gold Pack',tokens:4,packType:'gold',detail:'Five Gold items'},elite:{label:'Elite Upgrade Pack',tokens:6,packType:'elite',detail:'Five Gold items · guaranteed 85+ OVR pool'}};
-  const priceRows=[
+  const priceRows=[['Thunderstruck Pack',150000,42],['Thunderstruck Guarantee Pack',280000,70],['1 of 3 Thunderstruck Player Pick',360000,85],['Storm Surge Mega Pack',195000,52],['Future Stars + Thunderstruck Dual Pack',310000,76],['87+ Triple Upgrade',240000,60],['1 of 4 85+ Promo Pick',210000,55],['Ultimate Icon/Promo Bundle',420000,100],
     ['Premium Bronze Pack',1250,2,12],['Premium Silver Pack',3750,3,12],['Premium Gold Pack',7500,5,12],['Rare Gold Pack',15000,7,12],['Mega Pack',35000,14,18],['Rare Mega Pack',55000,20,18],['Jumbo Rare Players Pack',100000,32,24],['Ultimate Pack',300000,75,30],
     ['2x 81+ Rare Gold Players',18000,8],['3x 80+',15000,7],['5x 81+',30000,12],['2x 82+',22000,10],['3x 83+',35000,14],['2x 84+',65000,22],['3x 84+',85000,26],['2x 85+',95000,28],['3x 85+',125000,35],['86+ Double Upgrade',150000,40],['87+ Single Guarantee',160000,42],['88+ Guarantee',220000,55],
     ['1 of 3 80+ Player Pick',18000,8],['1 of 3 82+ Player Pick',28000,12],['1 of 4 84+ Player Pick',95000,28],['1 of 3 Promo Player Pick',180000,48],
@@ -103409,6 +103515,7 @@ globalThis.UltimateTeam=(()=>{
   // Store-wide 10% discount. Token prices use whole tokens.
   for(let p of Object.values(packs))p.cost=Math.max(1,Math.round(p.cost*.9));
   for(let p of Object.values(tokenPacks))p.tokens=Math.max(1,Math.round(p.tokens*.9));
+  for(let [name,cost,tokens] of priceRows.slice(0,8)){let key="admin:"+name;packs[key].cost=cost;tokenPacks[key].tokens=tokens}
   const managers=[
     {id:'mgr:england',name:'Premier League Manager',league:'premier_league',nation:'England'},
     {id:'mgr:spain',name:'LaLiga Manager',league:'laliga',nation:'Spain'},
@@ -103435,9 +103542,9 @@ globalThis.UltimateTeam=(()=>{
   const promoTeam={id:'FS',name:'Future Stars',league:'International',utVirtual:true,color:'#7255db',primaryColor:'#7255db',secondaryColor:'#17132b',dark:'#7255db',trim:'#b8ebff',short:'#17132b',formation:'4-2-3-1',shape:ROSTERS[0].shape,players:[]};
   const promoTeamIndex=ROSTERS.length;
   ROSTERS.push(promoTeam);
-  const promoCards=(globalThis.FUTURE_STARS_PLAYERS||[]).map((fs,index)=>{
+  const makePromoCards=(dataset,setName,prefix)=>dataset.map((fs,index)=>{
     let n=normalizeName(fs.name),matches=baseCards.filter(c=>normalizeName(c.player.name)===n);
-    let metadata=globalThis.FC27_PROMO_METADATA?.[index];
+    let metadata=prefix==='future-stars'?globalThis.FC27_PROMO_METADATA?.[index]:null;
     if(metadata?.name!==fs.name)metadata=null;
     if(!matches.length&&metadata)matches=baseCards.filter(c=>Number(c.player.eaId)===metadata.eaId);
     if(!matches.length)matches=baseCards.filter(c=>n.startsWith(normalizeName(c.player.name)+' ')&&normalizeName(c.player.name).includes(' '));
@@ -103446,20 +103553,21 @@ globalThis.UltimateTeam=(()=>{
     let player=base?.player;
     if(!player){
       let stat=fs.stats||{pac:fs.overall,sho:fs.overall,pas:fs.overall,dri:fs.overall,def:fs.overall,phy:fs.overall};
-      player={id:'fs-player-'+index,eaId:metadata?.eaId,name:fs.name,shirtName:fs.name.split(' ').at(-1),pos:fs.position,overall:fs.overall,number:0,
+      player={id:prefix+'-player-'+index,eaId:metadata?.eaId,name:fs.name,shirtName:fs.name.split(' ').at(-1),pos:fs.position,overall:fs.overall,number:0,
         heightCm:metadata?.heightCm||undefined,nation:metadata?.nation||'',club:metadata?.club||'',
         appearance:{source:'unverified placeholder',skinToneHex:'#b98d70',hairColorHex:'#39281e',hairStyle:'short_textured',facialHair:'none'},
         ratings:Object.fromEntries(Object.entries(stat).map(([k,v])=>[k.toUpperCase(),v]))};
       PlayStyles.setStyles(player,fs.playstyles||[],[]);
       promoTeam.players.push(player);
     }
-    let playerId=base?.playerId||player.id,teamId=base?.teamId||'FS',key='future-stars|'+index;
+    let playerId=base?.playerId||player.id,teamId=base?.teamId||'FS',key=prefix+'|'+index;
     let boosted={...player,pos:fs.position,overall:fs.overall,ratings:fs.stats?{...player.ratings,...Object.fromEntries(Object.entries(fs.stats).map(([k,v])=>[k.toUpperCase(),v]))}:player.ratings};
     PlayStyles.setStyles(boosted,(fs.playstyles||[]).slice(1),(fs.playstyles||[]).slice(0,1));
-    let promo={set:'Future Stars',index,name:fs.name,overall:fs.overall,position:fs.position,stats:fs.stats,playstyles:fs.playstyles,statsSource:fs.statsSource||'provided'};
-    let card=Object.freeze({key,league:base?.league||'international',teamId,teamIndex:base?.teamIndex??promoTeamIndex,playerId,player:boosted,nation:base?.nation||metadata?.nation||'',overall:fs.overall,position:fs.position,tier:'gold',promo});
+    let promo={set:setName,index,name:fs.name,overall:fs.overall,position:fs.position,stats:fs.stats,playstyles:fs.playstyles,statsSource:fs.statsSource||'provided'};
+    let card=Object.freeze({key,league:base?.league||'international',teamId,teamIndex:base?.teamIndex??promoTeamIndex,playerId,player:boosted,nation:base?.nation||metadata?.nation||'',overall:fs.overall,position:fs.position,tier:'gold',rarity:prefix,isPromo:true,tracker:fs.tracker,promo});
     pool.set(key,card);return card;
   });
+  const promoCards=[...makePromoCards(globalThis.FUTURE_STARS_PLAYERS||[],'Future Stars','future-stars'),...makePromoCards(globalThis.THUNDERSTRUCK_PLAYERS||[],'Thunderstruck','thunderstruck')];
   if(promoTeam.players.length&&typeof LikenessLibrary!=='undefined'){
     LikenessLibrary.bind([promoTeam]);
     for(let c of promoCards)if(c.teamIndex===promoTeamIndex){
@@ -103574,26 +103682,30 @@ globalThis.UltimateTeam=(()=>{
   function addCard(c,promo=null){let s=get();if(s.inventory.length>=5000)throw Error('Club storage is full');let id='i'+(++s.serial);s.inventory.push({id,key:c.key,...(promo?{promo}: {})});return id}
   function openPack(type,random=Math.random,payment='wallet'){
     let s=get(),pack=packs[type];if(!pack)throw Error('Unknown pack');
-    let pick=/Player Pick/i.test(pack.name),count=pick?(+pack.name.match(/1 of (\d+)/i)?.[1]||3):(pack.count||5);
+    let pick=/Player Pick|Promo Pick/i.test(pack.name),count=pick?(+pack.name.match(/1 of (\d+)/i)?.[1]||3):(pack.count||5);
     if(s.inventory.length+(pick?1:count)>5000)throw Error('Club storage is full');
-    let fsOnly=/Future Stars Guarantee|Future Stars Player Pick/i.test(pack.name),promoOnly=/Guaranteed Promo|Promo Player Pick|Promo \+/.test(pack.name);
+    let thunderOnly=/Thunderstruck Guarantee|Thunderstruck Player Pick/i.test(pack.name),fsOnly=/Future Stars Guarantee|Future Stars Player Pick/i.test(pack.name),promoOnly=/Guaranteed Promo|Promo Player Pick|Promo \+|85\+ Promo Pick|Icon\/Promo Bundle/.test(pack.name);
     let floor=Math.max(pack.minOverall||0,type==='elite'?85:0);
     if(/86\+ Double/.test(pack.name)){floor=86;count=2}
-    if(/Future Stars Guarantee/i.test(pack.name))count=1;
+    if(/Future Stars Guarantee|Thunderstruck Guarantee/i.test(pack.name))count=1;
     let base=baseCards.filter(c=>c.overall>=floor),stars=promoCards.filter(c=>c.overall>=floor);
-    if(!base.length||((fsOnly||promoOnly)&&!stars.length))throw Error('No players meet the pack guarantee');
+    if(thunderOnly)stars=stars.filter(c=>c.rarity==='thunderstruck');
+    else if(fsOnly)stars=stars.filter(c=>c.rarity==='future-stars');
+    if(!base.length||((fsOnly||thunderOnly||promoOnly)&&!stars.length))throw Error('No players meet the pack guarantee');
     if(payment==='wallet'){if(s.packTokens[type]>0)s.packTokens[type]--;else if(s.coins>=pack.cost)s.coins-=pack.cost;else throw Error('Not enough coins')}
     let choose=a=>a[Math.min(a.length-1,Math.floor(random()*a.length))];
-    let grade=/ultimate|jumbo rare|guarantee|promo|future stars|icon|elite/i.test(pack.name)?0.14:/mega|rare gold|85\+|84\+/i.test(pack.name)?0.085:/premium gold|gold|83\+|82\+/i.test(pack.name)?0.05:/silver|81\+|80\+/i.test(pack.name)?0.025:0.01;
+    let grade=/Thunderstruck|Storm Surge/i.test(pack.name)?0.28:/ultimate|jumbo rare|guarantee|promo|future stars|icon|elite/i.test(pack.name)?0.14:/mega|rare gold|85\+|84\+/i.test(pack.name)?0.085:/premium gold|gold|83\+|82\+/i.test(pack.name)?0.05:/silver|81\+|80\+/i.test(pack.name)?0.025:0.01;
+    
     if(pick){
-      let keys=[],options=fsOnly||promoOnly?stars:base;
+      let keys=[],options=fsOnly||thunderOnly||promoOnly?stars:base;
       while(keys.length<count&&keys.length<options.length){let c=choose(options);if(!keys.includes(c.key))keys.push(c.key);else {let remaining=options.filter(x=>!keys.includes(x.key));keys.push(choose(remaining).key)}}
       let id='pick-'+Date.now()+'-'+s.serial;s.pendingPicks??=[];s.pendingPicks.push({id,keys});save();return [{pickId:id,choices:keys.map(k=>pool.get(k)),card:pool.get(keys[0])}];
     }
     let pulls=[];
     for(let i=0;i<count;i++){
-      let force=(fsOnly&&i===0)||(promoOnly&&i===0),c;
-      if(force||random()<grade)c=choose(stars);
+      let force=(fsOnly&&i===0)||(thunderOnly&&i===0)||(promoOnly&&i===0),c;
+      if(pack.name.startsWith('Future Stars + Thunderstruck')&&i<2)c=choose(stars.filter(x=>x.rarity===(i?'thunderstruck':'future-stars')));
+      else if(force||random()<grade)c=choose(stars);
       else{
         let roll=random(),t=roll<pack.odds[0]?'bronze':roll<pack.odds[0]+pack.odds[1]?'silver':'gold';
         let candidates=base.filter(x=>x.tier===t);c=choose(candidates.length?candidates:base);
@@ -103711,6 +103823,7 @@ globalThis.CardArt=(()=>{
   function theme(card){
     if(!card)return 'empty';
     let labels=[card.rarity,card.promo,card.cardType,card.isPromo,card.tier].filter(Boolean);
+    if(labels.some(v=>/thunderstruck/i.test(typeof v==='object'?(v.set||v.name||v.type||''):String(v))))return 'thunderstruck';
     if(labels.some(v=>v===true||/future[ _-]?stars|promo/i.test(typeof v==='object'?(v.set||v.name||v.type||'promo'):String(v))))return 'future-stars';
     return ['gold','silver','bronze'].find(t=>labels.some(v=>String(v).toLowerCase()===t))||'gold';
   }
@@ -103755,7 +103868,7 @@ globalThis.PackWalkout=(()=>{
   function open(root,c,cardMarkup,done){
     if(active)active.close();
     let overlay=document.createElement('div'),timers=[],stage=0,previousPad=true;
-    overlay.className='pack-walkout '+(CardArt.theme(c)==='future-stars'?'pack-walkout--stars':'pack-walkout--metal');
+    overlay.className='pack-walkout '+(CardArt.theme(c)==='thunderstruck'?'pack-walkout--storm':CardArt.theme(c)==='future-stars'?'pack-walkout--stars':'pack-walkout--metal');
     overlay.setAttribute('role','dialog');overlay.setAttribute('aria-modal','true');overlay.setAttribute('aria-label','Pack walkout');
     overlay.innerHTML='<div class="pw-lights"></div><div class="pw-floor"></div><div class="pw-content" aria-live="polite"></div><div class="pw-actions"><button type="button" class="pw-skip">Skip</button></div>';
     let content=overlay.querySelector('.pw-content'),button=overlay.querySelector('button');
@@ -103820,7 +103933,7 @@ globalThis.UltimateTeamUI=(()=>{
   }
   function card(c,actions=''){
     if(!c)return '<div class="ut-empty">Empty slot</div>';
-    return '<article class="ut-card '+CardArt.classes(c)+(CardArt.theme(c)==='future-stars'?' future-stars-card'+(c.overall>=88?' fs-high':''):'')+'">'+(CardArt.theme(c)==='future-stars'?'<em class="future-stars-tag">FUTURE STARS</em>':'')+'<div class="ut-card-top"><b>'+c.overall+'</b><span>'+esc(c.position)+'</span>'+crest(c)+'</div>'+portrait(c)+
+    return '<article class="ut-card '+CardArt.classes(c)+(CardArt.theme(c)==='future-stars'?' future-stars-card'+(c.overall>=88?' fs-high':''):'')+'">'+(CardArt.theme(c)==='future-stars'?'<em class="future-stars-tag">FUTURE STARS</em>':CardArt.theme(c)==='thunderstruck'?'<em class="storm-tag">THUNDERSTRUCK</em>':'')+'<div class="ut-card-top"><b>'+c.overall+'</b><span>'+esc(c.position)+'</span>'+crest(c)+'</div>'+portrait(c)+
       '<strong class="ut-card-name">'+esc(c.player.shirtName||c.player.name)+'</strong><small>'+esc(UltimateTeam.leagueLabels[c.league])+' · '+esc(ROSTERS[c.teamIndex].id)+'</small>'+
       '<div class="ut-card-styles">'+PlayStyles.list(c.player).slice(0,4).map(n=>PlayStyles.badge(n,PlayStyles.isPlus(c.player,n))).join('')+'</div>'+actions+'</article>';
   }

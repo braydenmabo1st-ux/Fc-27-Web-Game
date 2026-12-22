@@ -134,3 +134,9 @@ body:not(.playing) .panel.home{width:min(790px,94vw)}.home .mode-options{display
 .sp-screen .sp-tile small{letter-spacing:1.5px;color:#f4d48f}
 .sp-screen .sp-tile.premium small{color:#cbb3ff}
 .sp-screen .sp-progress{margin:16px 0}
+
+/* Thunderstruck cards */
+.card--thunderstruck{--card-art:url("./assets/cards/thunderstruck.svg");--rim:#e6b85b;--ink:#fff1ce;position:relative;color:#fff1ce!important;background:linear-gradient(145deg,#211a18,#49321c 50%,#111118)!important;border:2px solid #d7a64e!important;box-shadow:0 0 17px #e5a13c66;overflow:hidden}
+.ut-card.card--thunderstruck{background-image:url("./assets/cards/thunderstruck.svg")!important;background-size:100% 100%!important}
+.storm-tag{display:block;color:#ffdb87;font-size:9px;letter-spacing:1.3px;text-align:center}
+.pack-walkout--storm{background:radial-gradient(ellipse at center,#a86a29,#241a13 38%,#09090f 75%)!important}
