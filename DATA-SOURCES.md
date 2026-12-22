@@ -28,3 +28,8 @@ Club names and starting lineups were assembled from public ESPN roster and match
 The 48 World Cup squads use the public squad dataset. Italy and Denmark use national squad entries from the earlier FC 26 snapshot. Kit colors are approximations and the game has no official club licensing.
 
 The corrected Korean player heights use the [FC Tokyo profile](https://www.fctokyo.co.jp/en/news/details/341212/) and [Kashima Antlers profile](https://www.antlers.co.jp/en/blogs/news/104610). Kim Seung-gyu’s partial rating record uses [FIFACM](https://www.fifacm.com/26/player/191655). Frantzdy Pierrot’s beard is based on a [public photo description](https://static.bongda24h.vn/medias/original/2026/05/22/frantzdy-pierrot-haiti-2205155639.jpg); his skin and hair remain unverified.
+
+
+### Walkout nationality data
+
+Player nationality names are bundled from [EAFC26-DataHub](https://github.com/ismailoksuz/EAFC26-DataHub/blob/main/data/players.csv). The generator matches roster player IDs and unique promo names. Unmatched players fall back to the local international roster.

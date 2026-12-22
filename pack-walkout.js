@@ -3,7 +3,7 @@ globalThis.PackWalkout=(()=>{
   let active=null;
   const qualifies=c=>!!c&&Number(c.overall)>=((globalThis.CardArt?.theme(c)==='future-stars'||c.isPromo||c.promo)?85:87);
   const countries={England:'GB',Spain:'ES',Germany:'DE',France:'FR',Portugal:'PT',Brazil:'BR',Argentina:'AR',Netherlands:'NL',Belgium:'BE',Italy:'IT',Norway:'NO',Sweden:'SE',Denmark:'DK',Croatia:'HR',Morocco:'MA',Senegal:'SN',Japan:'JP',USA:'US','United States':'US',Mexico:'MX',Uruguay:'UY',Colombia:'CO',Nigeria:'NG',Ghana:'GH',Canada:'CA',Ireland:'IE',Scotland:'GB',Wales:'GB',Switzerland:'CH',Austria:'AT',Poland:'PL',Turkey:'TR',Algeria:'DZ',Egypt:'EG',Serbia:'RS',Ukraine:'UA',Korea:'KR','South Korea':'KR'};
-  function flag(name){let code=countries[name]||(/^[A-Z]{2}$/.test(name)?name:null);return code?String.fromCodePoint(...[...code].map(c=>127397+c.charCodeAt(0))):'◎'}
+  function flag(name){let code=countries[name]||(/^[A-Z]{2}$/.test(name)?name:null);if(!code){let names=new Intl.DisplayNames(['en'],{type:'region',fallback:'none'});for(let a=65;a<=90&&!code;a++)for(let b=65;b<=90;b++){let k=String.fromCharCode(a,b);if(names.of(k)?.toLowerCase()===name.toLowerCase()){code=k;break}}}return code?String.fromCodePoint(...[...code].map(c=>127397+c.charCodeAt(0))):'◎'}
   let nationsById=null,nationsByName=null,clubsById=null;
   const norm=v=>String(v||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim();
   function identity(c){
@@ -11,14 +11,15 @@ globalThis.PackWalkout=(()=>{
       nationsById=new Map();nationsByName=new Map();clubsById=new Map();
       for(let team of ROSTERS)for(let p of team.players){
         let id=p.eaId||p.id;
-        if(team.league==='International'){
+        if(team.league==='International'&&!team.utVirtual){
           if(id)nationsById.set(String(id),team.name);
           nationsByName.set(norm(p.name),team.name);
         }else if(id&&!team.utVirtual&&!clubsById.has(String(id)))clubsById.set(String(id),team.league);
       }
     }
-    let p=c.player||{},id=String(p.eaId||p.id||''),valid=v=>v&&!['international','unknown','national','n/a'].includes(norm(v));
-    let nation=[p.nation,p.country,p.nationality,c.nation,nationsById.get(id),nationsByName.get(norm(p.name))].find(valid)||'International';
+    let p=c.player||{},id=String(p.eaId||p.id||''),valid=v=>v&&!['international','unknown','national','n/a','future stars','future_stars','promo'].includes(norm(v));
+    let data=globalThis.FC27_PLAYER_NATIONS||{},nameKey=norm(p.name).replace(/[^a-z0-9]/g,'');
+    let nation=[data.byId?.[p.eaId],data.byName?.[nameKey],p.nation,p.country,p.nationality,c.nation,nationsById.get(id),nationsByName.get(norm(p.name))].find(valid)||'International';
     let league=[p.league,globalThis.UltimateTeam?.leagueLabels?.[c.league],c.league].find(v=>valid(v))||clubsById.get(id)||'Pro League';
     return {nation,league};
   }

@@ -63,6 +63,9 @@ globalThis.UltimateTeam=(()=>{
   }
   for(let [key,cost,tokens] of [['bronze',750,1],['silver',2500,2],['gold',5000,4]]){packs[key].cost=cost;tokenPacks[key].tokens=tokens}
   for(let [name,cost,tokens] of [['Bronze Pack',750,1],['Silver Pack',2500,2],['Gold Pack',5000,4]]){let key='admin:'+name;packs[key].cost=cost;tokenPacks[key]={label:name,tokens,packType:key,detail:'Five player items'}}
+  // Store-wide 10% discount. Token prices use whole tokens.
+  for(let p of Object.values(packs))p.cost=Math.max(1,Math.round(p.cost*.9));
+  for(let p of Object.values(tokenPacks))p.tokens=Math.max(1,Math.round(p.tokens*.9));
   const managers=[
     {id:'mgr:england',name:'Premier League Manager',league:'premier_league',nation:'England'},
     {id:'mgr:spain',name:'LaLiga Manager',league:'laliga',nation:'Spain'},

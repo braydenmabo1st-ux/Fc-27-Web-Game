@@ -26,7 +26,7 @@ assert.equal(ut.buildSquad('highest','all'),true);assert.equal(s.squad.length,23
 let coins=s.coins,tokenPulls=ut.openTokenPack('bronze',()=>.01);assert.equal(tokenPulls.length,5);assert.equal(s.coins,coins);assert.equal(s.squadBattleTokens,0);
 s.packTokens.bronze=0;coins=s.coins;let pulls=ut.openPack('bronze',()=>.95);
 assert.equal(pulls.length,5);assert(pulls.every(p=>p.card.tier==='silver'));
-assert.equal(s.coins,coins-750);assert(pulls.slice(1).every(p=>p.duplicate));
+assert.equal(s.coins,coins-675);assert(pulls.slice(1).every(p=>p.duplicate));
 assert.throws(()=>ut.assign(0,pulls[0].id),/Goalkeepers/);
 assert.equal(ut.assign(1,pulls[0].id),true);
 let deck=ut.deck();assert.equal(deck.length,4);
@@ -39,7 +39,7 @@ assert.equal(teams[0].players.length,18);assert.equal(teams[1].players.length,18
 assert.equal(teams[0].shape.length,11);assert.equal(teams[0].shape[0][0],50-ut.formationData['4-3-3'].xy[0][1]);
 let reward=ut.finish([3,0]);assert(reward.points>100&&reward.coins>0);
 assert.equal(s.matchesPlayed,1);assert.equal(reward.rank,'Bronze 1');assert(reward.tokensEarned>0);assert(s.claimedRanks.includes('bronze_2'));assert.equal(s.highestRank,'bronze_1');
- s.squadBattleTokens=6;let elitePulls=ut.openTokenPack('elite',()=>.5);assert(elitePulls.every(p=>p.card.overall>=85));assert.equal(s.squadBattleTokens,0);
+ s.squadBattleTokens=6;let elitePulls=ut.openTokenPack('elite',()=>.5);assert(elitePulls.every(p=>p.card.overall>=85));assert.equal(s.squadBattleTokens,1);
 assert.equal(ut.deck()[0].played,true);assert.equal(ut.finish([3,0]),null);
 assert.throws(()=>ut.prepareBattle(deck[0].id,'Beginner'));
 assert.throws(()=>ut.refresh(),/all 4 opponents/i,'Reset is gated until all four are played');
@@ -57,3 +57,4 @@ assert.equal(ut.pool.get(c.key).tier,'bronze');
 let saved=JSON.parse([...storage.values()][0]);ut.restore(saved);assert.equal(ut.get().points,before);
 let keepInventory=ut.get().inventory.length,keepTokens=ut.get().squadBattleTokens;ut.get().dailyPoints=620;ut.get().dailyMatches=3;ut.get().cycleKey='2000-01-01';ut.get().matchesPlayed=7;assert.equal(ut.rolloverDaily(),true);assert.equal(ut.get().matchesPlayed,0);assert.equal(ut.get().dailyPoints,0);assert.equal(ut.get().inventory.length,keepInventory);assert.equal(ut.get().squadBattleTokens,keepTokens);let daily=ut.claimDaily();assert.equal(daily.coins,62);assert.equal(daily.tokens,1);assert.equal(ut.get().packTokens.bronze>0,true);assert(ut.nextResetAt()>new Date());
 console.log(JSON.stringify({result:'PASS',pool:ut.pool.size,tiers:counts,deck:deck.length,squad:s.squad.length,chemistry:ut.chemistry().total,reward,save:true,import:true,duplicates:true}));
+

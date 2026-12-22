@@ -18,5 +18,5 @@ assert.equal(s.pendingPicks.length,0);
 s.coins=20000;ut.unlockPremium();
 let saved=ut.exportSave();ut.restore(saved);assert.equal(ut.get().premiumPassUnlocked,true);
 for(let [key,p] of Object.entries(ut.packs))assert(p.cost>0,key+' needs a price');
-assert.equal(ut.tokenPacks[guarantee].tokens,65);
+assert.equal(ut.tokenPacks[guarantee].tokens,59);
 console.log('PASS Future Stars, picks, pricing, premium persistence');
