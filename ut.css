@@ -140,3 +140,7 @@ body:not(.playing) .panel.home{width:min(790px,94vw)}.home .mode-options{display
 .ut-card.card--thunderstruck{background-image:url("./assets/cards/thunderstruck.svg")!important;background-size:100% 100%!important}
 .storm-tag{display:block;color:#ffdb87;font-size:9px;letter-spacing:1.3px;text-align:center}
 .pack-walkout--storm{background:radial-gradient(ellipse at center,#a86a29,#241a13 38%,#09090f 75%)!important}
+
+.ut-headshot{object-fit:contain;object-position:center bottom}
+.ut-headshot:not([hidden]) + .ut-portrait-fallback{display:none}
+.ut-headshot[hidden]{display:none!important}

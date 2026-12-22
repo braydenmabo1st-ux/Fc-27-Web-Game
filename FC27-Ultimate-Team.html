@@ -294,6 +294,10 @@ body:not(.playing) .panel.home{width:min(790px,94vw)}.home .mode-options{display
 .storm-tag{display:block;color:#ffdb87;font-size:9px;letter-spacing:1.3px;text-align:center}
 .pack-walkout--storm{background:radial-gradient(ellipse at center,#a86a29,#241a13 38%,#09090f 75%)!important}
 
+.ut-headshot{object-fit:contain;object-position:center bottom}
+.ut-headshot:not([hidden]) + .ut-portrait-fallback{display:none}
+.ut-headshot[hidden]{display:none!important}
+
 </style></head>
 <body><button class="account-open" data-account-open>Account</button><span id="autosave-status" class="autosave-status">Guest save · local</span><div id="ut-shell" tabindex="-1" aria-label="Ultimate Team" hidden></div><canvas id="pitch" aria-label="Live 3D soccer stadium"></canvas>
 <div id="vignette"></div><div id="brand"><b>FC<span>27</span></b><small>ULTIMATE TEAM / CLUB</small></div>
@@ -103443,7 +103447,8 @@ globalThis.GamepadInput=(()=>{
 
 </script><script>
 globalThis.FC27_REWARD_CODES=Object.freeze({
-  SEASON250K:{coins:250000,sp:300}
+  SEASON250K:{coins:250000,sp:300},
+  COINS500K:{coins:500000}
 });
 
 </script><script>
@@ -103923,9 +103928,12 @@ globalThis.UltimateTeamUI=(()=>{
     return entry?'<img class="ut-crest" src="'+esc(entry.path)+'" alt="">':'<span class="ut-crest ut-crest-fallback">'+esc(team.id)+'</span>';
   }
   function portrait(c){
-    let a=c.player.appearance||{},skin=hex(a.skinToneHex,'#b38b70'),hair=hex(a.hairColorHex,'#302820'),kit=ROSTERS[c.teamIndex];
+    let a=globalThis.resolveRenderAppearance?.(c.player)||c.player.appearance||{},skin=hex(a.skinToneHex,'#b38b70'),hair=hex(a.hairColorHex,'#302820'),kit=ROSTERS[c.teamIndex];
+    let ref=c.player.likeness?.referencePortrait,eaId=Number(c.player.eaId);
+    let url=typeof ref==='string'&&/^https:\/\/cdn\.sofifa\.net\/players\/[\d/]+\/\d+_120\.png$/.test(ref)?ref:
+      Number.isSafeInteger(eaId)&&eaId>0?'https://cdn.sofifa.net/players/'+String(eaId).padStart(6,'0').slice(0,-3)+'/'+String(eaId).padStart(6,'0').slice(-3)+'/26_120.png':null;
     let bald=a.hairStyle==='bald',long=/long|braid|locs|bun|ponytail|afro/.test(a.hairStyle||'');
-    return '<svg class="ut-portrait" viewBox="0 0 120 105" aria-hidden="true"><path d="M8 105 15 91Q22 84 46 79L49 69H71L74 79Q98 84 105 91L112 105Z" fill="'+hex(kit.primaryColor,'#345678')+'"/><path d="m46 79 14 13 14-13-5-5H51Z" fill="'+hex(kit.secondaryColor,'#eeeadd')+'"/><path d="M49 66H71V79Q60 89 49 79Z" fill="'+skin+'"/>'+
+    return (url?'<img class="ut-portrait ut-headshot" alt="" src="'+esc(url)+'" onerror="this.hidden=true">':'')+'<svg class="ut-portrait '+(url?'ut-portrait-fallback':'')+'" viewBox="0 0 120 105" aria-hidden="true"><path d="M8 105 15 91Q22 84 46 79L49 69H71L74 79Q98 84 105 91L112 105Z" fill="'+hex(kit.primaryColor,'#345678')+'"/><path d="m46 79 14 13 14-13-5-5H51Z" fill="'+hex(kit.secondaryColor,'#eeeadd')+'"/><path d="M49 66H71V79Q60 89 49 79Z" fill="'+skin+'"/>'+
       (long?'<path d="M36 36Q34 8 60 7 87 8 85 37L92 76 76 72 43 74 29 77Z" fill="'+hair+'"/>':'')+
       '<path d="M37 34Q32 13 59 10 87 12 83 37L80 55Q77 68 61 75 44 69 40 55Z" fill="'+skin+'"/><path d="M38 40q-8-5-5 7 2 8 8 7m40-14q8-5 5 7-2 8-7 7" fill="'+skin+'"/>'+
       (bald?'':'<path d="M37 37Q31 12 55 8 81 5 85 28L81 37 77 25Q59 19 42 28Z" fill="'+hair+'"/>')+
