@@ -196,6 +196,39 @@ body:not(.playing) .panel.home{width:min(790px,94vw)}.home .mode-options{display
 .card--future-stars:before{left:8px}.card--future-stars:after{right:8px}
 .card--future-stars.fs-high{background:linear-gradient(135deg,#18142e,#492b87 42%,#18647a 70%,#1d1837)!important;border-color:#6ee8ff!important}
 
+/* Card frames and broadcast surfaces */
+.card--gold{--card-art:url("./assets/cards/gold.svg");--rim:#f8dc85;--ink:#302108}
+.card--silver{--card-art:url("./assets/cards/silver.svg");--rim:#d6e1e6;--ink:#17272f}
+.card--bronze{--card-art:url("./assets/cards/bronze.svg");--rim:#c88c60;--ink:#29190f}
+.card--future-stars{--card-art:url("./assets/cards/future-stars.svg");--rim:#ad8aff;--ink:#f6eeff}
+.ut-card[class*="card--"],.ut-mini-card[class*="card--"]{
+ background:var(--card-art) center / 100% 100% no-repeat!important;
+ border:0!important; color:var(--ink);box-shadow:none!important;border-radius:0
+}
+.ut-card[class*="card--"]{padding:15px 15px 23px;filter:drop-shadow(0 5px 7px #0006)}
+.ut-card[class*="card--"]:before{display:none}
+.ut-card.card--future-stars .ut-portrait{opacity:.82;filter:drop-shadow(0 3px 5px #130925)}
+.ut-card.card--future-stars .ut-card-name{border-color:#ad8aff80}
+.ut-card.card--future-stars .future-stars-tag{color:#d0bdff}
+.ut-mini-card.card--future-stars{color:#f6eeff;filter:drop-shadow(0 0 5px #a179ff88)}
+.ut-strip-slot.card--future-stars{background:linear-gradient(145deg,#392660,#17132b)!important;border-color:#a68bfa!important;color:#eee6ff}
+.ut-strip-slot.card--future-stars small{color:#c8b4ff!important}
+.ut-pitch-slot.selected .ut-mini-card{outline:2px solid #e8d18b;outline-offset:2px}
+.showcase--future-stars{box-shadow:inset 0 0 0 3px #a782ff,inset 0 0 45px #7246ce55}
+.showcase--future-stars #showcase-meta{color:#b9a3ff}
+#ut-shell .ut-wrap{letter-spacing:.01em}
+#ut-shell .ut-header{gap:16px;border-color:#b9c4e233}
+#ut-shell .ut-nav{gap:7px;padding:12px 0 18px;border-bottom:1px solid #ffffff15;margin-bottom:14px}
+#ut-shell .ut-nav button{border-radius:8px;padding:9px 15px;background:#18212bc9}
+#ut-shell .ut-nav button.selected{background:#d6b66a22;border-color:#e5ca81;color:#ffe7ac}
+#ut-shell button:focus-visible,#menu button:focus-visible{outline:2px solid #b9a0ff;outline-offset:3px}
+#ut-shell .ut-panel,#ut-shell .ut-summary,#ut-shell .ut-inspector{background:linear-gradient(145deg,#202936e8,#101620eb);border-color:#ffffff24;border-radius:12px}
+#ut-shell .ut-squad-layout{gap:12px}
+#menu .home{background:linear-gradient(135deg,#121824ed,#1c2630c9);border:1px solid #ffffff24;box-shadow:0 18px 60px #0006;backdrop-filter:blur(14px)}
+#menu .mode-options button{transition:transform .16s,border-color .16s,background .16s}
+#menu .mode-options button:hover{transform:translateY(-2px)}
+@media(prefers-reduced-motion:reduce){#menu .mode-options button{transition:none}}
+
 </style></head>
 <body><button class="account-open" data-account-open>Account</button><span id="autosave-status" class="autosave-status">Guest save · local</span><div id="ut-shell" tabindex="-1" aria-label="Ultimate Team" hidden></div><canvas id="pitch" aria-label="Live 3D soccer stadium"></canvas>
 <div id="vignette"></div><div id="brand"><b>FC<span>27</span></b><small>ULTIMATE TEAM / CLUB</small></div>
@@ -102678,16 +102711,17 @@ function createPlayerRig(playerData,teamKit,options={}){
 const PlayerShowcase=(()=>{
   let current=null,angle=0,face=false,spin=false,clock=0,dragX=null,lightOverride=null,detail='high';
   const $=id=>document.getElementById(id);
-  function open(player,kit){
+  function open(player,kit,card=null){
     if(!player||!kit)return false;
     close();
+    $('showcase').classList.toggle('showcase--future-stars',globalThis.CardArt?.theme(card)==='future-stars');
     detail='high';lightOverride=null;
     let rig=createPlayerRig(player,kit,{lod:detail,showIndicator:false});
     let pose={id:-2,team:0,slot:player.pos==='GK'?0:1,roster:player,appearance:player.appearance,
       p:[0,0],v:[0,0],yaw:0,phase:0,turn:0,joints:[],action:'',act:0};
     rig.setPose(pose);current={player,kit,rig,pose};angle=0;face=false;spin=false;clock=0;
     $('showcase-name').textContent=player.name+' · #'+player.number;
-    $('showcase-meta').textContent=(player.pos||'')+' · '+(player.overall||'')+' OVR · '+
+    $('showcase-meta').textContent=(globalThis.CardArt?.theme(card)==='future-stars'?'FUTURE STARS · ':'')+(player.pos||'')+' · '+(player.overall||'')+' OVR · '+
       (player.likeness?.faceStatus==='artist guide'?'Artist-guided profile':'Procedural profile');
     $('showcase-styles').innerHTML=PlayStyles.list(player).map(s=>
       '<span title="'+s+'">'+PlayStyles.badge(s,PlayStyles.isPlus(player,s))+'<small>'+s+'</small></span>').join('');
@@ -102698,7 +102732,7 @@ const PlayerShowcase=(()=>{
   }
   function close(){
     if(current)current.rig.dispose();current=null;
-    $('showcase').hidden=true;document.body.classList.toggle('showcasing',false);dragX=null;
+    $('showcase').classList.remove('showcase--future-stars');$('showcase').hidden=true;document.body.classList.toggle('showcasing',false);dragX=null;
   }
   function update(){
     $('showcase-view').textContent=face?'Full body':'Face close-up';
@@ -103328,7 +103362,7 @@ globalThis.UltimateTeam=(()=>{
   function validate(s){
     if(!s||s.version!==1||!Array.isArray(s.inventory)||!Array.isArray(s.squad))throw Error('Invalid save');
     let inventory=[],ids=new Set();
-    for(let item of s.inventory.slice(0,5000))if(item&&/^i\d+$/.test(item.id)&&!ids.has(item.id)&&pool.has(item.key)){ids.add(item.id);inventory.push({id:item.id,key:item.key})}
+    for(let item of s.inventory.slice(0,5000))if(item&&/^i\d+$/.test(item.id)&&!ids.has(item.id)&&pool.has(item.key)){let migrated=item.promo?.set==='Future Stars'?promoCards.find(c=>normalizeName(c.promo.name)===normalizeName(item.promo.name)):null;ids.add(item.id);inventory.push({id:item.id,key:migrated?.key||item.key})}
     let used=new Set(),squad=[];
     for(let [slot,id] of s.squad.slice(0,23).entries()){let item=inventory.find(i=>i.id===id),c=item&&pool.get(item.key);
       if(c&&!used.has(c.playerId)&&(slot>=18||([0,11].includes(slot)===(c.position==='GK')))){squad.push(id);used.add(c.playerId)}else squad.push(null)}
@@ -103501,6 +103535,18 @@ globalThis.UltimateTeam=(()=>{
 })();
 
 </script><script>
+globalThis.CardArt=(()=>{
+  function theme(card){
+    if(!card)return 'empty';
+    let labels=[card.rarity,card.promo,card.cardType,card.isPromo,card.tier].filter(Boolean);
+    if(labels.some(v=>v===true||/future[ _-]?stars|promo/i.test(typeof v==='object'?(v.set||v.name||v.type||'promo'):String(v))))return 'future-stars';
+    return ['gold','silver','bronze'].find(t=>labels.some(v=>String(v).toLowerCase()===t))||'gold';
+  }
+  function classes(card){return 'card--'+theme(card)}
+  return {theme,classes};
+})();
+
+</script><script>
 globalThis.UltimateTeamIconRenderer=(()=>{
   const svg='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 136" role="img" aria-label="Ultimate Team crest"><defs><linearGradient id="ut-metal" x2="1" y2="1"><stop stop-color="#fff3ae"/><stop offset=".23" stop-color="#b57c25"/><stop offset=".46" stop-color="#ffe69a"/><stop offset=".7" stop-color="#94601d"/><stop offset="1" stop-color="#f3cf6c"/></linearGradient><linearGradient id="ut-obsidian" x2=".8" y2="1"><stop stop-color="#39434b"/><stop offset=".5" stop-color="#101921"/><stop offset="1" stop-color="#27333b"/></linearGradient></defs><path d="M60 3 112 20 108 79Q103 107 60 133 17 107 12 79L8 20Z" fill="url(#ut-metal)"/><path d="M60 10 104 25 100 78Q95 102 60 124 25 102 20 78L16 25Z" fill="url(#ut-obsidian)" stroke="#f4d779" stroke-width="1.5"/><path d="M27 34 60 23 93 34M27 81 60 105 93 81" fill="none" stroke="#a57d37" stroke-width="2"/><path d="m60 37 7 15 17 2-12 12 3 17-15-8-15 8 3-17-12-12 17-2Z" fill="url(#ut-metal)" stroke="#fff0a3"/><path d="m42 88 18 12 18-12-18 6Z" fill="#eac367"/></svg>';
   let sprite=null;
@@ -103537,7 +103583,7 @@ globalThis.UltimateTeamUI=(()=>{
   }
   function card(c,actions=''){
     if(!c)return '<div class="ut-empty">Empty slot</div>';
-    return '<article class="ut-card '+c.tier+(c.promo?' future-stars-card card--future-stars'+(c.overall>=88?' fs-high':''):'')+'">'+(c.promo?'<em class="future-stars-tag">FUTURE STARS</em>':'')+'<div class="ut-card-top"><b>'+c.overall+'</b><span>'+esc(c.position)+'</span>'+crest(c)+'</div>'+portrait(c)+
+    return '<article class="ut-card '+CardArt.classes(c)+(CardArt.theme(c)==='future-stars'?' future-stars-card'+(c.overall>=88?' fs-high':''):'')+'">'+(CardArt.theme(c)==='future-stars'?'<em class="future-stars-tag">FUTURE STARS</em>':'')+'<div class="ut-card-top"><b>'+c.overall+'</b><span>'+esc(c.position)+'</span>'+crest(c)+'</div>'+portrait(c)+
       '<strong class="ut-card-name">'+esc(c.player.shirtName||c.player.name)+'</strong><small>'+esc(UltimateTeam.leagueLabels[c.league])+' · '+esc(ROSTERS[c.teamIndex].id)+'</small>'+
       '<div class="ut-card-styles">'+PlayStyles.list(c.player).slice(0,4).map(n=>PlayStyles.badge(n,PlayStyles.isPlus(c.player,n))).join('')+'</div>'+actions+'</article>';
   }
@@ -103565,9 +103611,9 @@ globalThis.UltimateTeamUI=(()=>{
     let clubBars=chem.club.slice(0,8).map(x=>'<div class="ut-link-row"><span>'+esc(x.name)+'</span><b>'+x.count+'</b><i>'+('●'.repeat(x.chem)+'○'.repeat(3-x.chem))+'</i></div>').join('');
     let pitch=formation.roles.map((role,i)=>{let c=UltimateTeam.item(s.squad[i]),[x,y]=formation.xy[i],chemPips=c?'<span class="ut-chem-pips">'+('●'.repeat(Math.min(3,Math.max(1,Math.round(chem.total/11))))+'○'.repeat(3-Math.min(3,Math.max(1,Math.round(chem.total/11)))))+'</span>':'';
       let fits=c&&UltimateTeam.fitsPosition(c,role);
-      return '<button draggable="true" class="ut-pitch-slot '+(selectedSlot===i?'selected ':'')+(c&&!fits?'out-of-position':'')+'" style="--x:'+x+'%;--y:'+y+'%" data-ut="selectslot" data-value="'+i+'" data-slot="'+i+'"><span class="ut-role">'+esc(role)+(fits?'+':'')+'</span><span class="ut-mini-card '+(c?.tier||'empty')+'"><b>'+(c?.overall||'—')+'</b><em>'+(c?esc((c.player.shirtName||c.player.name).split(' ').slice(-1)[0]):'Empty')+'</em><small>'+(c?esc(ROSTERS[c.teamIndex].id+' · '+(c.nation||UltimateTeam.leagueLabels[c.league])):'Tap to add')+'</small>'+chemPips+'</span></button>';
+      return '<button draggable="true" class="ut-pitch-slot '+(selectedSlot===i?'selected ':'')+(c&&!fits?'out-of-position':'')+'" style="--x:'+x+'%;--y:'+y+'%" data-ut="selectslot" data-value="'+i+'" data-slot="'+i+'"><span class="ut-role">'+esc(role)+(fits?'+':'')+'</span><span class="ut-mini-card '+CardArt.classes(c)+'"><b>'+(c?.overall||'—')+'</b><em>'+(c?esc((c.player.shirtName||c.player.name).split(' ').slice(-1)[0]):'Empty')+'</em><small>'+(c?esc(ROSTERS[c.teamIndex].id+' · '+(c.nation||UltimateTeam.leagueLabels[c.league])):'Tap to add')+'</small>'+chemPips+'</span></button>';
     }).join('');
-    let strip=(from,to,label)=>'<section class="ut-strip-group"><header><b>'+label+'</b><span>'+Math.max(0,to-from)+' slots</span></header><div class="ut-strip">'+Array.from({length:to-from},(_,j)=>{let i=from+j,c=UltimateTeam.item(s.squad[i]);return '<button draggable="true" class="ut-strip-slot '+(selectedSlot===i?'selected':'')+'" data-ut="selectslot" data-value="'+i+'" data-slot="'+i+'"><small>'+label+' '+(j+1)+'</small><b>'+(c?c.overall:'—')+'</b><span>'+(c?esc(c.player.shirtName||c.player.name):'Empty')+'</span><em>'+(c?esc(c.position):'Add player')+'</em></button>'}).join('')+'</div></section>';
+    let strip=(from,to,label)=>'<section class="ut-strip-group"><header><b>'+label+'</b><span>'+Math.max(0,to-from)+' slots</span></header><div class="ut-strip">'+Array.from({length:to-from},(_,j)=>{let i=from+j,c=UltimateTeam.item(s.squad[i]);return '<button draggable="true" class="ut-strip-slot '+CardArt.classes(c)+' '+(selectedSlot===i?'selected':'')+'" data-ut="selectslot" data-value="'+i+'" data-slot="'+i+'"><small>'+label+' '+(j+1)+'</small><b>'+(c?c.overall:'—')+'</b><span>'+(c?esc(c.player.shirtName||c.player.name):'Empty')+'</span><em>'+(c?esc(c.position):'Add player')+'</em></button>'}).join('')+'</div></section>';
     return '<div class="ut-squad-heading"><div><small>MY CLUB · '+esc(s.formation)+'</small><h2>Squad</h2></div><div class="ut-squad-tools"><label>Formation <select id="ut-formation">'+Object.keys(UltimateTeam.formationData).map(f=>'<option '+(f===s.formation?'selected':'')+'>'+f+'</option>').join('')+'</select></label>'+btn('Team Management','manage')+btn('Search Club','nav','club')+btn('Squad Battles →','nav','battles','primary')+'</div></div>'+
       '<div class="ut-squad-layout"><aside class="ut-summary"><div class="ut-club-mark">FC</div><small>CLUB NAME</small><h3>My Club</h3><div class="ut-summary-numbers"><span><b>★★★★★</b><small>RATING</small></span><span><b>'+Math.round(s.squad.slice(0,11).map( UltimateTeam.item).filter(Boolean).reduce((n,c)=>n+c.overall,0)/(s.squad.slice(0,11).filter(Boolean).length||1))+'</b><small>SQUAD OVR</small></span></div><div class="ut-chem-total"><b>'+chem.total+' <small>/ 33</small></b><span>Total Chemistry</span></div><button data-ut="manage">Team Management <b>›</b></button><div class="ut-link-scroll"><h4>League Links</h4>'+ (leagueBars||'<p class="ut-muted">Add players to build links.</p>')+'<h4>Nation Links</h4>'+ (nationBars||'<p class="ut-muted">Nation data appears when available.</p>')+'<h4>Club Links</h4>'+ (clubBars||'<p class="ut-muted">No club links yet.</p>')+'</div></aside>'+
       '<main class="ut-squad-main"><div class="ut-pitch-toolbar"><span>Starting XI · '+esc(s.formation)+'</span>'+btn(view==='chemistry'?'Chemistry View ✓':'Chemistry View','toggleview','chemistry')+btn(view==='roles'?'Role View ✓':'Role View','toggleview','roles')+'</div><div class="ut-pitch ut-view-'+view+'"><div class="ut-pitch-lines"><i></i><b></b><em></em><strong></strong></div>'+pitch+'</div>'+strip(11,18,'SUB')+strip(18,23,'RES')+'<div class="ut-manager-row"><span>MGR</span><b>'+esc(chem.manager.name)+'</b>'+btn('Change manager','manage')+'</div><div class="ut-quickbar">'+btn('Swap','nav','club')+btn('Back','nav','hub')+btn('Actions','manage')+btn('Search','nav','club')+btn('Views','toggleview','roles')+btn('Details / Chemistry View','toggleview',view==='chemistry'?'details':'chemistry')+'</div></main>'+
@@ -103632,7 +103678,7 @@ globalThis.UltimateTeamUI=(()=>{
     let pick=pulls.find(p=>p.pickId);if(pick)return '<div class="ut-title"><h2>Choose one player</h2></div><div class="ut-cards">'+pick.choices.map(c=>card(c,btn('Select player','choose-pick',pick.pickId+'~'+c.key,'primary'))).join('')+'</div>';
     let all=reveal>=pulls.length;
     return '<div class="ut-title"><div><small>PACK OPENING</small><h2>'+(all?'Pack contents':'Player reveal')+'</h2></div></div>'+
-      '<div class="ut-cards ut-reveals">'+pulls.map((p,i)=>i<reveal?'<div class="ut-flip '+p.card.tier+'">'+card(p.card,(p.duplicate?'<small>Duplicate stored</small>':'')+btn('3D preview','preview',p.card.key))+'</div>':
+      '<div class="ut-cards ut-reveals">'+pulls.map((p,i)=>i<reveal?'<div class="ut-flip '+CardArt.theme(p.card)+'">'+card(p.card,(p.duplicate?'<small>Duplicate stored</small>':'')+btn('3D preview','preview',p.card.key))+'</div>':
         '<div class="ut-card-back">'+UltimateTeamIconRenderer.svg()+'</div>').join('')+'</div><div class="ut-actions">'+
       (all?btn('Back to Store','nav',revealReturn,'primary'):btn('Reveal next','reveal','','primary')+btn('Reveal all','revealall'))+'</div>';
   }
@@ -104894,7 +104940,7 @@ globalThis.AccountUI=(()=>{
       else for(let i=0;i<2;i++){ROSTERS[utSlots[i]]=virtualTeams[i];SquadManager.invalidate(utSlots[i])}
       teams=[...utSlots];start();
     },
-    preview(card){utPreview=true;PlayerShowcase.open(card.player,kitFor(0,card.teamIndex,card.teamIndex))},
+    preview(card){utPreview=true;PlayerShowcase.open(card.player,kitFor(0,card.teamIndex,card.teamIndex),card)},
     exit(){show('home')}
   });
   if(location.protocol!=='file:')fetch('./data/fc27_cards.json').then(r=>r.ok?r.json():null)

@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 330">
+ <defs><linearGradient id="metal" x2=".8" y2="1"><stop stop-color="#fff2a7"/><stop offset=".38" stop-color="#d7a73d"/><stop offset=".62" stop-color="#fff2a7"/><stop offset=".73" stop-color="#775016"/><stop offset="1" stop-color="#d7a73d"/></linearGradient>
+ <pattern id="brush" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(43)"><path d="M0 0V5" stroke="#775016" stroke-opacity=".26" stroke-width="1.4"/></pattern>
+ <clipPath id="shield"><path d="M13 39Q29 38 36 24Q120 -9 204 24Q211 38 227 39V276Q225 298 188 303Q147 307 120 324Q93 307 52 303Q15 298 13 276Z"/></clipPath></defs>
+ <g clip-path="url(#shield)"><path fill="url(#metal)" d="M0 0H240V330H0Z"/><path fill="url(#brush)" d="M0 0H240V216H0Z"/>
+ <path d="M-10 196 242 36 227 102 35 207Z" fill="#fff2a7" opacity=".56"/><path d="M-10 209 226 181 248 121 212 192 25 218Z" fill="#775016" opacity=".48"/>
+ <path d="M0 219H240" stroke="#fff2a7" stroke-width="3"/><path d="M0 222H240V330H0Z" fill="#d7a73d" opacity=".55"/></g>
+ <path d="M13 39Q29 38 36 24Q120 -9 204 24Q211 38 227 39V276Q225 298 188 303Q147 307 120 324Q93 307 52 303Q15 298 13 276Z" fill="none" stroke="#fff2a7" stroke-width="3"/>
+ </svg>

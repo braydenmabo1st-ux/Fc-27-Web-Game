@@ -2,16 +2,17 @@
 const PlayerShowcase=(()=>{
   let current=null,angle=0,face=false,spin=false,clock=0,dragX=null,lightOverride=null,detail='high';
   const $=id=>document.getElementById(id);
-  function open(player,kit){
+  function open(player,kit,card=null){
     if(!player||!kit)return false;
     close();
+    $('showcase').classList.toggle('showcase--future-stars',globalThis.CardArt?.theme(card)==='future-stars');
     detail='high';lightOverride=null;
     let rig=createPlayerRig(player,kit,{lod:detail,showIndicator:false});
     let pose={id:-2,team:0,slot:player.pos==='GK'?0:1,roster:player,appearance:player.appearance,
       p:[0,0],v:[0,0],yaw:0,phase:0,turn:0,joints:[],action:'',act:0};
     rig.setPose(pose);current={player,kit,rig,pose};angle=0;face=false;spin=false;clock=0;
     $('showcase-name').textContent=player.name+' · #'+player.number;
-    $('showcase-meta').textContent=(player.pos||'')+' · '+(player.overall||'')+' OVR · '+
+    $('showcase-meta').textContent=(globalThis.CardArt?.theme(card)==='future-stars'?'FUTURE STARS · ':'')+(player.pos||'')+' · '+(player.overall||'')+' OVR · '+
       (player.likeness?.faceStatus==='artist guide'?'Artist-guided profile':'Procedural profile');
     $('showcase-styles').innerHTML=PlayStyles.list(player).map(s=>
       '<span title="'+s+'">'+PlayStyles.badge(s,PlayStyles.isPlus(player,s))+'<small>'+s+'</small></span>').join('');
@@ -22,7 +23,7 @@ const PlayerShowcase=(()=>{
   }
   function close(){
     if(current)current.rig.dispose();current=null;
-    $('showcase').hidden=true;document.body.classList.toggle('showcasing',false);dragX=null;
+    $('showcase').classList.remove('showcase--future-stars');$('showcase').hidden=true;document.body.classList.toggle('showcasing',false);dragX=null;
   }
   function update(){
     $('showcase-view').textContent=face?'Full body':'Face close-up';

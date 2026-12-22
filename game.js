@@ -1123,7 +1123,7 @@
       else for(let i=0;i<2;i++){ROSTERS[utSlots[i]]=virtualTeams[i];SquadManager.invalidate(utSlots[i])}
       teams=[...utSlots];start();
     },
-    preview(card){utPreview=true;PlayerShowcase.open(card.player,kitFor(0,card.teamIndex,card.teamIndex))},
+    preview(card){utPreview=true;PlayerShowcase.open(card.player,kitFor(0,card.teamIndex,card.teamIndex),card)},
     exit(){show('home')}
   });
   if(location.protocol!=='file:')fetch('./data/fc27_cards.json').then(r=>r.ok?r.json():null)

@@ -158,7 +158,7 @@ globalThis.UltimateTeam=(()=>{
   function validate(s){
     if(!s||s.version!==1||!Array.isArray(s.inventory)||!Array.isArray(s.squad))throw Error('Invalid save');
     let inventory=[],ids=new Set();
-    for(let item of s.inventory.slice(0,5000))if(item&&/^i\d+$/.test(item.id)&&!ids.has(item.id)&&pool.has(item.key)){ids.add(item.id);inventory.push({id:item.id,key:item.key})}
+    for(let item of s.inventory.slice(0,5000))if(item&&/^i\d+$/.test(item.id)&&!ids.has(item.id)&&pool.has(item.key)){let migrated=item.promo?.set==='Future Stars'?promoCards.find(c=>normalizeName(c.promo.name)===normalizeName(item.promo.name)):null;ids.add(item.id);inventory.push({id:item.id,key:migrated?.key||item.key})}
     let used=new Set(),squad=[];
     for(let [slot,id] of s.squad.slice(0,23).entries()){let item=inventory.find(i=>i.id===id),c=item&&pool.get(item.key);
       if(c&&!used.has(c.playerId)&&(slot>=18||([0,11].includes(slot)===(c.position==='GK')))){squad.push(id);used.add(c.playerId)}else squad.push(null)}
