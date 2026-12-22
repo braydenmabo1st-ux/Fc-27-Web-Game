@@ -144,3 +144,9 @@ body:not(.playing) .panel.home{width:min(790px,94vw)}.home .mode-options{display
 .ut-headshot{object-fit:contain;object-position:center bottom}
 .ut-headshot:not([hidden]) + .ut-portrait-fallback{display:none}
 .ut-headshot[hidden]{display:none!important}
+
+/* The supplied shield artwork is reserved for Thunderstruck cards. */
+.card--thunderstruck{--card-art:url("./assets/cards/thunderstruck.svg?v=shield2");--ink:#292118;--rim:#d7a64e}
+.ut-card.card--thunderstruck,.ut-mini-card.card--thunderstruck{background:var(--card-art) center / 100% 100% no-repeat!important;border:0!important;color:#292118!important;box-shadow:none!important}
+.ut-card.card--thunderstruck .storm-tag{color:#62450e}
+.ut-card.card--thunderstruck .ut-card-top{color:#fff2bf;text-shadow:0 1px 3px #171116}
