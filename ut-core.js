@@ -262,12 +262,53 @@ globalThis.UltimateTeam=(()=>{
     let floor=Number(String(label).replace('+',''));
     return Number.isFinite(floor)?baseCards.filter(c=>c.overall>=floor):[];
   }
+  function iconDropRate(type){
+    let tier=E.packTiers?.[type];
+    if(!tier){let name=packs[type]?.name||String(type);tier=/Ultimate Icon|Icon\/Promo Bundle/i.test(name)?'elite':/1 of 3 Thunderstruck|87\+ Triple/i.test(name)?'highPick':/Thunderstruck Guarantee|Thunderstruck \+|Dual Pack/i.test(name)?'promoGuarantee':/Storm Surge|1 of 4 85\+ Promo/i.test(name)?'stormSurge':/Thunderstruck/i.test(name)?'promoChance':/Jumbo/i.test(name)?'jumbo':/Prime|Mega|Ultimate/i.test(name)?'prime':'standard'}
+    return E.iconDropRates?.[tier]??E.iconDropRates?.standard??0.01;
+  }
+  function effectivePackWeights(type,offer){
+    let w=[...(offer.weights||[])],sum=w.reduce((a,b)=>a+b,0)||1;
+    // Rating-floor upgrades gain a small promo chance without making every
+    // upgrade a Future Stars-only roll.
+    if(offer.promoChance&&(offer.guarantees||[]).some(x=>/^\d+\+$/.test(x))){
+      let chance=Math.min(offer.promoChance*100,w[2]||0);w[2]=Math.max(0,(w[2]||0)-chance);w[3]=(w[3]||0)+chance*.5;w[4]=(w[4]||0)+chance*.5;
+    }
+    let thunderTotal=(w[4]||0)+(w[5]||0);
+    if(thunderTotal>0){
+      // Icon rates are per player slot. Reallocate the existing Thunderstruck
+      // share first; only increase that share when the configured tier calls
+      // for more Icon odds than the original pack had Thunderstruck odds.
+      let target=Math.min(sum,iconDropRate(type)*sum),oldIcon=w[5]||0,delta=target-oldIcon;
+      if(delta>0){let fromGold=Math.min(delta,w[2]||0);w[2]-=fromGold;delta-=fromGold;if(delta>0){let fromHeroes=Math.min(delta,w[4]||0);w[4]-=fromHeroes;delta-=fromHeroes}if(delta>0){let fromStars=Math.min(delta,w[3]||0);w[3]-=fromStars;delta-=fromStars}}
+      else w[4]=(w[4]||0)-delta;
+      w[5]=target;
+    }
+    sum=w.reduce((a,b)=>a+b,0)||1;return w.map(x=>x/sum);
+  }
+  function choosePromo(label,type,random,eligible=promoCards){
+    let options=eligible.filter(c=>label==='promo'||c.rarity===label);
+    if(!options.length)return null;
+    let icons=options.filter(c=>c.rarity==='thunderstruck'&&c.promo?.isIcon),heroes=options.filter(c=>c.rarity==='thunderstruck'&&!c.promo?.isIcon),stars=options.filter(c=>c.rarity==='future-stars');
+    let pick=a=>a[Math.min(a.length-1,Math.floor(random()*a.length))];
+    let iconRate=iconDropRate(type);if(E.packs?.[type]){let ew=effectivePackWeights(type,E.packs[type]),denom=(ew[4]||0)+(ew[5]||0);if(denom)iconRate=ew[5]/denom}
+    if(label==='thunderstruck')return pick(icons.length&&random()<iconRate?icons:heroes.length?heroes:icons);
+    if(label==='promo'){
+      let fsWeight=0,tsWeight=0;if(E.packs?.[type]){let ew=effectivePackWeights(type,E.packs[type]);fsWeight=ew[3]||0;tsWeight=(ew[4]||0)+(ew[5]||0)}
+      let chooseThunder=(heroes.length||icons.length)&&(!stars.length||random()<(tsWeight/(fsWeight+tsWeight||1)));
+      if(!chooseThunder)return pick(stars.length?stars:(heroes.length?heroes:icons));
+      return pick(icons.length&&random()<iconRate?icons:heroes.length?heroes:icons);
+    }
+    return pick(options);
+  }
   function packOdds(type){
     if(E.packs[type]){
-      let p=E.packs[type],w=[...p.weights],floorSlots=(p.guarantees||[]).filter(x=>/^\d+\+$/.test(x)).length,baseTotal=w.reduce((a,b)=>a+b,0);
-      if(p.promoChance&&floorSlots){w[2]=Math.max(0,w[2]-p.promoChance*100);w[3]+=p.promoChance*100}
-      let total=w.reduce((a,b)=>a+b,0);
-      return Object.fromEntries(['bronze','silver','gold','future-stars','thunderstruck','thunderstruck-icons'].map((k,i)=>[k,(w[i]||0)/total]));
+      let offer=E.packs[type],w=effectivePackWeights(type,offer),floorSlots=(offer.guarantees||[]).filter(x=>/^\d+\+$/.test(x)).length;
+      if(floorSlots&&offer.promoChance){
+        let promoTotal=(w[3]||0)+(w[4]||0)+(w[5]||0),chance=Math.min(1,offer.promoChance),promo=promoTotal?chance/promoTotal:0;
+        w=[0,0,1-chance,(w[3]||0)*promo,(w[4]||0)*promo,(w[5]||0)*promo];
+      }
+      return Object.fromEntries(['bronze','silver','gold','future-stars','thunderstruck','thunderstruck-icons'].map((k,i)=>[k,w[i]||0]));
     }
     let p=packs[type];if(!p)return null;
     let floor=Math.max(p.minOverall||0,type==='elite'?85:0);
@@ -300,25 +341,27 @@ globalThis.UltimateTeam=(()=>{
       if(s.inventory.length+count+guarantees.length>5000)throw Error('Club storage is full');
       let fixed=guarantees.map(guaranteePool);
       if(fixed.some(a=>!a.length))throw Error('No players available for this guarantee');
-      let weights=offer.weights.map(x=>x/offer.weights.reduce((a,b)=>a+b,0)),cards=[],hit=false;
+      let weights=effectivePackWeights(type,offer),cards=[],hit=false;
       let choose=a=>a[Math.min(a.length-1,Math.floor(random()*a.length))];
       for(let i=0;i<count;i++){
         let roll=random()*weights.reduce((a,b)=>a+b,0),index=0;
         while(index<weights.length-1&&roll>=weights[index]){roll-=weights[index];index++}
-        let candidates=index<3?byTier[tiers[index]]:index===5?promoCards.filter(c=>c.rarity==='thunderstruck'&&c.promo?.isIcon):promoCards.filter(c=>c.rarity===E.promoPools[index-3]);
+        let candidates=index<3?byTier[tiers[index]]:promoCards.filter(c=>index===3?c.rarity==='future-stars':c.rarity==='thunderstruck'&&(index!==5||c.promo?.isIcon));
         if(!candidates.length)throw Error('Promo pool is currently empty');
         cards.push(choose(candidates));if(index>=2)hit=true;
       }
       for(let i=0;i<fixed.length;i++){
         let label=guarantees[i],floor=Number(String(label).replace('+',''));
         if(Number.isFinite(floor)&&offer.promoChance&&random()<offer.promoChance){
-          let eligible=promoCards.filter(c=>c.overall>=floor);
-          cards.push(choose(eligible.length?eligible:fixed[i]));
-        }else cards.push(choose(fixed[i]));
+          let eligible=promoCards.filter(c=>c.overall>=floor),promo=choosePromo('promo',type,random,eligible);
+          cards.push(promo||choose(fixed[i]));
+        }else if(label==='thunderstruck')cards.push(choosePromo('thunderstruck',type,random,fixed[i])||choose(fixed[i]));
+        else if(label==='promo')cards.push(choosePromo('promo',type,random,fixed[i])||choose(fixed[i]));
+        else cards.push(choose(fixed[i]));
       }
       if(offer.pick){
         let poolPick=fixed[0],choices=[];
-        while(choices.length<offer.pick){let c=choose(poolPick.filter(x=>!choices.includes(x)));if(!c)break;choices.push(c)}
+        while(choices.length<offer.pick){let remaining=poolPick.filter(x=>!choices.includes(x));if(!remaining.length)break;let label=guarantees[0],c=(label==='thunderstruck'||label==='promo')?choosePromo(label,type,random,remaining):choose(remaining);if(!c)break;choices.push(c)}
         let id='pick-'+Date.now()+'-'+s.serial;s.pendingPicks.push({id,keys:choices.map(c=>c.key)});
         save();return [{pickId:id,choices,card:choices[0]}];
       }
@@ -329,13 +372,13 @@ globalThis.UltimateTeam=(()=>{
     }
     let pick=/Player Pick|Promo Pick/i.test(pack.name),count=pick?(+pack.name.match(/1 of (\d+)/i)?.[1]||3):(pack.count||5);
     if(s.inventory.length+(pick?1:count)>5000)throw Error('Club storage is full');
-    let thunderOnly=/Thunderstruck Guarantee|Thunderstruck Player Pick/i.test(pack.name),fsOnly=/Future Stars Guarantee|Future Stars Player Pick/i.test(pack.name),promoOnly=/Guaranteed Promo|Promo Player Pick|Promo \+|85\+ Promo Pick|Icon\/Promo Bundle/.test(pack.name);
+    let thunderOnly=/Thunderstruck Guarantee|Thunderstruck Player Pick/i.test(pack.name),fsOnly=/Future Stars Guarantee|Future Stars Player Pick/i.test(pack.name),thunderPromo=/Thunderstruck/i.test(pack.name)&&!/Future Stars \+ Thunderstruck/i.test(pack.name),fsPromo=/Future Stars/i.test(pack.name)&&!/Thunderstruck/i.test(pack.name),promoOnly=/Guaranteed Promo|Promo Player Pick|Promo \+|85\+ Promo Pick|Icon\/Promo Bundle/.test(pack.name);
     let floor=Math.max(pack.minOverall||0,type==='elite'?85:0);
     if(/86\+ Double/.test(pack.name)){floor=86;count=2}
     if(/Future Stars Guarantee|Thunderstruck Guarantee/i.test(pack.name))count=1;
     let base=baseCards.filter(c=>c.overall>=floor),stars=promoCards.filter(c=>c.overall>=floor);
     if(thunderOnly)stars=stars.filter(c=>c.rarity==='thunderstruck');
-    else if(fsOnly)stars=stars.filter(c=>c.rarity==='future-stars');
+    else if(fsOnly||fsPromo)stars=stars.filter(c=>c.rarity==='future-stars');
     if(!base.length||((fsOnly||thunderOnly||promoOnly)&&!stars.length))throw Error('No players meet the pack guarantee');
     if(payment==='wallet'){if(s.packTokens[type]>0)s.packTokens[type]--;else if(s.unlimitedCoins){}else if(s.coins>=pack.cost)s.coins-=pack.cost;else throw Error('Not enough coins')}
     let choose=a=>a[Math.min(a.length-1,Math.floor(random()*a.length))];
@@ -343,14 +386,14 @@ globalThis.UltimateTeam=(()=>{
     
     if(pick){
       let keys=[],options=fsOnly||thunderOnly||promoOnly?stars:base;
-      while(keys.length<count&&keys.length<options.length){let c=choose(options);if(!keys.includes(c.key))keys.push(c.key);else {let remaining=options.filter(x=>!keys.includes(x.key));keys.push(choose(remaining).key)}}
+      while(keys.length<count&&keys.length<options.length){let remaining=options.filter(x=>!keys.includes(x.key));let c=(thunderOnly||promoOnly)?choosePromo(thunderOnly?'thunderstruck':'promo',type,random,remaining):choose(remaining);if(!c)break;keys.push(c.key)}
       let id='pick-'+Date.now()+'-'+s.serial;s.pendingPicks??=[];s.pendingPicks.push({id,keys});save();return [{pickId:id,choices:keys.map(k=>pool.get(k)),card:pool.get(keys[0])}];
     }
     let pulls=[];
     for(let i=0;i<count;i++){
       let force=(fsOnly&&i===0)||(thunderOnly&&i===0)||(promoOnly&&i===0),c;
-      if(pack.name.startsWith('Future Stars + Thunderstruck')&&i<2)c=choose(stars.filter(x=>x.rarity===(i?'thunderstruck':'future-stars')));
-      else if(force||random()<grade)c=choose(stars);
+      if(pack.name.startsWith('Future Stars + Thunderstruck')&&i<2)c=i?choosePromo('thunderstruck',type,random,stars):choose(stars.filter(x=>x.rarity==='future-stars'));
+      else if(force||random()<grade)c=thunderOnly||thunderPromo?choosePromo('thunderstruck',type,random,stars):promoOnly?choosePromo('promo',type,random,stars):choose(stars);
       else{
         let roll=random(),t=roll<pack.odds[0]?'bronze':roll<pack.odds[0]+pack.odds[1]?'silver':'gold';
         let candidates=base.filter(x=>x.tier===t);c=choose(candidates.length?candidates:base);
@@ -473,7 +516,7 @@ globalThis.UltimateTeam=(()=>{
   }
   function abandon(){session=null}
   function restore(doc){state=validate(doc);session=null;save();return state}
-  return {pool,tiers,packs,packOdds,adminPackCatalog,ranks:SQUAD_BATTLES_RANKS,SQUAD_BATTLES_RANKS,tokenPacks,difficulties,slots,formationData,benchRoles,managers,tier,leagueLabels,init,get,save,redeemCode,item,rank,previewRank,openPack,openOwnedPack,choosePick,buyPack,openTokenPack,assign,setFormation,setManager,chemistry,fitsPosition,buildSquad,deck,refresh,prepareBattle,finish,awardMatch,adminGrantCoins,adminGrantSP,adminGrantPack,unlockPremium,abandon,importCards,restore,rolloverDaily,claimDaily,nextResetAt,localDay,exportSave,importSave,switchAccount,seasonTrack,claimSeason,claimAvailableSeason,promoCatalog,objectiveClaim,objectiveReroll,refreshShop,onObjectiveProgress,
+  return {pool,tiers,packs,packOdds,packIconChance:iconDropRate,thunderstruckHeroes:promoCards.filter(c=>c.rarity==='thunderstruck'&&!c.promo?.isIcon),thunderstruckIcons:promoCards.filter(c=>c.rarity==='thunderstruck'&&c.promo?.isIcon),adminPackCatalog,ranks:SQUAD_BATTLES_RANKS,SQUAD_BATTLES_RANKS,tokenPacks,difficulties,slots,formationData,benchRoles,managers,tier,leagueLabels,init,get,save,redeemCode,item,rank,previewRank,openPack,openOwnedPack,choosePick,buyPack,openTokenPack,assign,setFormation,setManager,chemistry,fitsPosition,buildSquad,deck,refresh,prepareBattle,finish,awardMatch,adminGrantCoins,adminGrantSP,adminGrantPack,unlockPremium,abandon,importCards,restore,rolloverDaily,claimDaily,nextResetAt,localDay,exportSave,importSave,switchAccount,seasonTrack,claimSeason,claimAvailableSeason,promoCatalog,objectiveClaim,objectiveReroll,refreshShop,onObjectiveProgress,
     onObjectiveClaim:objectiveClaim,equipCosmetic,toggleFeedback,
     get importStatus(){return importStatus}};
 })();

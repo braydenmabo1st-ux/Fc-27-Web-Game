@@ -29,6 +29,10 @@ for(let key of Object.keys(C.packs)){
 assert(U.packOdds('standard')['thunderstruck-icons']>=.01,'Standard pack has at least 1% icon odds');
 assert(U.packOdds('jumbo')['thunderstruck-icons']>U.packOdds('standard')['thunderstruck-icons']);
 assert(U.packOdds('prime')['thunderstruck-icons']>U.packOdds('jumbo')['thunderstruck-icons']);
+assert(U.packOdds('thunderGuaranteed')['thunderstruck-icons']>=.09,'Thunderstruck guarantee retains an Icon chance');
+assert(U.packOdds('pickThunder')['thunderstruck-icons']>U.packOdds('thunderGuaranteed')['thunderstruck-icons'],'Higher-tier Thunderstruck picks improve Icon odds');
+assert.equal(U.packOdds('futureGuaranteed')['thunderstruck-icons'],0,'Future Stars-only guarantees do not contain Thunderstruck Icons');
+assert(U.packOdds('three85')['thunderstruck-icons']>0,'Rating guarantees with promo odds include a real Icon chance');
 let iconPull=U.openPack('standard',()=>.999,'token');
 assert.equal(iconPull[0].card.rarity,'thunderstruck');
 assert.equal(iconPull[0].card.promo?.isIcon,true);
@@ -37,6 +41,10 @@ for(let [key,rarity] of [['futureGuaranteed','future-stars'],['thunderGuaranteed
   assert.equal(pulls.length,3);
   assert(pulls.some(p=>p.card.rarity===rarity),key+' guarantees its promo');
 }
+let guaranteedIcon=U.openPack('thunderGuaranteed',()=>0,'token');
+assert(guaranteedIcon.some(p=>p.card.promo?.isIcon),'Thunderstruck guarantee can roll an Icon in its guaranteed slot');
+let guaranteedStars=U.openPack('futureGuaranteed',()=>0,'token');
+assert(guaranteedStars.every(p=>p.card.rarity==='future-stars'),'Future Stars-only guarantee stays in its own promo pool');
 assert(Object.hasOwn(C.packs,'future_stars'));
 assert(Object.hasOwn(C.packs,'thunderstruck'));
 assert(Object.hasOwn(C.packs,'thunderstruck_icons')===false, 'Icon guarantees are excluded from the active store');
@@ -44,6 +52,9 @@ assert(Object.keys(C.packs).every(key=>Object.hasOwn(U.packs,key)), 'Every confi
 let fsPick=U.openPack('pickFuture',()=>0,'token');
 assert.equal(fsPick[0].choices.length,3);
 assert(fsPick[0].choices.every(c=>c.rarity==='future-stars'));
+let tsPick=U.openPack('pickThunder',()=>0,'token');
+assert.equal(tsPick[0].choices.length,3);
+assert(tsPick[0].choices.some(c=>c.promo?.isIcon),'Thunderstruck player picks can include Icons');
 let dual=U.openPack('dual',()=>.5,'token');
 assert(dual.some(p=>p.card.rarity==='future-stars'));
 assert(dual.some(p=>p.card.rarity==='thunderstruck'));
@@ -51,6 +62,7 @@ let rated=U.openPack('three85',()=>0,'token');
 assert.equal(rated.length,3);
 assert(rated.every(p=>p.card.overall>=85));
 assert(rated.some(p=>p.card.isPromo),'Rating upgrade has a promo chance');
+assert(rated.some(p=>p.card.promo?.isIcon),'Rating upgrade promo slots can roll Thunderstruck Icons');
 s.coins=100000;
 for(let i=0;i<C.dailyStock;i++)U.buyPack('standard');
 assert.doesNotThrow(()=>U.buyPack('standard'),'Shop packs are not stock capped');

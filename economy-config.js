@@ -22,6 +22,21 @@ globalThis.FC27_ECONOMY = {
   battle: { xpFactor: 0.35, minXp: 25, winCoins: 350, drawCoins: 225, lossCoins: 150, goalCoins: 25, maxGoals: 5 },
   chemistryWinThreshold: 22,
   promoPools:['future-stars','thunderstruck','thunderstruck-icons'],
+  // Per-player-slot Icon odds for packs that can include Thunderstruck.
+  // Future Stars-only guarantees never use this table because they have no
+  // Thunderstruck slot or pool.
+  iconDropRates:{
+    standard:0.01, jumbo:0.025, prime:0.05, promoChance:0.09,
+    promoGuarantee:0.12, upgrade:0.03, stormSurge:0.06,
+    highPick:0.19, elite:0.30
+  },
+  packTiers:{
+    standard:'standard', jumbo:'jumbo', prime:'prime', specialist:'standard', volatile:'prime',
+    future_stars:'promoChance', thunderstruck:'promoChance',
+    futureGuaranteed:'promoGuarantee', thunderGuaranteed:'promoGuarantee', promoGuaranteed:'promoGuarantee', dual:'promoGuarantee',
+    pickFuture:'promoChance', pickThunder:'highPick', pickPromo:'highPick',
+    two84:'upgrade', three85:'upgrade', five85:'upgrade', ten85:'highPick', three86:'highPick', five83:'upgrade'
+  },
   packs: {
     standard:{name:'Standard Pack',coins:1200,tokens:2,count:3,weights:[55,32,10.24,0.8,0.96,1]},
     jumbo:{name:'Jumbo Pack',coins:4500,tokens:5,count:6,weights:[25,38,29,5.8,0.2,2]},

@@ -147,9 +147,9 @@ globalThis.UltimateTeamUI=(()=>{
   }
   function oddsDetails(type){
     let odds=UltimateTeam.packOdds(type);if(!odds)return '';
-    let p=economy.packs[type],fixed=(p?.guarantees||[]).map(g=>g==='future-stars'?'Future Stars':g==='thunderstruck'?'Thunderstruck':g==='promo'?'Promo':g+' OVR');
+    let p=economy.packs[type],packName=UltimateTeam.packs[type]?.name||'',fixed=(p?.guarantees||[]).map(g=>g==='future-stars'?'Future Stars':g==='thunderstruck'?'Thunderstruck':g==='thunderstruck-icons'?'Thunderstruck Icon':g==='promo'?'Promo':g+' OVR'),hasThunder=(odds.thunderstruck||0)>0||(p?.guarantees||[]).includes('thunderstruck')||(p?.guarantees||[]).includes('promo')||/Thunderstruck/i.test(packName);
     return '<details class="ut-odds"><summary>Details · Pack odds</summary>'+(fixed.length?'<p>Guaranteed: '+esc(fixed.join(' · '))+'</p>':'')+'<p>Average chance per player slot</p><dl>'+
-      Object.entries(odds).map(([tier,prob])=>'<div><dt>'+ (tier==='thunderstruck-icons'?'Thunderstruck Icon':tier[0].toUpperCase()+tier.slice(1))+'</dt><dd>'+(prob*100).toFixed(2)+'%</dd></div>').join('')+'</dl></details>';
+      Object.entries(odds).map(([tier,prob])=>'<div><dt>'+ (tier==='thunderstruck-icons'?'Thunderstruck Icon':tier[0].toUpperCase()+tier.slice(1))+'</dt><dd>'+(prob*100).toFixed(2)+'%</dd></div>').join('')+(hasThunder&&!Object.hasOwn(odds,'thunderstruck-icons')?'<div><dt>Thunderstruck Icon</dt><dd>'+(UltimateTeam.packIconChance(type)*100).toFixed(2)+'%</dd></div>':'')+'</dl>'+(hasThunder?'<p class="ut-icon-odds">Tiered Thunderstruck Icon chance: '+(UltimateTeam.packIconChance(type)*100).toFixed(0)+'% per player slot. Future Stars-only packs stay Future Stars-only.</p>':'')+'</details>';
   }
   function store(){
     let s=ut(),o=s.objectives;
