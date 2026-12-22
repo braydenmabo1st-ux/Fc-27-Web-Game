@@ -56,7 +56,8 @@ const PlayStyles=(()=>{
   }
   function plusList(p){return [...new Set((p?.playStylesPlus||[p?.playStylePlus]).map(resolve).filter(Boolean))]}
   function isPlus(p,s){return plusList(p).includes(resolve(s))}
-  function list(p){let r=p?.roster||p;return [...new Set([...plusList(r),...(r?.playStyles||[]).map(resolve).filter(Boolean)])].map(id=>FC27_PLAYSTYLES[id].name)}
+  function normalList(p){let r=p?.roster||p,enhanced=plusList(r);return [...new Set((r?.playStyles||[]).map(resolve).filter(id=>id&&!enhanced.includes(id)))].map(id=>FC27_PLAYSTYLES[id].name)}
+  function list(p){let r=p?.roster||p;return [...normalList(r),...plusList(r).map(id=>FC27_PLAYSTYLES[id].name)]}
   function matches(p,event){return list(p).filter(s=>FC27_PLAYSTYLES[resolve(s)].events.includes(event))}
   function scale(p,event){let found=matches(p,event),r=p?.roster||p;return found.some(s=>isPlus(r,s))?1.15:found.length?1.06:1}
   function activate(p,event,time){
@@ -114,7 +115,7 @@ const PlayStyles=(()=>{
     }
   }
 
-  return {catalog,resolve,setStyles,plusList,isPlus,enrich,list,matches,scale,activate,badge};
+  return {catalog,resolve,setStyles,plusList,normalList,isPlus,enrich,list,matches,scale,activate,badge};
 })();
 PlayStyles.enrich(ROSTERS);
 
