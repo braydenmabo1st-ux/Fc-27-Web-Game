@@ -107266,7 +107266,6 @@ globalThis.UltimateTeam=(()=>{
   function buyPack(type,currency='coins'){let p=packs[type];if(!p)throw Error('Unknown pack');let s=get(),offer=E.packs[type];
     if(!offer)throw Error('This legacy pack is no longer sold');
     if(offer.promoCost){if(s.promoTokens<offer.promoCost)throw Error('Requires '+offer.promoCost+' Promo Tokens');s.promoTokens-=offer.promoCost}
-    else if((s.objectives.stock[type]||0)>=E.dailyStock)throw Error('Stock sold out. Refresh the shop or return tomorrow.');
     if(currency==='coins'){if(!s.unlimitedCoins){if(s.coins<p.cost)throw Error('Not enough Coins');s.coins-=p.cost}}
     else{if(s.squadBattleTokens<offer.tokens)throw Error('Not enough Squad Battle Tokens');s.squadBattleTokens-=offer.tokens}
     if(!offer.promoCost)s.objectives.stock[type]=(s.objectives.stock[type]||0)+1;
@@ -107626,18 +107625,16 @@ globalThis.UltimateTeamUI=(()=>{
       ['Player Picks',Object.entries(economy.packs).filter(([,p])=>p.pick).map(([k])=>k)],
       ['Rating Upgrades',Object.entries(economy.packs).filter(([,p])=>p.guarantees?.some(g=>/^\d+\+$/.test(g))).map(([k])=>k)],
       ['Packs',Object.entries(economy.packs).filter(([,p])=>!p.guarantees&&!p.promoPool&&!p.pick).map(([k])=>k)]];
-    return '<section class="fc27-feature"><small>ROTATING COLLECTION</small><h1>Pack Store</h1><p>Compare player counts, guarantees and current odds before buying.</p></section>'+
-      '<div class="ut-title"><small>Stock resets 00:00 UTC · '+economy.dailyStock+' per pack</small>'+
-      btn('Refresh stock · '+objectives.stockPrice(s).toLocaleString()+' Coins','refresh-shop')+'</div>'+
+    return '<section class="fc27-feature"><small>FULL PACK CATALOG</small><h1>Pack Store</h1><p>Every available pack is listed below. Promo and rating odds are shown before purchase.</p></section>'+
       groups.map(([label,keys])=>'<section class="fc27-section"><h2>'+label+'</h2><div class="fc27-grid">'+keys.map(t=>{
         let p=economy.packs[t];if(!p)return '';
-        let left=Math.max(0,economy.dailyStock-(o.stock[t]||0)),miss=o.pity[t]||0;
+        let miss=o.pity[t]||0;
         let fixed=p.guarantees||[],count=(p.count??1)+fixed.length;
         let cost=p.promoCost?((s.promoTokens||0)>=p.promoCost?p.promoCost+' Promo Tokens':'Need '+p.promoCost+' Promo Tokens'):p.coins.toLocaleString()+' Coins';
-        return '<section class="ut-pack fc27-offer '+t+'"><div class="fc27-pack-mark" aria-hidden="true">◆</div><small>SCOUT COLLECTION · '+left+' LEFT</small><h3>'+esc(p.name)+'</h3><p>'+(p.positions?'Midfield-focused player pool':'All positions')+'</p>'+
+        return '<section class="ut-pack fc27-offer '+t+'"><div class="fc27-pack-mark" aria-hidden="true">◆</div><small>AVAILABLE NOW</small><h3>'+esc(p.name)+'</h3><p>'+(p.positions?'Midfield-focused player pool':'All positions')+'</p>'+
           '<p>'+count+' player items'+(fixed.length?' · '+fixed.length+' guaranteed slots':'')+'</p>'+
           oddsDetails(t)+'<p>Gold weight bonus after '+economy.pityStep+' packs without Gold or Promo · '+miss+' current misses</p>'+
-          (p.promoCost?btn(cost,'buy',t,s.promoTokens>=p.promoCost?'primary':''):left?btn(cost,'buy',t,'primary')+btn(p.tokens+' SB Tokens','buy-token',t):'<button disabled>Sold out</button>')+'</section>';
+          (p.promoCost?btn(cost,'buy',t,s.promoTokens>=p.promoCost?'primary':''):btn(cost,'buy',t,'primary')+btn(p.tokens+' SB Tokens','buy-token',t))+'</section>';
       }).join('')+'</div></section>').join('');
   }
   function packsPage(){let pending=(ut().pendingPicks||[]).map(p=>'<section class="ut-pack"><h3>Unclaimed Player Pick</h3>'+btn('Choose player','resume-pick',p.id)+'</section>').join('');let entries=Object.entries(ut().packTokens).filter(([,n])=>n>0);return '<div class="ut-title"><div><small>UNOPENED ITEMS</small><h2>Packs</h2></div><b>'+entries.reduce((n,[,c])=>n+c,0)+' unopened</b></div><div class="ut-pack-grid">'+pending+entries.map(([k,n])=>'<section class="ut-pack"><h3>'+esc(UltimateTeam.packs[k]?.name||k)+'</h3><p>Owned · '+n+'</p>'+oddsDetails(k)+btn('Open Pack','open-owned',k,'primary')+'</section>').join('')+'</div>'+(entries.length?'':'<p>No unopened packs. Visit Store or Squad Battles rewards to get packs.</p>')}

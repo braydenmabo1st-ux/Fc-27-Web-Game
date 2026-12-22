@@ -360,7 +360,6 @@ globalThis.UltimateTeam=(()=>{
   function buyPack(type,currency='coins'){let p=packs[type];if(!p)throw Error('Unknown pack');let s=get(),offer=E.packs[type];
     if(!offer)throw Error('This legacy pack is no longer sold');
     if(offer.promoCost){if(s.promoTokens<offer.promoCost)throw Error('Requires '+offer.promoCost+' Promo Tokens');s.promoTokens-=offer.promoCost}
-    else if((s.objectives.stock[type]||0)>=E.dailyStock)throw Error('Stock sold out. Refresh the shop or return tomorrow.');
     if(currency==='coins'){if(!s.unlimitedCoins){if(s.coins<p.cost)throw Error('Not enough Coins');s.coins-=p.cost}}
     else{if(s.squadBattleTokens<offer.tokens)throw Error('Not enough Squad Battle Tokens');s.squadBattleTokens-=offer.tokens}
     if(!offer.promoCost)s.objectives.stock[type]=(s.objectives.stock[type]||0)+1;
