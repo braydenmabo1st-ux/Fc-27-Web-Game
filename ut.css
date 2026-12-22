@@ -158,3 +158,10 @@ body:not(.playing) .panel.home{width:min(790px,94vw)}.home .mode-options{display
 .ut-card.card--thunderstruck-icon .storm-tag{color:#62450e}
 .ut-card.card--thunderstruck:not(.card--thunderstruck-icon),.ut-mini-card.card--thunderstruck:not(.card--thunderstruck-icon){color:#fff0c8!important}
 .ut-card.card--thunderstruck-icon .ut-card-top{color:#302314;text-shadow:0 1px 2px #fff8}
+
+.ut-odds{width:100%;font-size:12px;color:inherit;text-align:left;border-top:1px solid #ffffff30;padding:8px 0}
+.ut-odds summary{cursor:pointer;font-weight:700;color:#e8d692}
+.ut-odds p{font-size:11px;margin:6px 0;min-height:0}
+.ut-odds dl{margin:4px 0}
+.ut-odds dl div{display:flex;justify-content:space-between;gap:12px}
+.ut-odds dd{margin:0;font-variant-numeric:tabular-nums}

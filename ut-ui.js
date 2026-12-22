@@ -104,14 +104,19 @@ globalThis.UltimateTeamUI=(()=>{
         return card(c,'<div class="ut-card-actions">'+(dup?'<small>Duplicate</small>':'')+btn('Assign','assign',i.id,'primary')+btn('Compare','compare',c.key)+btn('3D preview','preview',c.key)+'</div>');
       }).join('')+(shown.length?'':'<p>No matching items.</p>')+'</div><div class="ut-actions">'+btn('Previous','prev')+btn('Next','next')+'</div>';
   }
+  function oddsDetails(type){
+    let odds=UltimateTeam.packOdds(type);if(!odds)return '';
+    return '<details class="ut-odds"><summary>Details · Pack odds</summary><p>Average chance per player slot</p><dl>'+
+      Object.entries(odds).map(([tier,prob])=>'<div><dt>'+tier[0].toUpperCase()+tier.slice(1)+'</dt><dd>'+(prob*100).toFixed(2)+'%</dd></div>').join('')+'</dl></details>';
+  }
   function store(){
     return '<div class="ut-title"><div><small>COIN STORE</small><h2>Store · Buy Packs</h2></div></div><p>Purchased packs are added to your Packs inventory.</p>'+
       '<div class="ut-pack-grid">'+Object.keys(UltimateTeam.packs).map(t=>{
         let p=UltimateTeam.packs[t];return '<section class="ut-pack '+t+'"><div class="ut-pack-art">'+UltimateTeamIconRenderer.svg()+'</div><h3>'+p.name+'</h3><p>'+
-          (p.minOverall?p.count+' players · '+p.minOverall+'+ OVR guaranteed':(p.count||5)+' player items')+'</p><small>'+p.cost.toLocaleString()+' Coins</small>'+btn('Buy Pack','buy',t,'primary')+'</section>';
+          (p.minOverall?p.count+' players · '+p.minOverall+'+ OVR guaranteed':(p.count||5)+' player items')+'</p><small>'+p.cost.toLocaleString()+' Coins</small>'+oddsDetails(t)+btn('Buy Pack','buy',t,'primary')+'</section>';
       }).join('')+'</div>';
   }
-  function packsPage(){let pending=(ut().pendingPicks||[]).map(p=>'<section class="ut-pack"><h3>Unclaimed Player Pick</h3>'+btn('Choose player','resume-pick',p.id)+'</section>').join('');let entries=Object.entries(ut().packTokens).filter(([,n])=>n>0);return '<div class="ut-title"><div><small>UNOPENED ITEMS</small><h2>Packs</h2></div><b>'+entries.reduce((n,[,c])=>n+c,0)+' unopened</b></div><div class="ut-pack-grid">'+pending+entries.map(([k,n])=>'<section class="ut-pack"><h3>'+esc(UltimateTeam.packs[k]?.name||k)+'</h3><p>Owned · '+n+'</p>'+btn('Open Pack','open-owned',k,'primary')+'</section>').join('')+'</div>'+(entries.length?'':'<p>No unopened packs. Visit Store or Squad Battles rewards to get packs.</p>')}
+  function packsPage(){let pending=(ut().pendingPicks||[]).map(p=>'<section class="ut-pack"><h3>Unclaimed Player Pick</h3>'+btn('Choose player','resume-pick',p.id)+'</section>').join('');let entries=Object.entries(ut().packTokens).filter(([,n])=>n>0);return '<div class="ut-title"><div><small>UNOPENED ITEMS</small><h2>Packs</h2></div><b>'+entries.reduce((n,[,c])=>n+c,0)+' unopened</b></div><div class="ut-pack-grid">'+pending+entries.map(([k,n])=>'<section class="ut-pack"><h3>'+esc(UltimateTeam.packs[k]?.name||k)+'</h3><p>Owned · '+n+'</p>'+oddsDetails(k)+btn('Open Pack','open-owned',k,'primary')+'</section>').join('')+'</div>'+(entries.length?'':'<p>No unopened packs. Visit Store or Squad Battles rewards to get packs.</p>')}
   function rankCrest(r,large=false){
     let tier=r.id.split('_')[0],col=tier==='elite'?'#e8d08c':tier==='gold'?'#e8bd54':tier==='silver'?'#cbd8dc':'#bd855c',size=large?148:38;
     return '<svg class="ut-rank-crest '+(large?'large':'')+'" viewBox="0 0 100 116" width="'+size+'" height="'+Math.round(size*1.16)+'" aria-label="'+esc(r.label)+' crest"><path d="M50 4 91 18 87 68Q83 92 50 111 17 92 13 68L9 18Z" fill="#101a20" stroke="'+col+'" stroke-width="6"/><path d="M50 17 78 27 75 66Q72 81 50 96 28 81 25 66L22 27Z" fill="'+col+'22" stroke="'+col+'" stroke-width="2"/><path d="m50 30 6 12 14 2-10 10 2 14-12-7-12 7 2-14-10-10 14-2Z" fill="'+col+'"/><text x="50" y="89" text-anchor="middle" fill="'+col+'" font-size="11" font-weight="900">'+r.id.split('_')[1].toUpperCase()+'</text></svg>';
@@ -141,7 +146,7 @@ globalThis.UltimateTeamUI=(()=>{
   }
   function battles(){return '<div class="ut-title"><div><small>WEEKLY COMPETITION</small><h2>Squad Battles</h2></div></div>'+(battlesTab==='rewards'?rewards():scouting())}
   function tokenStore(){
-    return '<div class="ut-title"><div><small>SQUAD BATTLES REWARDS</small><h2>Token Store</h2></div><div class="ut-token-balance">◈ '+ut().squadBattleTokens+' <small>SQUAD BATTLE TOKENS</small></div></div><p>Token purchases are added to Packs inventory.</p><div class="ut-token-store-grid">'+Object.entries(UltimateTeam.tokenPacks).map(([id,p])=>'<section class="ut-token-offer '+esc(id)+'"><div class="ut-pack-art">'+UltimateTeamIconRenderer.svg()+'</div><small>SB TOKEN EXCLUSIVE</small><h3>'+esc(p.label)+'</h3><p>'+esc(p.detail)+'</p><div class="ut-token-cost">◈ '+p.tokens+' <small>tokens</small></div>'+btn('Buy Pack','buy-token',id,'primary')+'</section>').join('')+'</div><div class="ut-token-hint">Earn tokens by reaching new Squad Battles ranks.</div>';
+    return '<div class="ut-title"><div><small>SQUAD BATTLES REWARDS</small><h2>Token Store</h2></div><div class="ut-token-balance">◈ '+ut().squadBattleTokens+' <small>SQUAD BATTLE TOKENS</small></div></div><p>Token purchases are added to Packs inventory.</p><div class="ut-token-store-grid">'+Object.entries(UltimateTeam.tokenPacks).map(([id,p])=>'<section class="ut-token-offer '+esc(id)+'"><div class="ut-pack-art">'+UltimateTeamIconRenderer.svg()+'</div><small>SB TOKEN EXCLUSIVE</small><h3>'+esc(p.label)+'</h3><p>'+esc(p.detail)+'</p><div class="ut-token-cost">◈ '+p.tokens+' <small>tokens</small></div>'+oddsDetails(p.packType)+btn('Buy Pack','buy-token',id,'primary')+'</section>').join('')+'</div><div class="ut-token-hint">Earn tokens by reaching new Squad Battles ranks.</div>';
   }
   function revealPage(){
     let pick=pulls.find(p=>p.pickId);if(pick)return '<div class="ut-title"><h2>Choose one player</h2></div><div class="ut-cards">'+pick.choices.map(c=>card(c,btn('Select player','choose-pick',pick.pickId+'~'+c.key,'primary'))).join('')+'</div>';

@@ -234,6 +234,33 @@ globalThis.UltimateTeam=(()=>{
   function rank(){let p=get().points,index=SQUAD_BATTLES_RANKS.reduce((a,r,i)=>p>=r.minPoints?i:a,0),r=SQUAD_BATTLES_RANKS[index],nextRank=SQUAD_BATTLES_RANKS[index+1]||null;return {index,id:r.id,name:r.label,label:r.label,points:p,threshold:r.minPoints,next:nextRank?.minPoints??null,nextRank,progress:nextRank?Math.max(0,Math.min(1,(p-r.minPoints)/(nextRank.minPoints-r.minPoints))):1,definition:r}}
   function previewRank(id){let s=get();if(!SQUAD_BATTLES_RANKS.some(r=>r.id===id))return false;s.previewedRanks=[...new Set([...(s.previewedRanks||[]),id])];save();return true}
   function addCard(c,promo=null){let s=get();if(s.inventory.length>=5000)throw Error('Club storage is full');let id='i'+(++s.serial);s.inventory.push({id,key:c.key,...(promo?{promo}: {})});return id}
+  function promoRate(pack){
+    return /Thunderstruck|Storm Surge/i.test(pack.name)?0.28:/ultimate|jumbo rare|guarantee|promo|future stars|icon|elite/i.test(pack.name)?0.14:/mega|rare gold|85\+|84\+/i.test(pack.name)?0.085:/premium gold|gold|83\+|82\+/i.test(pack.name)?0.05:/silver|81\+|80\+/i.test(pack.name)?0.025:0.01;
+  }
+  function packOdds(type){
+    let p=packs[type];if(!p)return null;
+    let floor=Math.max(p.minOverall||0,type==='elite'?85:0);
+    let base=baseCards.filter(c=>c.overall>=floor);
+    let stars=promoCards.filter(c=>c.overall>=floor);
+    let thunder=/Thunderstruck Guarantee|Thunderstruck Player Pick/i.test(p.name),fs=/Future Stars Guarantee|Future Stars Player Pick/i.test(p.name);
+    let forced=thunder||fs||/Guaranteed Promo|Promo Player Pick|Promo \+|85\+ Promo Pick|Icon\/Promo Bundle/.test(p.name);
+    let pick=/Player Pick|Promo Pick/i.test(p.name),out={bronze:0,silver:0,gold:0,promo:0};
+    if(pick){
+      if(forced){out.promo=1;return out}
+      for(let c of base)out[c.tier]+=1/(base.length||1);
+      return out;
+    }
+    let count=/Future Stars Guarantee|Thunderstruck Guarantee/i.test(p.name)?1:/86\+ Double/.test(p.name)?2:/87\+ Triple/.test(p.name)?3:(p.count||5);
+    let forcedSlots=p.name.startsWith('Future Stars + Thunderstruck')?Math.min(2,count):forced?1:0;
+    let rate=promoRate(p),normal=1-forcedSlots/count;
+    out.promo=forcedSlots/count+normal*rate;
+    for(let i=0;i<3;i++){
+      let tier=tiers[i],weight=p.odds[i]||0;
+      if(base.some(c=>c.tier===tier))out[tier]+=normal*(1-rate)*weight;
+      else for(let c of base)out[c.tier]+=normal*(1-rate)*weight/(base.length||1);
+    }
+    return out;
+  }
   function openPack(type,random=Math.random,payment='wallet'){
     let s=get(),pack=packs[type];if(!pack)throw Error('Unknown pack');
     let pick=/Player Pick|Promo Pick/i.test(pack.name),count=pick?(+pack.name.match(/1 of (\d+)/i)?.[1]||3):(pack.count||5);
@@ -248,7 +275,7 @@ globalThis.UltimateTeam=(()=>{
     if(!base.length||((fsOnly||thunderOnly||promoOnly)&&!stars.length))throw Error('No players meet the pack guarantee');
     if(payment==='wallet'){if(s.packTokens[type]>0)s.packTokens[type]--;else if(s.unlimitedCoins){}else if(s.coins>=pack.cost)s.coins-=pack.cost;else throw Error('Not enough coins')}
     let choose=a=>a[Math.min(a.length-1,Math.floor(random()*a.length))];
-    let grade=/Thunderstruck|Storm Surge/i.test(pack.name)?0.28:/ultimate|jumbo rare|guarantee|promo|future stars|icon|elite/i.test(pack.name)?0.14:/mega|rare gold|85\+|84\+/i.test(pack.name)?0.085:/premium gold|gold|83\+|82\+/i.test(pack.name)?0.05:/silver|81\+|80\+/i.test(pack.name)?0.025:0.01;
+    let grade=promoRate(pack);
     
     if(pick){
       let keys=[],options=fsOnly||thunderOnly||promoOnly?stars:base;
@@ -368,6 +395,6 @@ globalThis.UltimateTeam=(()=>{
   }
   function abandon(){session=null}
   function restore(doc){state=validate(doc);session=null;save();return state}
-  return {pool,tiers,packs,adminPackCatalog,ranks:SQUAD_BATTLES_RANKS,SQUAD_BATTLES_RANKS,tokenPacks,difficulties,slots,formationData,benchRoles,managers,tier,leagueLabels,init,get,save,redeemCode,item,rank,previewRank,openPack,openOwnedPack,choosePick,buyPack,openTokenPack,assign,setFormation,setManager,chemistry,fitsPosition,buildSquad,deck,refresh,prepareBattle,finish,awardMatch,adminGrantCoins,adminGrantSP,adminGrantPack,unlockPremium,abandon,importCards,restore,rolloverDaily,claimDaily,nextResetAt,localDay,exportSave,importSave,switchAccount,seasonTrack,claimSeason,claimAvailableSeason,promoCatalog,
+  return {pool,tiers,packs,packOdds,adminPackCatalog,ranks:SQUAD_BATTLES_RANKS,SQUAD_BATTLES_RANKS,tokenPacks,difficulties,slots,formationData,benchRoles,managers,tier,leagueLabels,init,get,save,redeemCode,item,rank,previewRank,openPack,openOwnedPack,choosePick,buyPack,openTokenPack,assign,setFormation,setManager,chemistry,fitsPosition,buildSquad,deck,refresh,prepareBattle,finish,awardMatch,adminGrantCoins,adminGrantSP,adminGrantPack,unlockPremium,abandon,importCards,restore,rolloverDaily,claimDaily,nextResetAt,localDay,exportSave,importSave,switchAccount,seasonTrack,claimSeason,claimAvailableSeason,promoCatalog,
     get importStatus(){return importStatus}};
 })();
