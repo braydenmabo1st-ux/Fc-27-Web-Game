@@ -185,7 +185,16 @@ globalThis.UltimateTeam=(()=>{
   function claimDaily(){let s=get();rolloverDaily();let r=s.pendingDailyClaim;if(!r)return null;s.coins+=r.coins;s.squadBattleTokens+=r.tokens;for(let t of r.packs||[])s.packTokens[t]=(s.packTokens[t]||0)+1;s.pendingDailyClaim=null;save();return r}
   const promoNames=['Solaris Surge','Neon Derby','Midnight Architects','Velvet Striker','Apex Academy'];
   function promoCatalog(){return promoNames.map((name,i)=>{let c=[...pool.values()].filter(x=>x.tier==='gold')[(hash(name)+i*97)%byTier.gold.length];return {id:'promo-'+i,name,tag:['PROMO','DERBY','TACTICS','FINISHER','RISING STAR'][i],lore:['A blazing new chapter','Built for the big occasion','The minds behind the match','Clinical under pressure','Tomorrow starts now'][i],playerId:c.playerId,teamId:c.teamId,overall:Math.min(99,c.overall+4+i),playstylePlus:(PlayStyles?.list?.(c.player)||[])[0]||'rapid',accent:['#f6ad32','#3adcf2','#9686ff','#ee5586','#63db8d'][i]}})}
-  function seasonTrack(){return Array.from({length:30},(_,i)=>({level:i+1,sp:(i+1)*100,free:i%5===0?{type:'promo',index:i/5%5|0}:i%3===0?{type:'tokens',amount:1}:i%2===0?{type:'pack',pack:'bronze'}:{type:'coins',amount:250},club:i===19?{type:'pack',pack:'admin:Future Stars Pack'}:i%10===9?{type:'pack',pack:'gold'}:i%4===3?{type:'pack',pack:'silver'}:{type:'coins',amount:500}}))}
+  function seasonTrack(){
+    return Array.from({length:30},(_,i)=>{
+      let band=Math.floor(i/5),free=i%5===4?{type:'pack',pack:i<10?'gold':'admin:2x 81+ Rare Gold Players'}:
+        i%4===2?{type:'tokens',amount:2+band}:{type:'coins',amount:2500+band*1500};
+      let club=i===19?{type:'pack',pack:'admin:Future Stars Pack'}:
+        i%3===2?{type:'pack',pack:band<2?'gold':band<4?'admin:3x 83+':'admin:2x 84+'}:
+        {type:'coins',amount:5000+band*3000};
+      return {level:i+1,sp:(i+1)*100,free,club};
+    });
+  }
   function redeemCode(input){
     let code=String(input||'').normalize('NFKC').trim().toUpperCase().replace(/[\s-]+/g,''),reward=globalThis.FC27_REWARD_CODES?.[code],s=get();
     if(!reward||!Object.hasOwn(globalThis.FC27_REWARD_CODES,code))throw Error('Unknown reward code');
@@ -197,6 +206,11 @@ globalThis.UltimateTeam=(()=>{
   }
   function unlockPremium(){let s=get();if(s.premiumPassUnlocked)return true;if(s.coins<10000)throw Error('Premium Pass costs 10,000 Coins');s.coins-=10000;s.premiumPassUnlocked=true;save();return true}
   function claimSeason(level,club=false){let s=get(),row=seasonTrack().find(x=>x.level===level),key=level+(club?':club':':free');if(!row||s.sp<row.sp||s.seasonPassClaims.includes(key)||club&&!s.premiumPassUnlocked)return false;let reward=club?row.club:row.free;s.seasonPassClaims.push(key);if(reward.type==='coins')s.coins+=reward.amount;if(reward.type==='tokens')s.squadBattleTokens+=reward.amount;if(reward.type==='pack')s.packTokens[reward.pack]=(s.packTokens[reward.pack]||0)+1;if(reward.type==='promo'){let p=promoCatalog()[reward.index],c=baseCards.find(x=>x.playerId===p.playerId&&x.teamId===p.teamId);if(c)addCard(c)}save();return reward}
+  function claimAvailableSeason(){
+    let s=get(),count=0;
+    for(let row of seasonTrack())for(let premium of [false,true])if(claimSeason(row.level,premium))count++;
+    return count;
+  }
   function awardMatch(score,difficulty='Semi-Pro'){let s=get(),gf=score[0],ga=score[1],win=gf>ga,draw=gf===ga,coins=(win?250:draw?150:100)+Math.min(4,gf)*20,sp=Math.round((win?100:draw?65:40)+(ga===0?25:0)+Math.min(4,gf)*10);coins=Math.round(coins*(1+.08*Math.max(0,difficulties.indexOf(difficulty))));s.coins+=coins;s.sp=(s.sp||0)+sp;save();return {coins,sp}}
   function adminGrantCoins(amount){let n=Math.floor(Number(amount));if(n<1||n>100000000)throw Error('Enter a positive coin amount');get().coins+=n;save();return n}
   function adminGrantSP(amount){let n=Math.floor(Number(amount));if(n<1||n>10000000)throw Error('Enter a positive SP amount');get().sp=(get().sp||0)+n;save();return n}
@@ -335,6 +349,6 @@ globalThis.UltimateTeam=(()=>{
   }
   function abandon(){session=null}
   function restore(doc){state=validate(doc);session=null;save();return state}
-  return {pool,tiers,packs,adminPackCatalog,ranks:SQUAD_BATTLES_RANKS,SQUAD_BATTLES_RANKS,tokenPacks,difficulties,slots,formationData,benchRoles,managers,tier,leagueLabels,init,get,save,redeemCode,item,rank,previewRank,openPack,openOwnedPack,choosePick,buyPack,openTokenPack,assign,setFormation,setManager,chemistry,fitsPosition,buildSquad,deck,refresh,prepareBattle,finish,awardMatch,adminGrantCoins,adminGrantSP,adminGrantPack,unlockPremium,abandon,importCards,restore,rolloverDaily,claimDaily,nextResetAt,localDay,exportSave,importSave,switchAccount,seasonTrack,claimSeason,promoCatalog,
+  return {pool,tiers,packs,adminPackCatalog,ranks:SQUAD_BATTLES_RANKS,SQUAD_BATTLES_RANKS,tokenPacks,difficulties,slots,formationData,benchRoles,managers,tier,leagueLabels,init,get,save,redeemCode,item,rank,previewRank,openPack,openOwnedPack,choosePick,buyPack,openTokenPack,assign,setFormation,setManager,chemistry,fitsPosition,buildSquad,deck,refresh,prepareBattle,finish,awardMatch,adminGrantCoins,adminGrantSP,adminGrantPack,unlockPremium,abandon,importCards,restore,rolloverDaily,claimDaily,nextResetAt,localDay,exportSave,importSave,switchAccount,seasonTrack,claimSeason,claimAvailableSeason,promoCatalog,
     get importStatus(){return importStatus}};
 })();

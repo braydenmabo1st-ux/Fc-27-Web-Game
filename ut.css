@@ -119,3 +119,18 @@ body:not(.playing) .panel.home{width:min(790px,94vw)}.home .mode-options{display
 @keyframes pw-lights{to{transform:scale(1.12) rotate(2deg);opacity:.6}}
 @keyframes pw-burst{from{transform:scale(.5);opacity:.8}to{transform:scale(1.5);opacity:0}}
 @media(prefers-reduced-motion:reduce){.pack-walkout *,.pack-walkout:before{animation:none!important}}
+
+/* Season Pass reward columns */
+.sp-screen .sp-track{gap:18px;padding:20px;align-items:stretch}
+.sp-screen .sp-level{flex:0 0 184px;min-width:184px;padding:0;scroll-snap-align:start}
+.sp-screen .sp-level:after{top:12px;left:calc(100% - 22px);width:40px;height:3px}
+.sp-screen .sp-level-label{font-size:13px;letter-spacing:1px;margin:0 0 14px}
+.sp-screen .sp-tiles{display:grid;grid-template-columns:1fr;gap:14px}
+.sp-screen .sp-tile{min-width:0;min-height:124px;transform:none;padding:12px;border-radius:9px}
+.sp-screen .sp-tile>*{transform:none}
+.sp-screen .sp-tile.free{background:linear-gradient(145deg,#74572c,#211e20 75%);border-color:#dfb964}
+.sp-screen .sp-tile.premium{background:linear-gradient(145deg,#503475,#171923 75%);border-color:#ad83ff}
+.sp-screen .sp-tile button:disabled{opacity:.55;cursor:default}
+.sp-screen .sp-tile small{letter-spacing:1.5px;color:#f4d48f}
+.sp-screen .sp-tile.premium small{color:#cbb3ff}
+.sp-screen .sp-progress{margin:16px 0}

@@ -1,0 +1,11 @@
+const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict');
+let c=vm.createContext({console,localStorage:{getItem:()=>null,setItem:()=>{}}});
+for(let f of ['rosters.js','playstyles.js','ut-core.js','pack-walkout.js'])vm.runInContext(fs.readFileSync(__dirname+'/../'+f,'utf8'),c);
+let ut=c.UltimateTeam,s=ut.get(),coins=s.coins;s.sp=300;
+assert.equal(ut.claimAvailableSeason(),3);
+assert(s.coins>coins);assert.equal(ut.claimAvailableSeason(),0);
+assert.equal(ut.claimSeason(4),false);
+let vini=[...ut.pool.values()].find(x=>x.player.name==='Vinícius Júnior'&&x.league==='laliga');
+assert(vini);let identity=c.PackWalkout.identity(vini);
+assert.equal(identity.nation,'Brazil');assert.equal(identity.league,'La Liga');
+console.log('PASS season rewards and Vini nationality');

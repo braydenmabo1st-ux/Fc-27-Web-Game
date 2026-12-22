@@ -4,6 +4,24 @@ globalThis.PackWalkout=(()=>{
   const qualifies=c=>!!c&&Number(c.overall)>=((globalThis.CardArt?.theme(c)==='future-stars'||c.isPromo||c.promo)?85:87);
   const countries={England:'GB',Spain:'ES',Germany:'DE',France:'FR',Portugal:'PT',Brazil:'BR',Argentina:'AR',Netherlands:'NL',Belgium:'BE',Italy:'IT',Norway:'NO',Sweden:'SE',Denmark:'DK',Croatia:'HR',Morocco:'MA',Senegal:'SN',Japan:'JP',USA:'US','United States':'US',Mexico:'MX',Uruguay:'UY',Colombia:'CO',Nigeria:'NG',Ghana:'GH',Canada:'CA',Ireland:'IE',Scotland:'GB',Wales:'GB',Switzerland:'CH',Austria:'AT',Poland:'PL',Turkey:'TR',Algeria:'DZ',Egypt:'EG',Serbia:'RS',Ukraine:'UA',Korea:'KR','South Korea':'KR'};
   function flag(name){let code=countries[name]||(/^[A-Z]{2}$/.test(name)?name:null);return code?String.fromCodePoint(...[...code].map(c=>127397+c.charCodeAt(0))):'◎'}
+  let nationsById=null,nationsByName=null,clubsById=null;
+  const norm=v=>String(v||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim();
+  function identity(c){
+    if(!nationsById){
+      nationsById=new Map();nationsByName=new Map();clubsById=new Map();
+      for(let team of ROSTERS)for(let p of team.players){
+        let id=p.eaId||p.id;
+        if(team.league==='International'){
+          if(id)nationsById.set(String(id),team.name);
+          nationsByName.set(norm(p.name),team.name);
+        }else if(id&&!team.utVirtual&&!clubsById.has(String(id)))clubsById.set(String(id),team.league);
+      }
+    }
+    let p=c.player||{},id=String(p.eaId||p.id||''),valid=v=>v&&!['international','unknown','national','n/a'].includes(norm(v));
+    let nation=[p.nation,p.country,p.nationality,c.nation,nationsById.get(id),nationsByName.get(norm(p.name))].find(valid)||'International';
+    let league=[p.league,globalThis.UltimateTeam?.leagueLabels?.[c.league],c.league].find(v=>valid(v))||clubsById.get(id)||'Pro League';
+    return {nation,league};
+  }
   function open(root,c,cardMarkup,done){
     if(active)active.close();
     let overlay=document.createElement('div'),timers=[],stage=0,previousPad=true;
@@ -11,7 +29,7 @@ globalThis.PackWalkout=(()=>{
     overlay.setAttribute('role','dialog');overlay.setAttribute('aria-modal','true');overlay.setAttribute('aria-label','Pack walkout');
     overlay.innerHTML='<div class="pw-lights"></div><div class="pw-floor"></div><div class="pw-content" aria-live="polite"></div><div class="pw-actions"><button type="button" class="pw-skip">Skip</button></div>';
     let content=overlay.querySelector('.pw-content'),button=overlay.querySelector('button');
-    let nation=c.player?.nation||c.player?.country||c.nation||'International',league=c.player?.league||globalThis.UltimateTeam?.leagueLabels?.[c.league]||c.league||'Pro League',pos=c.position||c.player?.position||c.player?.pos||'POS';
+    let {nation,league}=identity(c),pos=c.position||c.player?.position||c.player?.pos||'POS';
     function banner(label,symbol,value){
       content.replaceChildren();let box=document.createElement('div');box.className='pw-banner';
       let small=document.createElement('small'),icon=document.createElement('b'),title=document.createElement('strong');
@@ -32,5 +50,5 @@ globalThis.PackWalkout=(()=>{
     active={close,pad};show(0);button.focus({preventScroll:true});
     timers.push(setTimeout(()=>show(1),1400),setTimeout(()=>show(2),2800),setTimeout(()=>show(3),4200));
   }
-  return {qualifies,open,poll(){if(!active)return false;active.pad();return true}};
+  return {qualifies,identity,open,poll(){if(!active)return false;active.pad();return true}};
 })();
