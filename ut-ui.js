@@ -47,7 +47,7 @@ globalThis.UltimateTeamUI=(()=>{
   }
   function nav(){
     return '<header class="ut-header"><div class="ut-brand">'+UltimateTeamIconRenderer.svg()+'<div><small>FC 27</small><b>Ultimate Team</b></div></div>'+
-      '<div class="ut-wallet">'+ut().coins.toLocaleString()+' <small>COINS</small><span class="ut-token-wallet">◈ '+ut().squadBattleTokens+' <small>SB TOKENS</small></span><span>✦ '+(ut().sp||0)+' <small>SP</small></span></div>'+btn('Save','save-game')+btn('Account','account')+btn('Exit','exit')+'</header>'+
+      '<div class="ut-wallet">'+(ut().unlimitedCoins?'∞':ut().coins.toLocaleString())+' <small>COINS</small><span class="ut-token-wallet">◈ '+ut().squadBattleTokens+' <small>SB TOKENS</small></span><span>✦ '+(ut().sp||0)+' <small>SP</small></span></div>'+btn('Save','save-game')+btn('Account','account')+btn('Exit','exit')+'</header>'+
       '<nav class="ut-nav">'+[['hub','Club'],['squad','Squad'],['store','Store'],['packs','Packs ('+Object.values(ut().packTokens).reduce((a,b)=>a+b,0)+')'],['tokens','Token Store'],['pass','Season Pass'],['codes','Code Redemption'],['battles','Squad Battles']].map(([p,n])=>btn(n,'nav',p,page===p?'selected':'')).join('')+'</nav>';
   }
   function codePage(){return '<section class="ut-panel"><small>CLUB REWARDS</small><h1>Code Redemption</h1><p>Enter a game reward code to claim its benefits.</p><form id="ut-code-form"><label>Reward code <input id="ut-code-input" placeholder="Enter code" autocomplete="off" autocapitalize="characters" spellcheck="false" required></label> <button class="primary" type="submit">Redeem</button></form></section>'}
@@ -159,7 +159,7 @@ globalThis.UltimateTeamUI=(()=>{
     let root=$('ut-shell');root.hidden=false;
     let content=page==='hub'?hub():page==='squad'?squad():page==='management'?management():page==='club'?club():page==='store'?store():page==='packs'?packsPage():page==='tokens'?tokenStore():page==='codes'?codePage():page==='pass'?seasonPass():page==='battles'?battles():page==='reveal'?revealPage():page==='results'?results():'';
     root.innerHTML='<div class="ut-wrap">'+nav()+(notice?'<div role="status" class="ut-notice">'+esc(notice)+'</div>':'')+content+'</div>';
-    let codeForm=$('ut-code-form');if(codeForm)codeForm.addEventListener('submit',e=>{e.preventDefault();try{let r=UltimateTeam.redeemCode($('ut-code-input').value);notice='Reward claimed'+(r.coins?' · '+r.coins+' Coins':'')+(r.sp?' · '+r.sp+' SP':'')+(r.pack?' · Pack added':'')}catch(err){notice=err.message}render(false)});
+    let codeForm=$('ut-code-form');if(codeForm)codeForm.addEventListener('submit',e=>{e.preventDefault();try{let r=UltimateTeam.redeemCode($('ut-code-input').value);notice=r.unlimitedCoins?'Unlimited Coins enabled':r.setCoins!==undefined?'Balance set to '+r.setCoins.toLocaleString()+' Coins':'Reward claimed'+(r.coins?' · '+r.coins+' Coins':'')+(r.sp?' · '+r.sp+' SP':'')+(r.pack?' · Pack added':'')}catch(err){notice=err.message}render(false)});
     if(focus&&!codeForm)root.focus({preventScroll:true});
     if(walkoutPending){
       let c=walkoutPending;walkoutPending=null;
