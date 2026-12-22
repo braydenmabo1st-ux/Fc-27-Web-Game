@@ -171,3 +171,9 @@ body:not(.playing) .panel.home{width:min(790px,94vw)}.home .mode-options{display
 .ut-mini-card:has(.ut-mini-screenshot){background:transparent!important;border:0!important;padding:0!important}
 .ut-mini-card:has(.ut-mini-screenshot)>b,.ut-mini-card:has(.ut-mini-screenshot)>em,.ut-mini-card:has(.ut-mini-screenshot)>small{display:none}
 .ut-mini-screenshot{display:block;width:100%;height:auto}
+
+/* Thunderstruck Icons: ivory floodlights and warm gold edges. */
+.pack-walkout--storm.pack-walkout--storm-icon{background:radial-gradient(ellipse at 50% 62%,#fffdf4 0%,#f5e6c9 12%,#c9a56d 25%,#514335 43%,#17171d 67%,#080a10 90%)!important}
+.pack-walkout--storm-icon .pw-lights{background:repeating-conic-gradient(from 15deg at 50% 64%,transparent 0deg 12deg,#fff8e8a0 13deg 15deg,transparent 17deg 28deg)!important}
+.pack-walkout--storm-icon .pw-floor{background-color:#e5d5b633!important}
+.pack-walkout--storm-icon .pw-banner{color:#fff9e9;text-shadow:0 2px 12px #49351d,0 0 24px #e9ba73}

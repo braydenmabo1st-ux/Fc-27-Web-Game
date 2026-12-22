@@ -27,6 +27,7 @@ globalThis.PackWalkout=(()=>{
     if(active)active.close();
     let overlay=document.createElement('div'),timers=[],stage=0,previousPad=true;
     overlay.className='pack-walkout '+(CardArt.theme(c)==='thunderstruck'?'pack-walkout--storm':CardArt.theme(c)==='future-stars'?'pack-walkout--stars':'pack-walkout--metal');
+    if(CardArt.theme(c)==='thunderstruck' && c.promo?.isIcon) overlay.classList.add('pack-walkout--storm-icon');
     overlay.setAttribute('role','dialog');overlay.setAttribute('aria-modal','true');overlay.setAttribute('aria-label','Pack walkout');
     overlay.innerHTML='<div class="pw-lights"></div><div class="pw-floor"></div><div class="pw-content" aria-live="polite"></div><div class="pw-actions"><button type="button" class="pw-skip">Skip</button></div>';
     let content=overlay.querySelector('.pw-content'),button=overlay.querySelector('button');

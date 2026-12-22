@@ -325,6 +325,11 @@ body:not(.playing) .panel.home{width:min(790px,94vw)}.home .mode-options{display
 .ut-mini-card:has(.ut-mini-screenshot)>b,.ut-mini-card:has(.ut-mini-screenshot)>em,.ut-mini-card:has(.ut-mini-screenshot)>small{display:none}
 .ut-mini-screenshot{display:block;width:100%;height:auto}
 
+/* Thunderstruck Icons: ivory floodlights and warm gold edges. */
+.pack-walkout--storm.pack-walkout--storm-icon{background:radial-gradient(ellipse at 50% 62%,#fffdf4 0%,#f5e6c9 12%,#c9a56d 25%,#514335 43%,#17171d 67%,#080a10 90%)!important}
+.pack-walkout--storm-icon .pw-lights{background:repeating-conic-gradient(from 15deg at 50% 64%,transparent 0deg 12deg,#fff8e8a0 13deg 15deg,transparent 17deg 28deg)!important}
+.pack-walkout--storm-icon .pw-floor{background-color:#e5d5b633!important}
+.pack-walkout--storm-icon .pw-banner{color:#fff9e9;text-shadow:0 2px 12px #49351d,0 0 24px #e9ba73}
 </style></head>
 <body><button class="account-open" data-account-open>Account</button><span id="autosave-status" class="autosave-status">Guest save · local</span><div id="ut-shell" tabindex="-1" aria-label="Ultimate Team" hidden></div><canvas id="pitch" aria-label="Live 3D soccer stadium"></canvas>
 <div id="vignette"></div><div id="brand"><b>FC<span>27</span></b><small>ULTIMATE TEAM / CLUB</small></div>
@@ -103900,7 +103905,7 @@ globalThis.CardArt=(()=>{
   function image(card){
     let index=card?.promo?.index;
     return theme(card)==='thunderstruck'&&Number.isInteger(index)&&index>=0&&index<91
-      ? './assets/cards/thunder-players/'+String(index).padStart(2,'0')+'.png':null;
+      ? './assets/cards/thunder-players/'+String(index).padStart(2,'0')+'.png?v=sharp1':null;
   }
   return {theme,classes,image};
 })();
@@ -103943,6 +103948,7 @@ globalThis.PackWalkout=(()=>{
     if(active)active.close();
     let overlay=document.createElement('div'),timers=[],stage=0,previousPad=true;
     overlay.className='pack-walkout '+(CardArt.theme(c)==='thunderstruck'?'pack-walkout--storm':CardArt.theme(c)==='future-stars'?'pack-walkout--stars':'pack-walkout--metal');
+    if(CardArt.theme(c)==='thunderstruck' && c.promo?.isIcon) overlay.classList.add('pack-walkout--storm-icon');
     overlay.setAttribute('role','dialog');overlay.setAttribute('aria-modal','true');overlay.setAttribute('aria-label','Pack walkout');
     overlay.innerHTML='<div class="pw-lights"></div><div class="pw-floor"></div><div class="pw-content" aria-live="polite"></div><div class="pw-actions"><button type="button" class="pw-skip">Skip</button></div>';
     let content=overlay.querySelector('.pw-content'),button=overlay.querySelector('button');
