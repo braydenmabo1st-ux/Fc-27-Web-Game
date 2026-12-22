@@ -95,11 +95,12 @@ globalThis.UltimateTeam=(()=>{
   const promoCards=(globalThis.FUTURE_STARS_PLAYERS||[]).map((fs,index)=>{
     let n=normalizeName(fs.name),matches=baseCards.filter(c=>normalizeName(c.player.name)===n);
     if(!matches.length)matches=baseCards.filter(c=>n.startsWith(normalizeName(c.player.name)+' ')&&normalizeName(c.player.name).includes(' '));
+    if(!matches.length&&n.includes(' ')){let aliases=baseCards.filter(c=>normalizeName(c.player.name).endsWith(' '+n));if(new Set(aliases.map(c=>c.playerId)).size===1)matches=aliases}
     let base=matches[0];
     let player=base?.player;
     if(!player){
       let stat=fs.stats||{pac:fs.overall,sho:fs.overall,pas:fs.overall,dri:fs.overall,def:fs.overall,phy:fs.overall};
-      player={id:'fs-player-'+index,name:fs.name,shirtName:fs.name.split(' ').at(-1),pos:fs.position,overall:fs.overall,number:0,ratings:Object.fromEntries(Object.entries(stat).map(([k,v])=>[k.toUpperCase(),v]))};
+      player={id:'fs-player-'+index,name:fs.name,shirtName:fs.name.split(' ').at(-1),pos:fs.position,overall:fs.overall,number:0,appearance:{source:'unverified placeholder',skinToneHex:'#b98d70',hairColorHex:'#39281e',hairStyle:'short_textured',facialHair:'none'},ratings:Object.fromEntries(Object.entries(stat).map(([k,v])=>[k.toUpperCase(),v]))};
       PlayStyles.setStyles(player,fs.playstyles||[],[]);
       promoTeam.players.push(player);
     }

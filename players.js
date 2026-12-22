@@ -1,3 +1,15 @@
+// Stable render-only placeholders for profiles without appearance references.
+globalThis.resolveRenderAppearance=(()=>{
+  const cache=new WeakMap();
+  const placeholder=Object.freeze({source:'unverified placeholder',skinToneHex:'#b98d70',hairColorHex:'#39281e',facialHairColorHex:'#39281e',hairStyle:'short_textured',facialHair:'none'});
+  return (player,fallback)=>{
+    let a=player?.likeness?.appearance||player?.appearance||fallback;
+    if(!a)return placeholder;
+    if(a.source!=='unverified neutral'||a.skinToneHex!=='#aaa49e')return a;
+    if(!cache.has(a))cache.set(a,Object.freeze({...a,...placeholder}));
+    return cache.get(a);
+  };
+})();
 // Live joint hierarchy and individual materials for the anatomical footballer meshes.
 const PlayerModels=(()=>{
   const {mm,model,draw,shadow,createTexture,releaseTexture,cameraDistance}=Engine, {meshes}=FootballerRig;
@@ -61,7 +73,7 @@ const PlayerModels=(()=>{
     materials.set(p,m);return m;
   }
   function drawRig(p,team,controlled,time,lod,showIndicator){
-    let a=p.roster.likeness?.appearance||p.appearance;
+    let a=resolveRenderAppearance(p.roster,p.appearance);
     if(p.appearance!==a)p.appearance=a;
     let m=getMaterials(p,team),build=a.build||'athletic';
     let h=clamp((p.roster.heightCm||183)/183,.82,1.15);

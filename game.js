@@ -727,11 +727,11 @@
     if(coopCharge?.id===index)coopCharge=null;
     replayFrames=[];replayTick=0;subSelected=subFrom;subFrom=null;return true;
   }
-  function loop(ms){
+  function renderFrame(ms){
     let dt=last?clamp((ms-last)/1000,0,.1):0;last=ms;pollCoop(dt);if(!UltimateTeamUI.pollPad(dt))pollPad(dt);if(utPreview&&!PlayerShowcase.active){utPreview=false;UltimateTeamUI.restore()}
     acc+=dt;let step=1/60;while(acc>=step){simulate(step);acc-=step}
     if(!paused)noticeTime=Math.max(0,noticeTime-dt);
-    if(PlayerShowcase.active){PlayerShowcase.render(dt,settings.time==='Night');requestAnimationFrame(loop);return}
+    if(PlayerShowcase.active){PlayerShowcase.render(dt,settings.time==='Night');return}
     let replay=replayView(),shownBall=replay?.ball||ball,shownPlayers=replay?.players||players;
     let shownControlled=replay?.controlled??controlled;
     let focusP=active?[mix(shownBall.p[0],shownPlayers[shownControlled].p[0],.16),mix(shownBall.p[2],shownPlayers[shownControlled].p[1],.16)]:[0,0];
@@ -802,7 +802,15 @@
     if(active||paused)updateHud();
     refreshDetails();
     let controllerBadge=$('controller-status');if(controllerBadge)controllerBadge.textContent=controllerStatus();
-    requestAnimationFrame(loop);
+
+  }
+  let lastFrameError=0;
+  function loop(ms){
+    try{renderFrame(ms)}
+    catch(e){
+      acc=0;
+      if(ms-lastFrameError>5000||!lastFrameError){console.warn('Match frame recovered',e);lastFrameError=ms||1}
+    }finally{requestAnimationFrame(loop)}
   }
   const btn=(label,cmd,primary=false)=>'<button '+(primary?'class="primary" ':'')+'data-cmd="'+cmd+'">'+label+'</button>';
   const back=()=>btn('← Back','back');

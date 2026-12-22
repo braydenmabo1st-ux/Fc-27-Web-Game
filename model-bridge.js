@@ -3,7 +3,7 @@
 globalThis.ModelBridge=(()=>{
   let panelInfo;
   let T,clone,template,renderer,scene,camera,details,kitPanels,units=1,baseY=0,ready=false,failed=false;
-  const rigs=new Map(),queue=new Map(),pending=new Map(),maps=new Map();
+  const rigs=new Map(),queue=new Map(),pending=new Map(),maps=new Map(),surfaceLevels=new Map();
   let buildScheduled=false;
   const yieldFrame=()=>new Promise(resolve=>requestAnimationFrame(()=>setTimeout(resolve,0)));
   function scheduleBuild(){
@@ -30,7 +30,7 @@ globalThis.ModelBridge=(()=>{
     if(!['skin','face','jersey','shorts','socks','hair'].includes(role))return mat.map;
     let skin=a.skinToneHex||'#aaa49e',hair=a.hairColorHex||'#383838';
     let primary=team.primaryHex||team.color||'#ffffff',secondary=team.secondaryHex||team.trim||'#222222';
-    let key=JSON.stringify([mat.map.uuid,role,skin,hair,team.id,team.kitSource,primary,secondary,team.short,team.sponsor,p.id,p.shirtName||p.name,p.number]);
+    let key=JSON.stringify(['surface',mat.map.uuid,role,role==='hair'?hair:skin]);
     if(maps.has(key))return maps.get(key);
     let c=document.createElement('canvas');c.width=c.height=512;
     let ctx=c.getContext('2d',{willReadFrequently:true});
@@ -45,29 +45,33 @@ globalThis.ModelBridge=(()=>{
 
       }
     }else{
-      ctx.drawImage(mat.map.image,0,0,512,512);
-      let pixels=ctx.getImageData(0,0,512,512),d=pixels.data;
-      const rgb=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
-      let col=rgb(role==='hair'?hair:skin),sum=0,count=0;
-      // Estimate source exposure from the central skin region before recoloring.
-      for(let y=180;y<365;y+=4)for(let x=120;x<390;x+=4){
-        let i=(y*512+x)*4,l=d[i]*.3+d[i+1]*.59+d[i+2]*.11;
-        if(l>45&&l<210){sum+=l;count++}
-      }
-      let baseline=count?sum/count:145;
-      for(let i=0;i<d.length;i+=4){
-        let l=d[i]*.3+d[i+1]*.59+d[i+2]*.11;
-        let level=Math.max(.70,Math.min(1.22,1+(l-baseline)/255*.65));
-        if(role==='face'&&details?.eyeMasks){
-          let u=(i/4%512)/512,v=Math.floor(i/4/512)/512;
-          for(let m of details.eyeMasks){
-            let d=((u-m.u)/m.ru)**2+((v-m.v)/m.rv)**2;
-            if(d<1){let blend=(1-d)**2*.78;level=level*(1-blend)+blend}
-          }
+      let levelKey=mat.map.uuid+'|'+role,levels=surfaceLevels.get(levelKey);
+      if(!levels){
+        ctx.drawImage(mat.map.image,0,0,512,512);
+        let d=ctx.getImageData(0,0,512,512).data,sum=0,count=0;
+        for(let y=180;y<365;y+=4)for(let x=120;x<390;x+=4){
+          let i=(y*512+x)*4,l=d[i]*.3+d[i+1]*.59+d[i+2]*.11;
+          if(l>45&&l<210){sum+=l;count++}
         }
-        let y=Math.floor(i/4/512)/512;
-        if(role==='face'&&y>.73){let t=Math.min(1,(y-.73)/.06);level=level*(1-t)+t}
-        for(let k=0;k<3;k++)d[i+k]=Math.min(255,col[k]*level);
+        let baseline=count?sum/count:145;
+        levels=new Float32Array(512*512);
+        for(let n=0;n<levels.length;n++){
+          let i=n*4,l=d[i]*.3+d[i+1]*.59+d[i+2]*.11;
+          let level=Math.max(.70,Math.min(1.22,1+(l-baseline)/255*.65));
+          let u=(n%512)/512,v=Math.floor(n/512)/512;
+          if(role==='face'&&details?.eyeMasks)for(let m of details.eyeMasks){
+            let dist=((u-m.u)/m.ru)**2+((v-m.v)/m.rv)**2;
+            if(dist<1){let blend=(1-dist)**2*.78;level=level*(1-blend)+blend}
+          }
+          if(role==='face'&&v>.73){let t=Math.min(1,(v-.73)/.06);level=level*(1-t)+t}
+          levels[n]=level;
+        }
+        surfaceLevels.set(levelKey,levels);
+      }
+      let pixels=ctx.createImageData(512,512),d=pixels.data;
+      let col=[1,3,5].map(i=>parseInt((role==='hair'?hair:skin).slice(i,i+2),16));
+      for(let n=0;n<levels.length;n++){
+        let i=n*4,l=levels[n];d[i]=col[0]*l;d[i+1]=col[1]*l;d[i+2]=col[2]*l;d[i+3]=255;
       }
       ctx.putImageData(pixels,0,0);
     }
@@ -92,7 +96,7 @@ globalThis.ModelBridge=(()=>{
     let t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;eyeMaps.set(hex,t);return t;
   }
   function makeRig(p,team){
-    let appearance={...p,...(p.likeness?.appearance||p.appearance||{})};
+    let appearance={...p,...(globalThis.resolveRenderAppearance?.(p)||p.likeness?.appearance||p.appearance||{})};
     let model=clone(template),root=new T.Group(),bones={},mats=[];
     model.position.y-=baseY;root.add(model);
     model.traverse(o=>{
@@ -294,6 +298,11 @@ globalThis.ModelBridge=(()=>{
       r.entityId=p.id;pose(r,p);queue.set(key,r);return true;
     }catch(e){console.warn('Player rig fallback',e);if(r){dispose(r);rigs.delete(key)}return false}
   }
+  function trimTextureCache(){
+    if(maps.size<=128)return;
+    let used=new Set();for(let r of rigs.values())for(let m of r.mats)if(m.map)used.add(m.map);
+    for(let [key,tex] of maps){if(maps.size<=96)break;if(!used.has(tex)){tex.dispose();maps.delete(key)}}
+  }
   function flush(){
     if(!ready||!queue.size)return;
     let state=Engine.getRenderState();
@@ -308,6 +317,7 @@ globalThis.ModelBridge=(()=>{
       renderer.setViewport(0,0,state.canvas.width,state.canvas.height);
       renderer.render(scene,camera);
       for(let [key,r] of rigs)if(!queue.has(key)){dispose(r);rigs.delete(key)}
+      trimTextureCache();
     }catch(e){console.warn('GLB render failed; switching to procedural rig',e);ready=false;failed=true}
     finally{renderer.resetState();Engine.resumeNative()}
   }
