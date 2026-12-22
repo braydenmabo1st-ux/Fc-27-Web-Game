@@ -248,6 +248,31 @@ body:not(.playing) .panel.home{width:min(790px,94vw)}.home .mode-options{display
 @keyframes beam-turn{from{opacity:0;transform:scale(1.3) rotate(-8deg)}35%,80%{opacity:1}to{opacity:0;transform:scale(1.5) rotate(8deg)}}
 @media(prefers-reduced-motion:reduce){.ut-walkout--elite,.ut-walkout--elite .ut-walkout-card,.walkout-door,.walkout-beams{animation:none!important}.walkout-door{display:none}}
 
+/* Four-stage pack walkout */
+.pack-walkout{position:fixed;inset:0;z-index:100;display:grid;place-items:center;overflow:hidden;background:radial-gradient(ellipse at 50% 68%,#59421c,#11121b 42%,#05070c 80%);--beam:#f9d278;--glow:#b28335;color:#fff}
+.pack-walkout--stars{--beam:#92eaff;--glow:#8750f2;background:radial-gradient(ellipse at 50% 68%,#472975,#161029 42%,#05070c 80%)}
+.pw-lights,.pw-floor{position:absolute;inset:0;pointer-events:none}
+.pw-lights{background:repeating-conic-gradient(from 15deg at 50% 72%,transparent 0deg 12deg,var(--glow) 13deg,transparent 15deg 25deg);opacity:.35;animation:pw-lights 1.4s ease-in-out infinite alternate}
+.pw-floor{top:72%;background:repeating-linear-gradient(90deg,transparent 0 9%,var(--glow) 9.2% 9.4%,transparent 9.6% 18%);transform:perspective(180px) rotateX(40deg) scale(1.5);transform-origin:top;opacity:.5}
+.pw-content{position:relative;z-index:1;text-align:center;width:min(90%,520px)}
+.pw-banner{display:grid;justify-items:center;gap:10px;animation:pw-enter 1.4s ease both;text-shadow:0 0 24px var(--glow)}
+.pw-banner small{letter-spacing:.4em;color:var(--beam);font-weight:800}
+.pw-banner b{font-size:clamp(44px,9vw,90px);line-height:1}
+.pw-banner strong{font-size:clamp(28px,6vw,62px);letter-spacing:.04em;font-weight:950}
+.pack-walkout[data-stage="2"] .pw-banner strong{font-size:clamp(72px,15vw,150px);color:var(--beam)}
+.pw-card{width:min(265px,65vw);margin:auto;animation:pw-drop .65s ease both;filter:drop-shadow(0 0 25px var(--glow))}
+.pw-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;padding:8px;background:#151320;border:1px solid var(--glow);border-radius:8px;font-size:12px}
+.pw-stats b{color:var(--beam)}
+.pw-actions{position:absolute;bottom:5%;right:5%;z-index:2}
+.pw-skip{border:1px solid var(--beam);color:#fff;background:#171821e8;padding:12px 24px;border-radius:8px;cursor:pointer;font-weight:800}
+.pw-skip:focus-visible{outline:3px solid var(--beam);outline-offset:4px}
+.pack-walkout[data-stage="3"]:before{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-conic-gradient(at 50% 50%,transparent 0deg 13deg,var(--beam) 14deg 15deg,transparent 16deg 28deg);opacity:.3;animation:pw-burst .8s ease-out both}
+@keyframes pw-enter{0%{opacity:0;transform:scale(1.25) translateY(-12px)}16%,82%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(.94)}}
+@keyframes pw-drop{0%{opacity:0;transform:scale(.7) translateY(30px)}65%{opacity:1;transform:scale(1.04)}100%{transform:scale(1)}}
+@keyframes pw-lights{to{transform:scale(1.12) rotate(2deg);opacity:.6}}
+@keyframes pw-burst{from{transform:scale(.5);opacity:.8}to{transform:scale(1.5);opacity:0}}
+@media(prefers-reduced-motion:reduce){.pack-walkout *,.pack-walkout:before{animation:none!important}}
+
 </style></head>
 <body><button class="account-open" data-account-open>Account</button><span id="autosave-status" class="autosave-status">Guest save · local</span><div id="ut-shell" tabindex="-1" aria-label="Ultimate Team" hidden></div><canvas id="pitch" aria-label="Live 3D soccer stadium"></canvas>
 <div id="vignette"></div><div id="brand"><b>FC<span>27</span></b><small>ULTIMATE TEAM / CLUB</small></div>
@@ -103583,6 +103608,44 @@ globalThis.CardArt=(()=>{
 })();
 
 </script><script>
+/* Pack walkouts. The overlay owns its timers and input until dismissed. */
+globalThis.PackWalkout=(()=>{
+  let active=null;
+  const qualifies=c=>!!c&&Number(c.overall)>=((globalThis.CardArt?.theme(c)==='future-stars'||c.isPromo||c.promo)?85:87);
+  const countries={England:'GB',Spain:'ES',Germany:'DE',France:'FR',Portugal:'PT',Brazil:'BR',Argentina:'AR',Netherlands:'NL',Belgium:'BE',Italy:'IT',Norway:'NO',Sweden:'SE',Denmark:'DK',Croatia:'HR',Morocco:'MA',Senegal:'SN',Japan:'JP',USA:'US','United States':'US',Mexico:'MX',Uruguay:'UY',Colombia:'CO',Nigeria:'NG',Ghana:'GH',Canada:'CA',Ireland:'IE',Scotland:'GB',Wales:'GB',Switzerland:'CH',Austria:'AT',Poland:'PL',Turkey:'TR',Algeria:'DZ',Egypt:'EG',Serbia:'RS',Ukraine:'UA',Korea:'KR','South Korea':'KR'};
+  function flag(name){let code=countries[name]||(/^[A-Z]{2}$/.test(name)?name:null);return code?String.fromCodePoint(...[...code].map(c=>127397+c.charCodeAt(0))):'◎'}
+  function open(root,c,cardMarkup,done){
+    if(active)active.close();
+    let overlay=document.createElement('div'),timers=[],stage=0,previousPad=true;
+    overlay.className='pack-walkout '+(CardArt.theme(c)==='future-stars'?'pack-walkout--stars':'pack-walkout--metal');
+    overlay.setAttribute('role','dialog');overlay.setAttribute('aria-modal','true');overlay.setAttribute('aria-label','Pack walkout');
+    overlay.innerHTML='<div class="pw-lights"></div><div class="pw-floor"></div><div class="pw-content" aria-live="polite"></div><div class="pw-actions"><button type="button" class="pw-skip">Skip</button></div>';
+    let content=overlay.querySelector('.pw-content'),button=overlay.querySelector('button');
+    let nation=c.player?.nation||c.player?.country||c.nation||'International',league=c.player?.league||globalThis.UltimateTeam?.leagueLabels?.[c.league]||c.league||'Pro League',pos=c.position||c.player?.position||c.player?.pos||'POS';
+    function banner(label,symbol,value){
+      content.replaceChildren();let box=document.createElement('div');box.className='pw-banner';
+      let small=document.createElement('small'),icon=document.createElement('b'),title=document.createElement('strong');
+      small.textContent=label;icon.textContent=symbol;title.textContent=String(value).toUpperCase();box.append(small,icon,title);content.append(box);
+    }
+    function show(n){
+      stage=n;overlay.dataset.stage=String(n);
+      if(n===0)banner('COUNTRY',flag(String(nation)),nation);
+      if(n===1)banner('LEAGUE','◇',league);
+      if(n===2)banner('POSITION','',pos||'POS');
+      if(n===3){let r=c.player?.ratings||{},stats=['PAC','SHO','PAS','DRI','DEF','PHY'].map((k,i)=>{let v=Array.isArray(r)?r[i]:r[k]??r[k.toLowerCase()];return '<span><b>'+k+'</b> '+(Number.isFinite(v)?v:'—')+'</span>'}).join('');content.innerHTML='<div class="pw-card">'+cardMarkup+'<div class="pw-stats">'+stats+'</div></div>';button.textContent='Continue';button.focus({preventScroll:true})}
+    }
+    function skip(){if(stage<3){timers.forEach(clearTimeout);show(3)}else close()}
+    function key(e){if(e.code==='Tab')return;e.stopImmediatePropagation();if(['Space','Enter','Escape'].includes(e.code)){e.preventDefault();if(!e.repeat)skip()}}
+    function close(){timers.forEach(clearTimeout);document.removeEventListener('keydown',key,true);overlay.remove();active=null;done?.()}
+    function pad(){let p=GamepadInput.read()[0],pressed=!!p?.buttons[0]?.pressed;if(pressed&&!previousPad)skip();previousPad=pressed}
+    button.addEventListener('click',skip);root.append(overlay);document.addEventListener('keydown',key,true);
+    active={close,pad};show(0);button.focus({preventScroll:true});
+    timers.push(setTimeout(()=>show(1),1400),setTimeout(()=>show(2),2800),setTimeout(()=>show(3),4200));
+  }
+  return {qualifies,open,poll(){if(!active)return false;active.pad();return true}};
+})();
+
+</script><script>
 globalThis.UltimateTeamIconRenderer=(()=>{
   const svg='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 136" role="img" aria-label="Ultimate Team crest"><defs><linearGradient id="ut-metal" x2="1" y2="1"><stop stop-color="#fff3ae"/><stop offset=".23" stop-color="#b57c25"/><stop offset=".46" stop-color="#ffe69a"/><stop offset=".7" stop-color="#94601d"/><stop offset="1" stop-color="#f3cf6c"/></linearGradient><linearGradient id="ut-obsidian" x2=".8" y2="1"><stop stop-color="#39434b"/><stop offset=".5" stop-color="#101921"/><stop offset="1" stop-color="#27333b"/></linearGradient></defs><path d="M60 3 112 20 108 79Q103 107 60 133 17 107 12 79L8 20Z" fill="url(#ut-metal)"/><path d="M60 10 104 25 100 78Q95 102 60 124 25 102 20 78L16 25Z" fill="url(#ut-obsidian)" stroke="#f4d779" stroke-width="1.5"/><path d="M27 34 60 23 93 34M27 81 60 105 93 81" fill="none" stroke="#a57d37" stroke-width="2"/><path d="m60 37 7 15 17 2-12 12 3 17-15-8-15 8 3-17-12-12 17-2Z" fill="url(#ut-metal)" stroke="#fff0a3"/><path d="m42 88 18 12 18-12-18 6Z" fill="#eac367"/></svg>';
   let sprite=null;
@@ -103730,14 +103793,7 @@ globalThis.UltimateTeamUI=(()=>{
     if(focus&&!codeForm)root.focus({preventScroll:true});
     if(walkoutPending){
       let c=walkoutPending;walkoutPending=null;
-      let flare=document.createElement('div');flare.className='ut-walkout'+(c.overall>=88?' ut-walkout--elite':'');flare.setAttribute('aria-hidden','true');
-        flare.innerHTML=(c.overall>=88?'<div class="walkout-tunnel"><div class="walkout-door left"></div><div class="walkout-door right"></div><div class="walkout-beams"></div><div class="walkout-floor"></div></div>':'')+'<div class="ut-walkout-stage"><div class="ut-rays"></div><div class="ut-walkout-card">'+UltimateTeamIconRenderer.svg()+'<b>'+(c.promo?'FUTURE STARS · ':'')+'WALKOUT</b><strong>'+c.overall+'</strong><span>'+esc(c.player.name)+'</span><small>'+esc(c.position)+' · '+esc(ROSTERS[c.teamIndex].id)+'</small></div></div>';
-      root.appendChild(flare);setTimeout(()=>flare.remove(),c.overall>=88?3900:1250);
-      UltimateTeamIconRenderer.canvas().then(sprite=>{
-        if(!flare.isConnected)return;
-        let canvas=document.createElement('canvas');canvas.width=sprite.width;canvas.height=sprite.height;
-        canvas.getContext('2d').drawImage(sprite,0,0);flare.querySelector('svg')?.replaceWith(canvas);
-      }).catch(()=>{});
+      PackWalkout.open(root,c,card(c),()=>{});
     }
   }
   function navigate(p){page=p;notice='';offset=0;render()}
@@ -103768,12 +103824,12 @@ globalThis.UltimateTeamUI=(()=>{
       if(cmd==='buy'){UltimateTeam.buyPack(value,'coins');notice='Added to Packs!';page='packs'}
       if(cmd==='buy-token'){let p=UltimateTeam.tokenPacks[value];if(!p)throw Error('Unknown token pack');UltimateTeam.buyPack(p.packType,'tokens');notice='Added to Packs!';page='packs'}
       if(cmd==='resume-pick'){let p=(ut().pendingPicks||[]).find(x=>x.id===value);if(!p)throw Error('Pick unavailable');pulls=[{pickId:p.id,choices:p.keys.map(k=>UltimateTeam.pool.get(k)),card:UltimateTeam.pool.get(p.keys[0])}];reveal=0;revealReturn='packs';navigate('reveal');return}
-        if(cmd==='choose-pick'){let [id,key]=value.split('~'),c=UltimateTeam.choosePick(id,key);pulls=[{card:c}];reveal=1;walkoutPending=c.overall>85?c:null;navigate('reveal');return}
+        if(cmd==='choose-pick'){let [id,key]=value.split('~'),c=UltimateTeam.choosePick(id,key);pulls=[{card:c}];reveal=1;walkoutPending=PackWalkout.qualifies(c)?c:null;navigate('reveal');return}
         if(cmd==='open-owned'){revealReturn='packs';pulls=UltimateTeam.openOwnedPack(value);reveal=0;navigate('reveal');return}
       if(cmd==='tokenpack'){revealReturn='tokens';pulls=UltimateTeam.openTokenPack(value);reveal=0;navigate('reveal');return}
       if(cmd==='reveal'||cmd==='revealall'){
         let before=reveal;reveal=cmd==='reveal'?Math.min(pulls.length,reveal+1):pulls.length;
-        walkoutPending=pulls.slice(before,reveal).find(p=>p.card.overall>85)?.card||null;
+        walkoutPending=pulls.slice(before,reveal).find(p=>PackWalkout.qualifies(p.card))?.card||null;
       }
       if(cmd==='refresh'){UltimateTeam.refresh();selectedOpponent='';notice='Opponent deck refreshed'}
       if(cmd==='claim-daily'){let reward=UltimateTeam.claimDaily();notice=reward?'Previous day rewards claimed · '+reward.coins+' coins · '+reward.tokens+' Squad Battle Tokens':'No previous day rewards to claim'}
@@ -103819,7 +103875,7 @@ globalThis.UltimateTeamUI=(()=>{
     });
   }
   function pollPad(dt){
-    let root=$('ut-shell');if(root.hidden){padPrev=[];return false}
+    let root=$('ut-shell');if(root.hidden){padPrev=[];return false}if(PackWalkout.poll()){padPrev=GamepadInput.read()[0]?.buttons.map(b=>b.pressed)||[];return true}
     if(GamepadInput.editing(document.activeElement)){padPrev=[];return true}
     let p=GamepadInput.read()[0];if(!p){padPrev=[];return true}
     let now=p.buttons.map(b=>b.pressed),edge=i=>now[i]&&!padPrev[i];

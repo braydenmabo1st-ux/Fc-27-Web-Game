@@ -145,14 +145,7 @@ globalThis.UltimateTeamUI=(()=>{
     if(focus&&!codeForm)root.focus({preventScroll:true});
     if(walkoutPending){
       let c=walkoutPending;walkoutPending=null;
-      let flare=document.createElement('div');flare.className='ut-walkout'+(c.overall>=88?' ut-walkout--elite':'');flare.setAttribute('aria-hidden','true');
-        flare.innerHTML=(c.overall>=88?'<div class="walkout-tunnel"><div class="walkout-door left"></div><div class="walkout-door right"></div><div class="walkout-beams"></div><div class="walkout-floor"></div></div>':'')+'<div class="ut-walkout-stage"><div class="ut-rays"></div><div class="ut-walkout-card">'+UltimateTeamIconRenderer.svg()+'<b>'+(c.promo?'FUTURE STARS · ':'')+'WALKOUT</b><strong>'+c.overall+'</strong><span>'+esc(c.player.name)+'</span><small>'+esc(c.position)+' · '+esc(ROSTERS[c.teamIndex].id)+'</small></div></div>';
-      root.appendChild(flare);setTimeout(()=>flare.remove(),c.overall>=88?3900:1250);
-      UltimateTeamIconRenderer.canvas().then(sprite=>{
-        if(!flare.isConnected)return;
-        let canvas=document.createElement('canvas');canvas.width=sprite.width;canvas.height=sprite.height;
-        canvas.getContext('2d').drawImage(sprite,0,0);flare.querySelector('svg')?.replaceWith(canvas);
-      }).catch(()=>{});
+      PackWalkout.open(root,c,card(c),()=>{});
     }
   }
   function navigate(p){page=p;notice='';offset=0;render()}
@@ -183,12 +176,12 @@ globalThis.UltimateTeamUI=(()=>{
       if(cmd==='buy'){UltimateTeam.buyPack(value,'coins');notice='Added to Packs!';page='packs'}
       if(cmd==='buy-token'){let p=UltimateTeam.tokenPacks[value];if(!p)throw Error('Unknown token pack');UltimateTeam.buyPack(p.packType,'tokens');notice='Added to Packs!';page='packs'}
       if(cmd==='resume-pick'){let p=(ut().pendingPicks||[]).find(x=>x.id===value);if(!p)throw Error('Pick unavailable');pulls=[{pickId:p.id,choices:p.keys.map(k=>UltimateTeam.pool.get(k)),card:UltimateTeam.pool.get(p.keys[0])}];reveal=0;revealReturn='packs';navigate('reveal');return}
-        if(cmd==='choose-pick'){let [id,key]=value.split('~'),c=UltimateTeam.choosePick(id,key);pulls=[{card:c}];reveal=1;walkoutPending=c.overall>85?c:null;navigate('reveal');return}
+        if(cmd==='choose-pick'){let [id,key]=value.split('~'),c=UltimateTeam.choosePick(id,key);pulls=[{card:c}];reveal=1;walkoutPending=PackWalkout.qualifies(c)?c:null;navigate('reveal');return}
         if(cmd==='open-owned'){revealReturn='packs';pulls=UltimateTeam.openOwnedPack(value);reveal=0;navigate('reveal');return}
       if(cmd==='tokenpack'){revealReturn='tokens';pulls=UltimateTeam.openTokenPack(value);reveal=0;navigate('reveal');return}
       if(cmd==='reveal'||cmd==='revealall'){
         let before=reveal;reveal=cmd==='reveal'?Math.min(pulls.length,reveal+1):pulls.length;
-        walkoutPending=pulls.slice(before,reveal).find(p=>p.card.overall>85)?.card||null;
+        walkoutPending=pulls.slice(before,reveal).find(p=>PackWalkout.qualifies(p.card))?.card||null;
       }
       if(cmd==='refresh'){UltimateTeam.refresh();selectedOpponent='';notice='Opponent deck refreshed'}
       if(cmd==='claim-daily'){let reward=UltimateTeam.claimDaily();notice=reward?'Previous day rewards claimed · '+reward.coins+' coins · '+reward.tokens+' Squad Battle Tokens':'No previous day rewards to claim'}
@@ -234,7 +227,7 @@ globalThis.UltimateTeamUI=(()=>{
     });
   }
   function pollPad(dt){
-    let root=$('ut-shell');if(root.hidden){padPrev=[];return false}
+    let root=$('ut-shell');if(root.hidden){padPrev=[];return false}if(PackWalkout.poll()){padPrev=GamepadInput.read()[0]?.buttons.map(b=>b.pressed)||[];return true}
     if(GamepadInput.editing(document.activeElement)){padPrev=[];return true}
     let p=GamepadInput.read()[0];if(!p){padPrev=[];return true}
     let now=p.buttons.map(b=>b.pressed),edge=i=>now[i]&&!padPrev[i];
