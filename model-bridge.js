@@ -4,18 +4,19 @@ globalThis.ModelBridge=(()=>{
   let panelInfo;
   let T,clone,template,renderer,scene,camera,details,kitPanels,units=1,baseY=0,ready=false,failed=false;
   const rigs=new Map(),queue=new Map(),pending=new Map(),maps=new Map(),surfaceLevels=new Map();
-  let buildScheduled=false;
+  let buildScheduled=false,frameNumber=0;
   const yieldFrame=()=>new Promise(resolve=>requestAnimationFrame(()=>setTimeout(resolve,0)));
   function scheduleBuild(){
     if(buildScheduled||!pending.size||!ready)return;buildScheduled=true;
     let run=()=>{
       buildScheduled=false;if(!ready||!pending.size)return;
       let [key,job]=pending.entries().next().value;pending.delete(key);
-      try{if(!rigs.has(key)){let r=makeRig(job.p.roster,job.team);r.entityId=job.p.id;rigs.set(key,r)}}
+      if(frameNumber-job.seen>2){if(pending.size)scheduleBuild();return}
+      try{if(!rigs.has(key)){let r=makeRig(job.p.roster,job.team);r.entityId=job.p.id;r.lastSeen=job.seen;rigs.set(key,r)}}
       catch(e){console.warn('Deferred player rig fallback',e)}
       if(pending.size)scheduleBuild();
     };
-    if(window.requestIdleCallback)window.requestIdleCallback(run,{timeout:500});else setTimeout(run,16);
+    if(window.requestIdleCallback)window.requestIdleCallback(run,{timeout:1500});else setTimeout(run,32);
   }
   const roles={texture_8:'socks',texture_5:'eyes',texture_3:'skin',texture_4:'skin',
     texture_6:'jersey',texture_1:'face',texture_7:'shorts',texture_9:'boots',texture_2:'hair'};
@@ -303,16 +304,18 @@ globalThis.ModelBridge=(()=>{
       Engine.resumeNative();ready=true;scheduleBuild();
     }catch(e){failed=true;pending.clear();console.warn('GLB unavailable; using procedural players.',e);Engine.resumeNative()}
   }
-  function begin(){queue.clear()}
+  function begin(){frameNumber++;queue.clear()}
   function submit(p,team,lod){
     if(!ready||p.official)return false;
-    let key=p.id+'|'+lod;
+    // GLB rigs currently use the same geometry for both LOD requests. Keep
+    // their identity stable when the camera crosses the procedural LOD range.
+    let key=p.id;
     let r=rigs.get(key);
     if(r&&(r.player!==p.roster||r.team.id!==team.id||r.team.kitSource!==team.kitSource||r.team.color!==team.color||r.team.trim!==team.trim||r.team.short!==team.short||r.team.sponsor!==team.sponsor)){dispose(r);rigs.delete(key);r=null}
     try{
-      if(!r){pending.set(key,{p,team,lod});scheduleBuild();return false}
+      if(!r){pending.set(key,{p,team,lod,seen:frameNumber});scheduleBuild();return false}
       pending.delete(key);
-      r.entityId=p.id;pose(r,p);queue.set(key,r);return true;
+      r.entityId=p.id;r.lastSeen=frameNumber;pose(r,p);queue.set(key,r);return true;
     }catch(e){console.warn('Player rig fallback',e);if(r){dispose(r);rigs.delete(key)}return false}
   }
   function trimTextureCache(){
@@ -321,7 +324,13 @@ globalThis.ModelBridge=(()=>{
     for(let [key,tex] of maps){if(maps.size<=96)break;if(!used.has(tex)){tex.dispose();maps.delete(key)}}
   }
   function flush(){
-    if(!ready||!queue.size)return;
+    if(!ready)return;
+    // Retain hidden rigs briefly across replays, menus and substitutions.
+    // Disposing on every missing frame causes costly clone/texture rebuilds.
+    for(let [key,r] of rigs)if(!queue.has(key)&&frameNumber-(r.lastSeen??frameNumber)>120){
+      dispose(r);rigs.delete(key);
+    }
+    if(!queue.size)return;
     let state=Engine.getRenderState();
       if(!(state.gl instanceof WebGL2RenderingContext))throw Error('GLB skinning requires WebGL 2');
     try{
@@ -333,7 +342,6 @@ globalThis.ModelBridge=(()=>{
       camera.projectionMatrixInverse.copy(camera.projectionMatrix).invert();
       renderer.setViewport(0,0,state.canvas.width,state.canvas.height);
       renderer.render(scene,camera);
-      for(let [key,r] of rigs)if(!queue.has(key)){dispose(r);rigs.delete(key)}
       trimTextureCache();
     }catch(e){console.warn('GLB render failed; switching to procedural rig',e);ready=false;failed=true}
     finally{renderer.resetState();Engine.resumeNative()}

@@ -61,7 +61,7 @@
     }));
   }
   function start(logLineups=true){
-    // The renderer disposes unused rigs on flush; retain shared kit and model caches across modes.
+    // Retain shared kit and model caches across modes.
     coopCharge=null;coopKeys.clear();
     subCounts=[0,0];subUsed=[new Set(),new Set()];subFrom=null;detailsOpen=false;detailsKey=null;
     matchSquads=teams.map(club=>SquadManager.snapshot(club));
@@ -729,7 +729,10 @@
   }
   function renderFrame(ms){
     let dt=last?clamp((ms-last)/1000,0,.1):0;last=ms;pollCoop(dt);if(!UltimateTeamUI.pollPad(dt))pollPad(dt);if(utPreview&&!PlayerShowcase.active){utPreview=false;UltimateTeamUI.restore()}
-    acc+=dt;let step=1/60;while(acc>=step){simulate(step);acc-=step}
+    acc+=dt;let step=1/60,steps=0;
+    // Bound catch-up work after a slow frame or a suspended browser tab.
+    while(acc>=step&&steps<6){acc-=step;steps++;simulate(step)}
+    if(acc>=step)acc%=step;
     if(!paused)noticeTime=Math.max(0,noticeTime-dt);
     if(PlayerShowcase.active){PlayerShowcase.render(dt,settings.time==='Night');return}
     let replay=replayView(),shownBall=replay?.ball||ball,shownPlayers=replay?.players||players;
@@ -744,13 +747,13 @@
     let end=clamp((Math.abs(focusP[0])-24)/28,0,1);
     end=end*end*(3-2*end);
     let velocity=shownBall?.v||[0,0,0];
-    let lead=clamp(velocity[0]*.20,-4,4);
+    let lead=clamp(velocity[0]*.16,-3.5,3.5);
     let eye=kits?[0,2.7,8]:active?[
-      clamp(focusP[0]+5.5*(1-end)-Math.sign(focusP[0])*end*12,-52,52),
-      (wide?29:20)+end*2-zoom*.8, focusP[1]*.24+(wide?38:29)-zoom*.5
+      clamp(focusP[0]+1.5*(1-end)-Math.sign(focusP[0])*end*7,-54,54),
+      (wide?25:17.5)+end*1.8-zoom*.5, focusP[1]+(wide?35:25)-zoom*.5
     ]:[23*Math.cos(simTime*.07),13,31];
     let at=kits?[-2.6,1,0]:active?[
-      clamp(focusP[0]+lead,-51,51),1.05,focusP[1]*(1-end*.10)
+      clamp(focusP[0]+lead,-51,51),1.05,focusP[1]+clamp((velocity[2]||0)*.07,-1,1)
     ]:[0,1,0];
     if(replay){
       let side=Math.sign(netImpact[0])||1;
@@ -759,8 +762,9 @@
       eye=[clamp(center-side*(14+gap*.2),-49,49),(wide?26:21)+gap*.2,Math.min(43,31+gap*.12)];
       at=[center,.9,mix(shownBall.p[2],netImpact[2],.45)];
     }
-    let t=1-Math.exp(-dt*2.4);camEye=camEye.map((v,i)=>mix(v,eye[i],t));camAt=camAt.map((v,i)=>mix(v,at[i],t));
-    camFov=mix(camFov,replay?.78:kits?.78:active?(wide?.82:.69)-box*.045-zoom*.025:.83,t);
+    let t=1-Math.exp(-dt*3.2),lookT=1-Math.exp(-dt*5);
+    camEye=camEye.map((v,i)=>mix(v,eye[i],t));camAt=camAt.map((v,i)=>mix(v,at[i],lookT));
+    camFov=mix(camFov,replay?.78:kits?.78:active?(wide?.82:.72)-box*.025-zoom*.025:.83,t);
     let sinceGoal=simTime-goalTime,goalWave=sinceGoal<0?0:Math.max(0,1-sinceGoal/5);
     let impact=replay?clamp((replay.progress-.95)/.05,0,1):sinceGoal<0?0:Math.exp(-sinceGoal*1.8);
     if(replay)goalWave=impact;

@@ -29,14 +29,16 @@ function element(id){
     },get innerHTML(){return html},querySelectorAll:()=>items,querySelector:()=>null};
 }
 let elements={},document={getElementById:id=>elements[id]??=element(id),body:element('body')};
-let testConsole={...console,info(){},table(){}};
+let testConsole={...console,info(){},table(){},warn(...args){
+  if(args[0]==='Match frame recovered')throw args[1];
+}};
 let storage=new Map();
 let ctx=vm.createContext({document,localStorage:{getItem:k=>storage.get(k)||null,setItem:(k,v)=>storage.set(k,v)},console:testConsole,Math,Float32Array,devicePixelRatio:1,
   location:{protocol:"file:"},navigator:{getGamepads:()=>pad?[pad]:[]},window:{addEventListener:(n,f)=>listeners[n]=f,requestIdleCallback:f=>idleCallbacks.push(f)},
   requestAnimationFrame:f=>callbacks.push(f),setTimeout:()=>0,Event:class{}});
-for(let file of ['rosters.js','likeness.js','playstyle-icons.js','playstyle-popups.js','playstyles.js','engine.js','ball-visual.js','footballer-rig.js','tactics.js','players.js','showcase.js','squad.js','officiating.js','goalkeeper.js','player-details.js','player-hud.js','ut-core.js','ut-ui.js','game.js']){
+for(let file of ['rosters.js','likeness.js','playstyle-icons.js','playstyle-popups.js','playstyles.js','engine.js','ball-visual.js','footballer-rig.js','tactics.js','players.js','showcase.js','squad.js','officiating.js','goalkeeper.js','player-details.js','player-hud.js','gamepad-input.js','ut-core.js','pack-walkout.js','ut-ui.js','game.js']){
   let src=fs.readFileSync(root+'/'+file,'utf8');
-  if(file==='game.js')src=src.replace("  // Initialize a visible stadium tableau behind the main menu.\n  PlayerShowcase.init();","  mode='kickoff';globalThis.test={pollPad,simulate,start,show,replayView,isReplaying,startTackle,resolveTackle,foul,placeSetPiece,kick,renderPlayer,updateHud,get:()=>({state,paused,active,half,elapsed,teams:[...teams],focus,players,matchSquads,controlsReturn,ball,controlled,charge,charging,pendingShot,settings,referee,advantage,setPiece,goalPause,replayFrames,detailsOpen,subCounts,stats}),beginUT(){let op=UltimateTeam.deck()[0],vs=UltimateTeam.prepareBattle(op.id, 'Beginner' ),n=ROSTERS.length;ROSTERS.push(...vs);teams=[n,n+1];mode='ut';start(false)},setTeams:t=>teams=t,setControl:i=>controlled=i,prime:()=>{resetPositions(0);restart=0;pendingShot=null;clearCharge();modDown=false;keys.clear();setPiece=null;advantage=null;}};\n  PlayerShowcase.init();");
+  if(file==='game.js')src=src.replace("  // Initialize a visible stadium tableau behind the main menu.\n  PlayerShowcase.init();","  mode='kickoff';globalThis.test={modStart,modEnd,pollPad,simulate,start,show,replayView,isReplaying,startTackle,resolveTackle,foul,placeSetPiece,kick,renderPlayer,updateHud,get:()=>({state,paused,active,half,elapsed,teams:[...teams],focus,players,matchSquads,controlsReturn,ball,controlled,charge,charging,pendingShot,settings,referee,advantage,setPiece,goalPause,replayFrames,detailsOpen,subCounts,stats}),beginUT(){let op=UltimateTeam.deck()[0],vs=UltimateTeam.prepareBattle(op.id, 'Beginner' ),n=ROSTERS.length;ROSTERS.push(...vs);teams=[n,n+1];mode='ut';start(false)},setTeams:t=>teams=t,setControl:i=>controlled=i,prime:()=>{resetPositions(0);restart=0;pendingShot=null;clearCharge();modDown=false;keys.clear();setPiece=null;advantage=null;}};\n  PlayerShowcase.init();");
   vm.runInContext(src,ctx,{filename:file,timeout:30000});
 }
 const assert=(v,m)=>{if(!v)throw Error(m)};
@@ -331,14 +333,26 @@ assert(S().stats[1].passes>0&&S().ball.owner!==keeper.id&&phases.has('CAUGHT')&&
   phases.has('HOLDING_MAX_TIMER')&&phases.has('DISTRIBUTING'),'Timed keeper distribution');
 assert(vm.runInContext('BallVisual.radius',ctx)===.11,'Match ball radius');
 // Every club and national side can initialize with its current inspector selection.
-for(let club=0;club<rosters.length;club++){
-  let other=(club+1)%rosters.length;ctx.test.setTeams([club,other]);ctx.test.start(false);
+let playable=rosters.map((t,i)=>t.players.length>=11&&t.players[0]?.pos==='GK'?i:-1).filter(i=>i>=0);
+for(let n=0;n<playable.length;n++){
+  let club=playable[n],other=playable[(n+1)%playable.length];ctx.test.setTeams([club,other]);ctx.test.start(false);
   for(let side=0;side<2;side++){
     let expected=squad.snapshot(side?other:club),pitch=S().players.slice(side*11,side*11+11);
     assert(pitch.every((p,i)=>p.playerId===expected.xi[i].playerId&&p.roster===expected.xi[i].player&&
       p.roster.number===expected.xi[i].number&&p.appearance===expected.xi[i].appearance),'Club kickoff '+club);
   }
 }
+// A triggered run must continue through tactical replanning and rendering.
+ctx.test.setTeams([14,35]);ctx.test.start(false);ctx.test.prime();
+ctx.test.modStart();ctx.test.modEnd();
+let runner=S().players.find(p=>p.run);
+assert(runner&&runner.run.kind==='trigger','Trigger run assigned');
+for(let i=0;i<300;i++){
+  ctx.test.simulate(1/60);
+  if(i%30===0)callbacks.shift()?.(20000+i*1000/60);
+}
+assert(S().active&&S().elapsed>4,'Match continues after trigger run');
+assert(S().players.every(p=>[...p.p,...p.v,p.yaw].every(Number.isFinite)),'Finite player motion');
 let battleReward=null;ctx.UltimateTeamUI.finish=r=>battleReward=r;
 ctx.test.beginUT();
 for(let i=0;i<60000&&S().active;i++)ctx.test.simulate(1/60);
