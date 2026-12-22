@@ -63,7 +63,7 @@ globalThis.FUTURE_STARS_PLAYERS=`
 `.trim().split('\n').map(line=>{
   let [rating,name,position,values]=line.split('|'),keys=['pac','sho','pas','dri','def','phy'];
   let stats=values?Object.fromEntries(values.split(' ').map((v,i)=>[keys[i],+v])):null;
-  let playstyles=['CB','CDM','RB','LB'].includes(position)?['intercept']:['CM','CAM'].includes(position)?['incisive_pass']:['LW','RW','LM','RM'].includes(position)?['rapid']:['ST'].includes(position)?['finesse_shot']:[];
+  let playstyles=[];
   let presets={GK:[-1,-3,0,0,2,1],CB:[-5,-15,-5,-3,5,4],LB:[3,-12,0,1,1,0],RB:[3,-12,0,1,1,0],CDM:[-3,-10,3,1,4,2],CM:[0,-5,4,3,0,-1],CAM:[2,1,3,4,-13,-2],ST:[2,4,-5,2,-18,3],LW:[5,0,-3,4,-17,-2],RW:[5,0,-3,4,-17,-2],LM:[4,-3,1,3,-8,-1],RM:[4,-3,1,3,-8,-1]};
   let supplied=!!stats;
   if(!stats){let offsets=presets[position]||presets.CM;stats=Object.fromEntries(keys.map((k,i)=>[k,Math.min(99,Math.max(1,+rating+offsets[i]))]))}

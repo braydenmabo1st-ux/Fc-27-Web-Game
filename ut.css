@@ -178,3 +178,12 @@ body:not(.playing) .panel.home{width:min(790px,94vw)}.home .mode-options{display
 .pack-walkout--storm-icon .pw-floor{background-color:#e5d5b633!important}
 .pack-walkout--storm-icon .pw-banner{color:#fff9e9;text-shadow:0 2px 12px #49351d,0 0 24px #e9ba73}
 .ut-card-screenshot,.ut-mini-screenshot{border-radius:0;object-fit:contain;image-rendering:auto}
+
+/* Keep card art and its badges inside the available layout without clipping. */
+.ut-card.card--screenshot,.ut-card.card--future-stars,.ut-card.card--thunderstruck,
+.ut-mini-card.card--future-stars,.ut-mini-card.card--thunderstruck{overflow:visible}
+.ut-card-screenshot,.ut-mini-screenshot,.fc-card img{object-fit:contain;clip-path:none;border-radius:0}
+.ut-card-screenshot[hidden],.ut-art-fallback[hidden]{display:none!important}
+.ut-card.card--screenshot .ut-card-styles{display:flex;flex-wrap:wrap;justify-content:center;gap:3px}
+.ut-pitch-slot:has(.ut-mini-screenshot){max-width:104px}
+.ut-art-fallback{width:100%}

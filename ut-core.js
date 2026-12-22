@@ -108,13 +108,13 @@ globalThis.UltimateTeam=(()=>{
         heightCm:metadata?.heightCm||undefined,nation:metadata?.nation||'',club:metadata?.club||'',
         appearance:{source:'unverified placeholder',skinToneHex:'#b98d70',hairColorHex:'#39281e',hairStyle:'short_textured',facialHair:'none'},
         ratings:Object.fromEntries(Object.entries(stat).map(([k,v])=>[k.toUpperCase(),v]))};
-      PlayStyles.setStyles(player,fs.playstyles||[],[]);
+      PlayStyles.setStyles(player,fs.playstyles||[],fs.playstylesPlus||[]);
       promoTeam.players.push(player);
     }
     let playerId=base?.playerId||player.id,teamId=base?.teamId||'FS',key=prefix+'|'+index;
     let boosted={...player,pos:fs.position,overall:fs.overall,ratings:fs.stats?{...player.ratings,...Object.fromEntries(Object.entries(fs.stats).map(([k,v])=>[k.toUpperCase(),v]))}:player.ratings};
-    PlayStyles.setStyles(boosted,(fs.playstyles||[]).slice(1),(fs.playstyles||[]).slice(0,1));
-    let promo={set:setName,index,name:fs.name,overall:fs.overall,position:fs.position,stats:fs.stats,playstyles:fs.playstyles,isIcon:fs.isIcon===true,statsSource:fs.statsSource||'provided'};
+    PlayStyles.setStyles(boosted,fs.playstyles||[],fs.playstylesPlus||[]);
+    let promo={set:setName,index,name:fs.name,overall:fs.overall,position:fs.position,stats:fs.stats,playstyles:fs.playstyles,playstylesPlus:fs.playstylesPlus,playstyleStatus:fs.playstyleStatus,playstyleSource:fs.playstyleSource,isIcon:fs.isIcon===true,statsSource:fs.statsSource||'provided'};
     let card=Object.freeze({key,league:base?.league||'international',teamId,teamIndex:base?.teamIndex??promoTeamIndex,playerId,player:boosted,nation:base?.nation||metadata?.nation||'',overall:fs.overall,position:fs.position,tier:'gold',rarity:prefix,isPromo:true,tracker:fs.tracker,promo});
     pool.set(key,card);return card;
   });
