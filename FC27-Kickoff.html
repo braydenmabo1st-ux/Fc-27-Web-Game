@@ -304,6 +304,14 @@ body:not(.playing) .panel.home{width:min(790px,94vw)}.home .mode-options{display
 .ut-card.card--thunderstruck .storm-tag{color:#62450e}
 .ut-card.card--thunderstruck .ut-card-top{color:#fff2bf;text-shadow:0 1px 3px #171116}
 
+/* Thunderstruck Icons use the white shield. All other Thunderstruck cards use the dark shield. */
+.card--thunderstruck{--card-art:url("./assets/cards/thunderstruck.svg?v=3");--ink:#fff0c8}
+.card--thunderstruck-icon{--card-art:url("./assets/cards/thunderstruck-icon.svg");--ink:#292118}
+.ut-card.card--thunderstruck .storm-tag{color:#ffe1a1}
+.ut-card.card--thunderstruck-icon .storm-tag{color:#62450e}
+.ut-card.card--thunderstruck:not(.card--thunderstruck-icon),.ut-mini-card.card--thunderstruck:not(.card--thunderstruck-icon){color:#fff0c8!important}
+.ut-card.card--thunderstruck-icon .ut-card-top{color:#302314;text-shadow:0 1px 2px #fff8}
+
 </style></head>
 <body><button class="account-open" data-account-open>Account</button><span id="autosave-status" class="autosave-status">Guest save · local</span><div id="ut-shell" tabindex="-1" aria-label="Ultimate Team" hidden></div><canvas id="pitch" aria-label="Live 3D soccer stadium"></canvas>
 <div id="vignette"></div><div id="brand"><b>FC<span>27</span></b><small>ULTIMATE TEAM / CLUB</small></div>
@@ -103431,7 +103439,8 @@ globalThis.THUNDERSTRUCK_PLAYERS=`
   const [ovr,name,position,values]=line.split('|');
   const keys=position==='GK'?['div','han','kic','ref','spd','pos']:['pac','sho','pas','dri','def','phy'];
   const playstyles=['CB','RB','LB','CDM'].includes(position)?['intercept']:position==='GK'?['far_reach']:['CM','CAM'].includes(position)?['incisive_pass']:['finesse_shot'];
-  return {name,position,overall:+ovr,stats:Object.fromEntries(values.split(' ').map((v,i)=>[keys[i],+v])),playstyles,rarity:'thunderstruck',tracker:{set:'Thunderstruck',upgradeStatus:'snapshot'}};
+  const icons=new Set(['Ronaldo','Mia Hamm','Garrincha','George Best','Oliver Kahn','Carlos Alberto Torres','Homare Sawa','Roberto Baggio','Zlatan Ibrahimović','Alessandro Nesta','Sócrates','Roberto Rivellino','Emilio Butragueño Santos','Gabriel Batistuta','Pavel Nedvěd','Giorgio Chiellini','Eric Cantona','Laurent Blanc','Philipp Lahm','Dunga','Bum Kun Cha']);
+  return {name,position,overall:+ovr,stats:Object.fromEntries(values.split(' ').map((v,i)=>[keys[i],+v])),playstyles,rarity:'thunderstruck',isIcon:icons.has(name),tracker:{set:'Thunderstruck',upgradeStatus:'snapshot'}};
 });
 
 </script><script>
@@ -103574,7 +103583,7 @@ globalThis.UltimateTeam=(()=>{
     let playerId=base?.playerId||player.id,teamId=base?.teamId||'FS',key=prefix+'|'+index;
     let boosted={...player,pos:fs.position,overall:fs.overall,ratings:fs.stats?{...player.ratings,...Object.fromEntries(Object.entries(fs.stats).map(([k,v])=>[k.toUpperCase(),v]))}:player.ratings};
     PlayStyles.setStyles(boosted,(fs.playstyles||[]).slice(1),(fs.playstyles||[]).slice(0,1));
-    let promo={set:setName,index,name:fs.name,overall:fs.overall,position:fs.position,stats:fs.stats,playstyles:fs.playstyles,statsSource:fs.statsSource||'provided'};
+    let promo={set:setName,index,name:fs.name,overall:fs.overall,position:fs.position,stats:fs.stats,playstyles:fs.playstyles,isIcon:fs.isIcon===true,statsSource:fs.statsSource||'provided'};
     let card=Object.freeze({key,league:base?.league||'international',teamId,teamIndex:base?.teamIndex??promoTeamIndex,playerId,player:boosted,nation:base?.nation||metadata?.nation||'',overall:fs.overall,position:fs.position,tier:'gold',rarity:prefix,isPromo:true,tracker:fs.tracker,promo});
     pool.set(key,card);return card;
   });
@@ -103839,7 +103848,10 @@ globalThis.CardArt=(()=>{
     if(labels.some(v=>v===true||/future[ _-]?stars|promo/i.test(typeof v==='object'?(v.set||v.name||v.type||'promo'):String(v))))return 'future-stars';
     return ['gold','silver','bronze'].find(t=>labels.some(v=>String(v).toLowerCase()===t))||'gold';
   }
-  function classes(card){return 'card--'+theme(card)}
+  function classes(card){
+    let t=theme(card);
+    return 'card--'+t+(t==='thunderstruck'&&card?.promo?.isIcon?' card--thunderstruck-icon':'');
+  }
   return {theme,classes};
 })();
 
