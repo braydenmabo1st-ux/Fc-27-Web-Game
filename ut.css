@@ -215,6 +215,42 @@ body:not(.playing) .panel.home{width:min(790px,94vw)}.home .mode-options{display
 .ut-pitch-slot:has(.ut-mini-screenshot){max-width:104px}
 .ut-art-fallback{width:100%}
 
+/* Walkout Pass 4: completed rarity shield and the broadcast card/player split. */
+.pw-assembly-shield{isolation:isolate;overflow:visible;border:2px solid var(--beam);background:radial-gradient(ellipse at 50% 20%,#fff5 0,transparent 34%),linear-gradient(150deg,#fff2,var(--glow) 24%,#10131b 72%);box-shadow:0 0 0 4px #ffffff18,0 0 44px color-mix(in srgb,var(--glow) 78%,transparent),inset 0 0 35px #000b}
+.pw-assembly-shield:before{content:"";position:absolute;z-index:-1;inset:-8px;border:2px solid color-mix(in srgb,var(--beam) 78%,#fff);border-radius:32% 32% 18% 18% / 14% 14% 9% 9%;filter:drop-shadow(0 0 14px var(--glow));pointer-events:none}
+.pw-assembly-shield[data-rarity="gold"]{--beam:#ffe49a;--glow:#b9852f;background:radial-gradient(ellipse at 50% 19%,#fff4 0,transparent 35%),linear-gradient(145deg,#725126,#34271b 47%,#11131a 100%)}
+.pw-assembly-shield[data-rarity="future-stars"]{--beam:#bcecff;--glow:#8961f2;background:radial-gradient(ellipse at 50% 18%,#c4f1ff55 0,transparent 38%),linear-gradient(145deg,#4f477e,#242341 48%,#11131b 100%);box-shadow:0 0 0 4px #ffffff20,0 0 48px #8961f2b8,inset 0 0 35px #000b}
+.pw-assembly-shield[data-rarity="thunderstruck"]{--beam:#f5ca6d;--glow:#e0a83d;background:radial-gradient(ellipse at 50% 18%,#fff0c244 0,transparent 36%),linear-gradient(145deg,#67451d,#34251b 48%,#11131a 100%);box-shadow:0 0 0 4px #ffffff20,0 0 48px #e0a83db8,inset 0 0 35px #000b}
+.pack-walkout--storm-icon .pw-assembly-shield{--beam:#fff2d0;--glow:#d6b06d;background:radial-gradient(ellipse at 50% 20%,#fff9e988 0,transparent 38%),linear-gradient(145deg,#fff1c8,#ddc18c 36%,#6b5534 76%,#29232a);color:#fff8e4;box-shadow:0 0 0 4px #ffffff38,0 0 54px #d6b06dcc,inset 0 0 35px #392917}
+.pw-assembly-rating,.pw-assembly-stats{position:relative;z-index:4;overflow:visible}
+.pw-assembly-rating .pw-overall-counter{font-variant-numeric:tabular-nums}
+.pw-assembly-stats{width:100%;opacity:0;transform:translateY(8px);transition:opacity .35s ease,transform .35s ease}
+.pw-assembly-stats .pw-stats{grid-template-columns:repeat(3,minmax(0,1fr));overflow:visible}
+.pw-assembly-rating .ps-badge,.pw-assembly-rating .style-badge,.pw-assembly-rating .pw-plus-fallback,.pw-assembly-rating img{position:relative;z-index:5;max-width:38px;max-height:38px;overflow:visible}
+.pack-walkout[data-stage="5"] .pw-assembly-rating,.pack-walkout[data-stage="5"] .pw-assembly-stats{opacity:1;transform:none}
+.pack-walkout[data-stage="6"] .pw-stride{opacity:1;visibility:visible;transform:none}
+.pack-walkout[data-stage="6"] .pw-stage-pan{opacity:0!important;visibility:hidden!important}
+.pack-walkout[data-stage="7"] .pw-stage-pan{opacity:1;visibility:visible;transform:none}
+.pw-stride{position:absolute;align-content:end;padding-bottom:7vh;background:linear-gradient(180deg,transparent 20%,#06080d66 60%,#05070dd9)}
+.pw-rare-boards{position:absolute;inset:13% -18% auto;display:flex;justify-content:space-around;align-items:center;perspective:900px;pointer-events:none}
+.pw-rare-boards span{display:grid;place-items:center;width:clamp(115px,17vw,245px);height:clamp(70px,12vh,125px);border:2px solid var(--beam);background:linear-gradient(145deg,#111722eF,#080a10ee);color:var(--beam);font-size:clamp(22px,4.6vw,58px);font-weight:1000;letter-spacing:.16em;text-shadow:0 0 18px var(--glow);box-shadow:0 0 28px color-mix(in srgb,var(--glow) 65%,transparent);animation:pw-board-pass 1.3s cubic-bezier(.2,.75,.18,1) both}
+.pw-rare-boards span:nth-child(1){transform-origin:right center;animation-delay:0s}
+.pw-rare-boards span:nth-child(2){transform-origin:center center;animation-delay:.08s}
+.pw-rare-boards span:nth-child(3){transform-origin:left center;animation-delay:.16s}
+.pw-stride-shadow{left:50%;animation-duration:.7s}
+.pw-stride>small{margin:0 0 4vh;text-align:center;letter-spacing:.4em}
+.pw-stage-pan:before{background:radial-gradient(ellipse at 78% 58%,color-mix(in srgb,var(--glow) 28%,transparent),transparent 45%);pointer-events:none}
+.pw-final-card{left:clamp(20px,12vw,190px);top:50%;transform:translateY(-50%);filter:drop-shadow(0 0 34px var(--glow))}
+.pw-final-card .ut-card{width:clamp(220px,26vw,340px);max-height:72vh;overflow:visible!important}
+.pw-final-card .ut-card-screenshot{max-height:68vh}
+.pw-player-canvas{right:0;bottom:0;width:54vw;height:100%;z-index:4}
+.pw-player-fallback{right:2vw;bottom:4%;width:50vw;height:78%;z-index:4}
+.pw-final-card .ut-card-styles,.pw-final-card .ut-card-styles *{overflow:visible}
+@keyframes pw-final-card-in{from{opacity:0;transform:translateY(-50%) scale(.72) rotateY(35deg)}to{opacity:1;transform:translateY(-50%)}}
+@keyframes pw-board-pass{0%{opacity:0;transform:translateX(48vw) translateZ(-220px) rotateY(-32deg) scale(.65)}22%{opacity:1}100%{opacity:0;transform:translateX(-48vw) translateZ(220px) rotateY(32deg) scale(1.45)}}
+@media(max-width:760px){.pw-final-card{left:4vw;top:50%}.pw-final-card .ut-card{width:min(43vw,205px);max-height:64vh}.pw-final-card .ut-card-screenshot{max-height:60vh}.pw-player-canvas{right:0;width:61vw;height:84vh}.pw-player-fallback{right:0;width:59vw;height:72vh}.pw-assembly-shield{width:min(58vw,340px);height:min(66vh,590px)}.pw-assembly-stats .pw-stats{gap:5px 6px}}
+@media(prefers-reduced-motion:reduce){.pw-rare-boards span{animation:none!important}}
+
 /* Broadcast collection and progression */
 .fc27-feature{padding:clamp(20px,4vw,48px);margin:16px 0;background:radial-gradient(ellipse at 85% 0%,#b9f44a25,transparent 45%),linear-gradient(120deg,#172a2a,#101a20 65%,#29233b);border:1px solid #ffffff25;border-radius:16px}
 .fc27-feature h1,.fc27-pass h1{margin:10px 0 14px}

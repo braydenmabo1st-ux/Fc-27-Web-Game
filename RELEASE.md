@@ -10,6 +10,6 @@ The 36 PlayStyles use six canonical categories. Their individual SVG paths appea
 
 ## Checks
 
-Run node tests/check-ultimate-team.cjs, node tests/check-roster-flow.cjs, node tests/validate-pipeline.cjs, node tests/check-yamal-playstyles.cjs, node tests/check-visual-overhaul.cjs, and node tests/check-release.cjs. Set CHROME_PATH if Chrome is installed at a different path.
+Run node tests/check-ultimate-team.cjs, node tests/check-roster-flow.cjs, node tests/check-walkout.cjs, node tests/validate-pipeline.cjs, node tests/check-yamal-playstyles.cjs, node tests/check-visual-overhaul.cjs, and node tests/check-release.cjs. Set CHROME_PATH if Chrome is installed at a different path.
 
 Browser screenshots and results are saved under validation. The Yamal render uses his warm brown profile, low curly taper, soft eye shading and Barcelona home kit. The shared GLB and profile morphs provide an approximation. They do not produce a scanned Lamine Yamal face.
