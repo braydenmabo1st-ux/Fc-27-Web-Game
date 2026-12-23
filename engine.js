@@ -68,6 +68,12 @@ const Engine = (() => {
     uniform float usePbr; uniform float materialRoughness; uniform float materialMetalness;
     uniform float hasKitMap; uniform sampler2D kitMap;
     void main(){
+      if(surface>11.5 && surface<12.5){
+        float r=length(localP.xz);
+        float fade=1.0-smoothstep(0.22,1.0,r);
+        gl_FragColor=vec4(vec3(0.035,0.052,0.045),opacity*fade);
+        return;
+      }
       vec3 N=normalize(n),L=normalize(vec3(-0.45,0.9,0.35)),E=normalize(eyePos-w);
       float light=max(dot(N,L),0.0),hemi=0.5+0.5*N.y;
       float flood=0.0;
@@ -216,7 +222,11 @@ const Engine = (() => {
     let p=(t,r)=>[Math.cos(t)*r,0,Math.sin(t)*r];
     quad(o,p(a,1),p(b,1),p(b,.86),p(a,.86),[0,1,0]);
   }return o}
-  const raw={box:box(),ball:sphere(),matchBall:sphere(48,32),cyl:cylinder(),ring:ring(),oct:octahedron(),flag:flag()};
+  function shadowDisc(){let o=[],N=48;for(let i=0;i<N;i++){
+    let a=i*2*Math.PI/N,b=(i+1)*2*Math.PI/N;
+    tri(o,[0,0,0],[Math.cos(b),0,Math.sin(b)],[Math.cos(a),0,Math.sin(a)],[0,1,0]);
+  }return o}
+  const raw={box:box(),ball:sphere(),matchBall:sphere(48,32),cyl:cylinder(),ring:ring(),shadow:shadowDisc(),oct:octahedron(),flag:flag()};
   let bound=null,lastTint='',lastAccent='',lastSurface=-1,lastMaterial='',lastTexture=null,viewProjection=null,cameraEye=[0,0,0];
   function upload(data){let buf=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,buf);bound=null;gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(data),gl.STATIC_DRAW);return {buf,count:data.length/9}}
   function releaseMesh(mesh){if(!mesh)return;gl.deleteBuffer(mesh.buf);if(bound===mesh.buf)bound=null}
@@ -263,8 +273,8 @@ const Engine = (() => {
   }
   function shadow(m){
     gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);gl.depthMask(false);
-    gl.uniform1f(uni.opacity,.075);draw('cyl',model([m[12],m[13],m[14]],[0,0,0],[Math.hypot(m[0],m[8])*1.65,.009,Math.hypot(m[2],m[10])*1.65]),'#0b1511');
-    gl.uniform1f(uni.opacity,.17);draw('cyl',m,'#101a14');
+    let yaw=Math.atan2(m[2],m[0]),sx=Math.hypot(m[0],m[2]),sz=Math.hypot(m[8],m[10]);
+    gl.uniform1f(uni.opacity,.24);draw('shadow',model([m[12],.024,m[14]],[0,yaw,0],[sx,1,sz]),'#101a14',12);
     gl.uniform1f(uni.opacity,1);gl.depthMask(true);gl.disable(gl.BLEND);
   }
   // Bake stadium geometry into one buffer.

@@ -84,7 +84,7 @@ const PlayerModels=(()=>{
     let pulse=d=>Math.sin(clamp(p.act/d,0,1)*Math.PI);
     let kick=p.action==='kick'?pulse(.48):0,wind=p.action==='windup'?pulse(.28):0,skill=p.action==='skill'?pulse(.38):0;
     let skillTurn=p.skillMove==='Roulette'?.2:p.skillMove==='Elastico'?-.18:p.skillMove==='Body Feint'?.12:0;
-    let slide=p.action==='slide'?pulse(.8):0,dive=p.action==='dive'?pulse(.75):0;
+    let slide=p.action==='slide'?pulse(.8):0,dive=p.action==='dive'?pulse(.75):0,hop=p.action==='keeperHop'?pulse(.34):0;
     let stand=p.action==='stand'?pulse(.48):0,cheer=p.action==='celebrate'?1:0;
     let [x,z]=p.p,close=cameraDistance([x,1,z])<20;
     if(showIndicator)shadow(model([x+.45,.035,z-.35],[0,2.23,0],[.37+slide*.3,.012,.94]));
@@ -93,7 +93,7 @@ const PlayerModels=(()=>{
       if(p.id===controlled)draw('oct',model([x,2.13*h,z],[0,.78,0],[.10,.14,.10]),'#c3ff4d');
     }
     if(globalThis.ModelBridge?.submit(p,team,lod))return 0;
-    let root=model([x,(.97-slide*.57-dive*.25)*h,z],
+    let root=model([x,(.97-slide*.57-dive*.25+hop*.10)*h,z],
       [gait*.12-slide*1.12+stand*.19-kick*.12+wind*.07-skill*.06,p.yaw,slide*.12+dive*.9+skill*(.08+skillTurn)],
       [h*width,h,h*width]);
     const joint=(parent,pos,rot=[0,0,0],scale=[1,1,1])=>mm(parent,model(pos,rot,scale));

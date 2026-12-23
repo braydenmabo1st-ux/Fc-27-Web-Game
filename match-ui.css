@@ -79,3 +79,18 @@ body.showcasing #player-tag,body.showcasing #ref-call,body.showcasing #telemetry
 .style-badge.gold:after{display:none!important}
 .overhead-style .style-badge{width:42px;height:42px;box-shadow:none!important}
 .overhead-style.enhanced .style-badge{filter:drop-shadow(0 0 9px #ffd263)!important}
+
+/* Penalty shootout broadcast HUD. Stadium and match graphics stay untouched. */
+#hud.shootout-hud{left:16px;right:auto;top:16px;bottom:auto;transform:none;width:min(330px,calc(100vw - 32px));padding:0;background:transparent;border:0;box-shadow:none;overflow:visible}
+#hud.shootout-hud .hud-controls{display:none}
+.shootout-scorebug{padding:11px 13px;background:linear-gradient(135deg,#0b1518ed,#18252be8);border:1px solid #dce9d753;border-radius:5px;box-shadow:0 5px 20px #0008}
+.shootout-label{font-size:9px;letter-spacing:1.5px;color:#c9d6d2;text-align:center;font-weight:800}
+.shootout-score{display:flex;align-items:center;justify-content:space-between;gap:9px;padding:7px 0 4px;font-weight:850}.shootout-score b{font-size:23px;color:#edfae4;white-space:nowrap}.shootout-score span{font-size:14px;min-width:38px;text-align:center}
+.shootout-pips{display:grid;gap:8px;margin-top:4px}.shootout-pips>span{display:flex;gap:5px;min-height:15px}.shootout-pips i{display:grid;place-items:center;width:16px;height:16px;border-radius:50%;background:#70807d;color:#101719;font-style:normal;font-size:11px;font-weight:900}.shootout-pips i.goal{background:#b9f44a}.shootout-pips i.save{background:#80c7ff}.shootout-pips i.miss{background:#dc7772;color:#fff}.shootout-pips i.pending{background:#ffffff22;color:#aebbb8;border:1px solid #ffffff38}
+.shootout-hint{margin-top:7px;padding:9px 11px;background:#0b1518dd;border:1px solid #ffffff25;border-radius:5px;color:#e2ebe6;font-size:10px;line-height:1.65;letter-spacing:.35px}
+.shootout-meter{height:4px;margin-top:8px;background:#ffffff22;border-radius:4px;overflow:hidden}.shootout-meter i{display:block;height:100%;background:linear-gradient(90deg,#8bbd4b,#efffa3);transition:width .08s linear}
+.shootout-call{margin-top:5px;padding:5px 8px;text-align:center;background:#10191de8;color:#e6f6cb;font-weight:850;font-size:12px;letter-spacing:1px}
+.shootout-toggle{position:fixed;right:17px;top:50%;transform:translateY(-50%);padding:10px 12px;background:#10191de8;border:1px solid #dce9d74f;border-radius:24px;font-size:10px;letter-spacing:.65px}
+.kickoff-mode .mode-options button{display:grid;gap:5px;text-align:left;padding:17px}.kickoff-mode .mode-options strong{font-size:17px}.kickoff-mode .mode-options small{font-size:12px;color:#c2cfca}
+.shootout-final{padding:16px;font-size:20px}
+@media(max-width:520px){#hud.shootout-hud{left:8px;top:9px;width:min(295px,calc(100vw - 16px))}.shootout-score{padding:5px 0}.shootout-score b{font-size:20px}.shootout-toggle{right:8px;font-size:9px;padding:7px 9px}}
