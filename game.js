@@ -20,7 +20,7 @@
   let squadReturn='teams',squadSide=0,squadSelected=0,swapFrom=null;
   let subSide=0,subSelected=0,subFrom=null,subCounts=[0,0],subUsed=[new Set(),new Set()];
   let detailsOpen=false,detailsKey=null;
-  let savedPrefs=UltimateTeam.preferences?.()||{};
+  let savedPrefs=globalThis.UltimateTeam?.preferences?.()||{};
   let settings={minutes:2,difficulty:'Semi-Pro',time:'Day',camera:'Tele',defending:'FC 27 Nerfed',volume:50,switchMode:['Both','Button Only','Right-Stick Only'].includes(savedPrefs.switchMode)?savedPrefs.switchMode:'Both'};
   let players=[],matchSquads=[],ball,controlled=0,score=[0,0],stats,elapsed=0,half=1,direction=1;
   let matchTime=0,notice='',noticeTime=0,restart=0,goalPause=0,nextKick=0,active=false,paused=false,charge=0,charging=false;
@@ -1057,7 +1057,7 @@
     $('details-chip').hidden=!detailAvailable();
     let html='';
     if(s==='home')html='<section class="panel home"><div class="eyebrow">EA SPORTS · FC 27</div><h1>It’s Your<br>Game.</h1><p>Choose how you want to play.</p><div class="mode-options">'+
-      '<button class="primary ut-entry" data-cmd="utopen"><span class="ut-entry-icon">'+UltimateTeamIconRenderer.svg()+'</span><span><strong>Ultimate Team</strong><small>Build your club</small></span></button>'+ 
+      '<button class="primary ut-entry" data-cmd="utopen"><span class="ut-entry-icon">'+(globalThis.UltimateTeamIconRenderer?.svg?.()||'◈')+'</span><span><strong>Ultimate Team</strong><small>Build your club</small></span></button>'+
       '<button class="primary ut-entry" data-cmd="kickoff"><span class="ut-entry-icon kickoff-icon"><svg viewBox="0 0 64 64" aria-hidden="true"><rect x="7" y="8" width="50" height="48" rx="5"/><path d="M32 9v46M8 32h9m39 0h-9M17 21a11 11 0 0 0 0 22m30-22a11 11 0 0 1 0 22"/><circle cx="32" cy="32" r="5"/><path d="m32 27 4 3-1 5h-6l-1-5z"/></svg></span><span><strong>Kickoff</strong><small>Classic match</small></span></button>'+ 
       '<button class="primary ut-entry" data-cmd="coop"><span class="ut-entry-icon coop-icon"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M12 23h15l5 5 5-5h15a6 6 0 0 1 6 6v14a5 5 0 0 1-8 4l-7-7H21l-7 7a5 5 0 0 1-8-4V29a6 6 0 0 1 6-6Z"/><path d="M17 30v10m-5-5h10m20-4h.1M49 37h.1"/><circle cx="42" cy="32" r="2"/><circle cx="49" cy="38" r="2"/></svg></span><span><strong>Co-op</strong><small>Play with a friend</small></span></button></div><div class="home-tools">'+btn('Controls','controls')+btn('Settings','settings')+'</div></section>';
     if(s==='kickoffmode')html='<section class="panel modal kickoff-mode">'+title('KICKOFF','Choose match type')+'<p>Pick a full match or go straight to the spot. Penalty Shootout uses five kicks per side, then sudden death if needed.</p><div class="mode-options">'+btn('<strong>Regular Match</strong><small>90-minute match flow</small>','regularmode',true)+btn('<strong>Penalty Shootout</strong><small>Five kicks · sudden death</small>','shootoutmode')+'</div>'+back()+'</section>';
@@ -1176,8 +1176,8 @@
     }
   });
   menu.addEventListener('click',e=>{
-    let b=e.target.closest('[data-cmd]');if(!b)return;
-    let cmd=b.dataset.cmd;
+    let b=e.target.closest('[data-cmd],[data-boot-mode]');if(!b)return;
+    let cmd=b.dataset.cmd||b.dataset.bootMode;
     if(cmd==='showcase'){openShowcase(SquadManager.get(teams[squadSide])[squadSelected]);return}
     if(cmd==='subs'){subSide=0;subSelected=0;subFrom=null;show('subs');return}
     if(cmd==='subside0'||cmd==='subside1'){subSide=+cmd.slice(-1);subSelected=0;subFrom=null;show('subs');return}
@@ -1203,7 +1203,7 @@
     if(cmd==='back'){backAction();return}
     if(cmd==='controls'){controlsReturn=state;show('controls');return}
     if(cmd==='dribble-controls'){show('dribble-controls');return}
-    if(cmd==='utopen'){UltimateTeamUI.open();return}
+    if(cmd==='utopen'){if(!globalThis.UltimateTeamUI){globalThis.FC27Boot?.reportError('Ultimate Team is unavailable',new Error('UltimateTeamUI did not initialize'));return}UltimateTeamUI.open();return}
     if(cmd==='kickoff'){mode='kickoff';show('kickoffmode');return}
     if(cmd==='regularmode'){gameType='regular';show('teams');return}
     if(cmd==='shootoutmode'){gameType='shootout';show('teams');return}
@@ -1251,10 +1251,10 @@
     if(n==='AI Defending')settings.defending=v;
     if(n==='Time')settings.time=v;
     if(n==='Camera')settings.camera=v;
-    if(n==='Switch Mode'){settings.switchMode=v;UltimateTeam.setPreferences?.({switchMode:v})}
+    if(n==='Switch Mode'){settings.switchMode=v;globalThis.UltimateTeam?.setPreferences?.({switchMode:v})}
     if(n==='Telemetry')setTelemetry(v==='On');
   });
-  globalThis.FC27App={launchMode(cmd){let b=menu.querySelector('[data-cmd="'+String(cmd).replace(/[^a-z]/g,'')+'"]');if(b)b.click()}};
+  globalThis.FC27App={launchMode(cmd){let key=String(cmd).replace(/[^a-z]/g,'');let b=menu.querySelector('[data-cmd="'+key+'"],[data-boot-mode="'+key+'"]');if(b)b.click()}};
   function setTelemetry(v){telemetry=v;tele.hidden=!v}
   function setDevice(d){if(device!==d){device=d;updatePrompt()}}
   function updatePrompt(){
@@ -1402,7 +1402,7 @@
     }
     padPrev=now;
   }
-  UltimateTeamUI.init({
+  try{if(!globalThis.UltimateTeamUI)throw new Error('UltimateTeamUI did not load');UltimateTeamUI.init({
     battle(virtualTeams,difficulty){
       mode='ut';settings.difficulty=difficulty;coopPlayer=-1;
       if(!utSlots.length){utSlots=[ROSTERS.length,ROSTERS.length+1];ROSTERS.push(...virtualTeams)}
@@ -1411,7 +1411,7 @@
     },
     preview(card){utPreview=true;PlayerShowcase.open(card.player,kitFor(0,card.teamIndex,card.teamIndex),card)},
     exit(){show('home')}
-  });
+  })}catch(error){globalThis.FC27Boot?.reportError('Ultimate Team initialization failed',error)}
   if(location.protocol!=='file:')fetch('./data/fc27_cards.json').then(r=>r.ok?r.json():null)
     .then(doc=>{if(doc)UltimateTeam.importCards(doc)}).catch(e=>console.warn('Local card import skipped',e));
   PlayStylePopups.setPlayerResolver(id=>players[id]?.roster);

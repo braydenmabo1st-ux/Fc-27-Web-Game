@@ -1,5 +1,10 @@
 const {spawn}=require('node:child_process'),fs=require('node:fs'),path=require('node:path'),os=require('node:os');
 const project=path.resolve(__dirname,'..');
+const entry=fs.readFileSync(path.join(project,'index.html'),'utf8');
+const scripts=[...entry.matchAll(/<script defer src="([^"]+)"><\/script>/g)].map(match=>match[1]);
+for(const script of scripts)if(!fs.existsSync(path.join(project,script.split('?')[0])))throw Error('Pages script is missing: '+script);
+const scriptPosition=name=>scripts.findIndex(script=>script.split('?')[0]===name);
+if(scriptPosition('ut-core.js')<0||scriptPosition('ut-core.js')>scriptPosition('ut-ui.js')||scriptPosition('ut-ui.js')>scriptPosition('game.js'))throw Error('Ultimate Team scripts must load before the game menu');
 const server=spawn(process.execPath,[path.join(project,'serve.cjs')],{windowsHide:true,stdio:'ignore',env:{...process.env,PORT:'8091'}});
 const chrome=spawn(process.env.CHROME_PATH||'C:/Program Files/Google/Chrome/Application/chrome.exe',[
   '--headless=new','--no-sandbox','--enable-unsafe-swiftshader','--use-angle=swiftshader','--remote-debugging-port=9237',
