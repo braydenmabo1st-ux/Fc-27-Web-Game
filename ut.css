@@ -250,6 +250,14 @@ body:not(.playing) .panel.home{width:min(790px,94vw)}.home .mode-options{display
 @media(max-width:760px){.pw-final-card{left:4vw;top:50%}.pw-final-card .ut-card{width:min(43vw,205px);max-height:64vh}.pw-final-card .ut-card-screenshot{max-height:60vh}.pw-player-canvas{right:0;width:61vw;height:84vh}.pw-player-fallback{right:0;width:59vw;height:72vh}.pw-assembly-shield{width:min(58vw,340px);height:min(66vh,590px)}.pw-assembly-stats .pw-stats{gap:5px 6px}}
 @media(prefers-reduced-motion:reduce){.pw-rare-boards span{animation:none!important}}
 
+/* Pass 4 broadcast split: keep the assembled card and model in separate lanes. */
+.pack-walkout[data-stage="7"] .pw-final-card{left:clamp(16px,9vw,160px);top:50%;width:min(31vw,390px);transform:translateY(-50%)}
+.pack-walkout[data-stage="7"] .pw-final-card .ut-card{width:min(27vw,340px);max-height:72vh;overflow:visible!important}
+.pack-walkout[data-stage="7"] .pw-final-card .ut-card-screenshot{width:100%;height:auto;max-height:68vh;object-fit:contain;overflow:visible}
+.pack-walkout[data-stage="7"] .pw-player-canvas{left:auto;right:0;bottom:0;width:52vw;height:100%;z-index:4}
+.pack-walkout[data-stage="7"] .pw-player-fallback{left:auto;right:1vw;bottom:4%;width:49vw;height:78%;z-index:4}
+@media(max-width:760px){.pack-walkout[data-stage="7"] .pw-final-card{left:3vw;top:50%;width:36vw}.pack-walkout[data-stage="7"] .pw-final-card .ut-card{width:min(36vw,190px);max-height:64vh}.pack-walkout[data-stage="7"] .pw-final-card .ut-card-screenshot{max-height:60vh}.pack-walkout[data-stage="7"] .pw-player-canvas{right:0;width:58vw;height:84vh}.pack-walkout[data-stage="7"] .pw-player-fallback{right:0;width:55vw;height:72vh}}
+
 /* Broadcast collection and progression */
 .fc27-feature{padding:clamp(20px,4vw,48px);margin:16px 0;background:radial-gradient(ellipse at 85% 0%,#b9f44a25,transparent 45%),linear-gradient(120deg,#172a2a,#101a20 65%,#29233b);border:1px solid #ffffff25;border-radius:16px}
 .fc27-feature h1,.fc27-pass h1{margin:10px 0 14px}

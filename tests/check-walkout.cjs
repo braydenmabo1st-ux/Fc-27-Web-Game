@@ -53,6 +53,11 @@ assert(walkoutCss.includes('.pw-stride-contact{position:relative;'),'the stride 
 assert(!walkoutCss.includes('.pw-stride-shadow:before'),'the stride cut must not extrude a black shadow creature');
 assert(walkoutCss.includes('.pw-final-card{left:clamp(20px,12vw,190px);top:50%;transform:translateY(-50%)'),'final card must settle left of center');
 assert(walkoutCss.includes('.pw-player-canvas{right:0;bottom:0;width:54vw;height:100%;z-index:4}'),'the player canvas must own a clear right-side stage');
+assert(walkoutCss.includes('.pack-walkout[data-stage="7"] .pw-final-card{left:clamp(16px,9vw,160px);top:50%;width:min(31vw,390px);transform:translateY(-50%)}'),'the final broadcast card must anchor left of center');
+assert(walkoutCss.includes('.pack-walkout[data-stage="7"] .pw-player-canvas{left:auto;right:0;bottom:0;width:52vw;height:100%;z-index:4}'),'the final player must have a separate right-side stage');
+assert(walkoutCss.includes('.pack-walkout[data-stage="7"] .pw-final-card .ut-card-screenshot{width:100%;height:auto;max-height:68vh;object-fit:contain;overflow:visible}'),'the final card art and badges must retain their full bounds');
+assert(walkoutCss.includes('.pack-walkout[data-stage="7"] .pw-player-canvas{right:0;width:58vw;height:84vh}'),'mobile player stage must keep a clear split from the card');
+assert(walkoutCss.includes('.pack-walkout[data-stage="7"] .pw-final-card{left:3vw;top:50%;width:36vw}'),'mobile card lane must end before the player lane begins');
 
 let icon=api.resolveWalkoutData({rarity:'thunderstruck',overall:92,position:'USA',league:'Future Stars',player:{id:'icon-qa',name:'Thunderstruck Icon QA',pos:'USA',nation:'BRA',club:'Brazil'},promo:{set:'Thunderstruck',name:'Thunderstruck Icon QA',isIcon:true}});
 assert.equal(icon.isIcon,true);assert.equal(icon.isThunderstruckIcon,true);assert.equal(icon.nation,'Brazil');assert.equal(icon.club,'THUNDERSTRUCK ICON');assert.equal(icon.league,'ICON ERA');assert(allowed.has(icon.position));assert.notEqual(icon.position,'USA');assert.notEqual(icon.nation,'Unknown Nation');
