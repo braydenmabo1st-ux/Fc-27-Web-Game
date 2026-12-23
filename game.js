@@ -793,17 +793,17 @@
     let focusP=active?[mix(shownBall.p[0],shownPlayers[shownControlled].p[0],.16),mix(shownBall.p[2],shownPlayers[shownControlled].p[1],.16)]:[0,0];
     let kits=state==='teams'||state==='picker'||state==='inspector';
     let zoom=(pendingShot||charging&&chargePowerShot)?1:0;
-    let box=active?clamp((Math.abs(focusP[0])-29)/19,0,1):0;
+    let box=active?clamp((Math.abs(focusP[0])-PITCH_DIMENSIONS.halfLength*.54)/(PITCH_DIMENSIONS.halfLength*.34),0,1):0;
     let wide=settings.camera==='Wide';
     // Keep the sideline on one side of the pitch. Smooth goal-area framing
     // continuously through midfield and lead the ball using its velocity.
-    let end=clamp((Math.abs(focusP[0])-24)/28,0,1);
+    let end=clamp((Math.abs(focusP[0])-PITCH_DIMENSIONS.halfLength*.46)/(PITCH_DIMENSIONS.halfLength*.42),0,1);
     end=end*end*(3-2*end);
     let velocity=shownBall?.v||[0,0,0];
     let lead=clamp(velocity[0]*.16,-3.5,3.5);
     let eye=kits?[0,2.7,8]:active?[
       clamp(focusP[0]+1.5*(1-end)-Math.sign(focusP[0])*end*9,-PITCH_DIMENSIONS.halfLength-4,PITCH_DIMENSIONS.halfLength+4),
-      (wide?25:17.5)+end*1.8-zoom*.5, focusP[1]+(wide?48:34)-zoom*.5
+      (wide?28:19)+end*1.8-zoom*.5, focusP[1]+(wide?54:37)-zoom*.5
     ]:[23*Math.cos(simTime*.07),13,31];
     let at=kits?[-2.6,1,0]:active?[
       clamp(focusP[0]+lead,-PITCH_DIMENSIONS.halfLength,PITCH_DIMENSIONS.halfLength),1.05,focusP[1]+clamp((velocity[2]||0)*.07,-1,1)
@@ -815,9 +815,9 @@
       eye=[clamp(center-side*(14+gap*.2),-PITCH_DIMENSIONS.halfLength+8,PITCH_DIMENSIONS.halfLength-8),(wide?29:20)+gap*.2,Math.min(57,40+gap*.12)];
       at=[center,.9,mix(shownBall.p[2],netImpact[2],.45)];
     }
-    let t=1-Math.exp(-dt*3.2),lookT=1-Math.exp(-dt*5);
+    let t=1-Math.exp(-dt*3.0),lookT=1-Math.exp(-dt*4.4);
     camEye=camEye.map((v,i)=>mix(v,eye[i],t));camAt=camAt.map((v,i)=>mix(v,at[i],lookT));
-    camFov=mix(camFov,replay?.78:kits?.78:active?(wide?.82:.72)-box*.025-zoom*.025:.83,t);
+    camFov=mix(camFov,replay?.82:kits?.78:active?(wide?.98:.86)-box*.018-zoom*.02:.83,t);
     let sinceGoal=simTime-goalTime,goalWave=sinceGoal<0?0:Math.max(0,1-sinceGoal/5);
     let impact=replay?clamp((replay.progress-.95)/.05,0,1):sinceGoal<0?0:Math.exp(-sinceGoal*1.8);
     if(replay)goalWave=impact;
@@ -833,7 +833,8 @@
         renderPlayer({id:-1-side,team:side,slot:1,roster:r,appearance:r.appearance,p:[side?1:-1,0],v:[0,0],yaw:0,phase:0,turn:0,joints:[],action:'',act:0},kitFor(side,index,other));
       }
     }else{
-      for(let p of shownPlayers)if(!p.sentOff){let selected=p.id===shownControlled||(!replay&&mode==='coop'&&p.id===coopPlayer)?p.id:-1;renderPlayer(p,null,selected,replay?.time??simTime)}
+      for(let sign of [-1,1])shadow(model([sign*(PITCH_DIMENSIONS.halfLength-.45),.02,0],[0,0,0],[1.8,.008,PITCH_DIMENSIONS.goalHalfWidth*1.3]));
+      for(let p of shownPlayers)if(!p.sentOff){let selected=p.id===shownControlled||(!replay&&mode==='coop'&&p.id===coopPlayer)?p.id:-1;shadow(model([p.p[0],.025,p.p[1]],[0,p.yaw,0],[.36,.01,.72]));renderPlayer(p,null,selected,replay?.time??simTime)}
       renderPlayer(replay?.referee||referee,{color:'#c9f13b',trim:'#202a28',short:'#202a28'},shownControlled,replay?.time??simTime);
       for(let g of turf)draw('box',model(g.p,[g.life*7,g.life*9,0],[.025,.04,.02]),'#659449');
       if(shownBall)renderBall(shownBall);
