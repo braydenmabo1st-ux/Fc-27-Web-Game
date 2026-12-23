@@ -34,9 +34,12 @@ api.open(root,card,'<article data-face="QA_REVEAL_FACE">QA_REVEAL_CARD</article>
 let overlay=root.children[0];assert(overlay);assert.equal(overlay.dataset.stage,'0');assert.equal(overlay.dataset.camera,'push-in');
 let video=overlay.querySelector('.pw-reference-video');assert.equal(video.src,undefined,'reference video must stay unloaded before the personalized reveal');
 assert(overlay.innerHTML.includes('pw-room-wall-left'));assert(overlay.innerHTML.includes('pw-room-ceiling'));assert(overlay.innerHTML.includes('pw-room-ribs'));assert(overlay.innerHTML.includes('pw-room-floor'));
+assert(overlay.innerHTML.includes('pw-pennant-position'));assert(overlay.innerHTML.includes('pw-pennant-nation'));assert(overlay.innerHTML.includes('pw-pennant-league'));assert(overlay.innerHTML.includes('pw-pennant-crest'));assert(overlay.innerHTML.includes('PRESS ENTER / A TO SKIP'));
 assert(!overlay.innerHTML.includes('QA Reveal Striker'));assert(!overlay.innerHTML.includes('QA_REVEAL_FACE'));assert(!overlay.innerHTML.includes('QA_REVEAL_CARD'));assert(!overlay.innerHTML.includes('PLAYER IDENTITY'));assert(!overlay.innerHTML.includes('WALKING OUT'));assert.equal(overlay.querySelector('.pw-monolith').innerHTML,'');
 callbacks.shift()(2200);assert.equal(overlay.dataset.stage,'1');assert.equal(overlay.dataset.camera,'whip-cut-1');assert.equal(overlay.querySelector('.pw-position-value').textContent,'ST');
 callbacks.shift()(3600);assert.equal(overlay.dataset.stage,'2');assert.equal(overlay.querySelector('.pw-nation-iso').textContent,'GB');
+callbacks.shift()(4500);assert.equal(overlay.dataset.stage,'3');assert.equal(overlay.querySelector('.pw-league-name').textContent,'PREMIER LEAGUE');
+callbacks.shift()(6000);assert.equal(overlay.dataset.stage,'4');assert.equal(overlay.querySelector('.pw-crest-kind').textContent,'CLUB CREST');assert.equal(overlay.querySelector('.pw-crest-name').textContent,'QA CLUB');
 callbacks.shift()(8300);
 assert.equal(overlay.dataset.stage,'5');assert.equal(overlay.dataset.camera,'push-in');assert(!overlay.innerHTML.includes('QA Reveal Striker'));assert(!overlay.innerHTML.includes('QA_REVEAL_FACE'));assert(!overlay.innerHTML.includes('QA_REVEAL_CARD'));assert.equal(overlay.querySelector('.pw-monolith').innerHTML,'');
 callbacks.shift()(12600);
