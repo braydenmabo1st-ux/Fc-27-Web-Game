@@ -194,6 +194,59 @@ globalThis.ModelBridge=(()=>{
       rotate(s+'_Forearm',-.48-gait*.15+diveAir*.72);
     }
   }
+  function createWalkoutStage(canvas,card,team){
+    if(!ready||!canvas||!card?.player||!team)return null;
+    let player=card.player,rig=null,stageRenderer=null,stageScene=null,stageCamera=null,floor=null,disposed=false;
+    try{
+      let actor={id:-27,roster:player,appearance:player.likeness?.appearance||player.appearance,team:card.teamIndex,
+        slot:String(card.position||player.position||player.pos).toUpperCase()==='GK'?0:1,p:[1.12,0],v:[-2.2,0],yaw:0,
+        phase:0,turn:0,joints:[],action:'',act:0};
+      rig=makeRig(player,team);
+      stageScene=new T.Scene();
+      stageScene.add(new T.HemisphereLight(0xffefd1,0x111a26,2.05));
+      let key=new T.DirectionalLight(0xffe3ac,3.2);key.position.set(-3,5,4);stageScene.add(key);
+      let rim=new T.DirectionalLight(0xa9c7ff,1.6);rim.position.set(3,3,-3);stageScene.add(rim);
+      floor=new T.Mesh(new T.PlaneGeometry(10,8),new T.MeshStandardMaterial({color:0x11151c,roughness:.29,metalness:.48}));
+      floor.rotation.x=-Math.PI/2;floor.position.y=-.018;stageScene.add(floor);
+      stageScene.add(rig.root);
+      stageCamera=new T.PerspectiveCamera(31,1,.1,40);stageCamera.position.set(.2,1.28,5.15);stageCamera.lookAt(0,.92,0);
+      stageRenderer=new T.WebGLRenderer({canvas,alpha:true,antialias:true,powerPreference:'low-power'});
+      stageRenderer.outputColorSpace=T.SRGBColorSpace;stageRenderer.setClearColor(0x000000,0);
+      let width=0,height=0,last=performance.now();
+      return {
+        update(progress){
+          if(disposed)return;
+          let rect=canvas.getBoundingClientRect(),w=Math.max(1,Math.round(rect.width)),h=Math.max(1,Math.round(rect.height));
+          if(w!==width||h!==height){width=w;height=h;stageRenderer.setPixelRatio(Math.min(1.5,globalThis.devicePixelRatio||1));stageRenderer.setSize(w,h,false);stageCamera.aspect=w/h;stageCamera.updateProjectionMatrix()}
+          let now=performance.now(),dt=Math.min(.05,(now-last)/1000);last=now;
+          progress=Math.max(0,Math.min(1,Number(progress)||0));
+          let walk=Math.min(1,progress/.66),ease=walk*walk*(3-2*walk);
+          actor.p[0]=1.12+(0.10-1.12)*ease;actor.p[1]=0;
+          actor.v=progress<.66?[-2.2,0]:[0,0];actor.phase+=dt*(progress<.66?4.2:1.6);
+          actor.yaw=progress<.78?0:-.16;actor.action=progress>=.66?'celebrate':'';actor.act=progress>=.66?1:0;
+          pose(rig,actor);
+          stageCamera.position.x=.2-.42*progress;stageCamera.lookAt(-.06,.9,0);
+          stageRenderer.render(stageScene,stageCamera);
+        },
+        dispose(){
+          if(disposed)return;disposed=true;
+          if(rig){stageScene?.remove(rig.root);disposeRig(rig);rig=null}
+          if(floor){floor.geometry.dispose();floor.material.dispose();floor=null}
+          stageRenderer?.dispose();stageRenderer=null;stageScene?.clear();stageScene=null;stageCamera=null;
+        }
+      };
+    }catch(e){
+      if(rig){stageScene?.remove(rig.root);disposeRig(rig)}
+      if(floor){floor.geometry.dispose();floor.material.dispose()}
+      stageRenderer?.dispose();stageScene?.clear();console.warn('Walkout player render fallback',e);return null;
+    }
+  }
+  function disposeRig(r){
+    // Walkout rigs live outside the match scene but use the same cloned skin and materials.
+    if(r.headDetail)details?.dispose(r.headDetail);
+    for(let m of r.mats)m.dispose();
+    r.root.traverse(o=>{if(o.isSkinnedMesh)o.skeleton.dispose();if(o.userData.kitDecal){o.material.map.dispose();o.material.dispose()}});
+  }
   function prepareKitPanels(root){
     let jersey=null,spine=null;
     root.traverse(o=>{if(o.isMesh&&o.material?.name==='texture_6')jersey=o;
@@ -369,7 +422,7 @@ globalThis.ModelBridge=(()=>{
     }
     return null;
   }
-  return {begin,submit,flush,describe,headAnchor,get status(){return failed?'fallback':ready?'ready':'loading'},
+  return {begin,submit,flush,describe,headAnchor,createWalkoutStage,get status(){return failed?'fallback':ready?'ready':'loading'},
     get faceMorphAudit(){let values=[];for(let r of queue.values())r.root.traverse(o=>{if(o.isMesh&&o.material?.name==="texture_1"&&o.morphTargetInfluences?.length)values.push([...o.morphTargetInfluences])});return {count:values.length,distinct:new Set(values.map(v=>JSON.stringify(v))).size}},
     get activeRigs(){return queue.size},
     get uniquePelvisBones(){return new Set([...queue.values()].map(r=>r.bones.Pelvis?.object).filter(Boolean)).size}};
