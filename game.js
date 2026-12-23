@@ -128,7 +128,7 @@
   function shootoutKick(power){
     if(!shootout||shootout.team!==0||shootout.phase!=='aim')return;
     const s=shootout,k=players[s.shooter],d=dir(0);if(!k||!ball)return;
-    s.timingProgress=(s.age%1.25)/1.25;s.power=clamp(power,.12,1);s.timingAccuracy=shotTimingAccuracy(s.timingProgress);const releaseAccuracy=s.timingAccuracy;s.chargeHeld=false;s.phase='flight';s.age=0;s.postHit=false;ball.owner=null;k.action='kick';k.act=.48;
+    const sweep=(s.age%2.5)/1.25;s.timingProgress=sweep<=1?sweep:2-sweep;s.power=clamp(power,.12,1);s.timingAccuracy=shotTimingAccuracy(s.timingProgress);const releaseAccuracy=s.timingAccuracy;s.chargeHeld=false;s.phase='flight';s.age=0;s.postHit=false;ball.owner=null;k.action='kick';k.act=.48;
     const vx=d*(22+s.power*8),distance=Math.max(1,PITCH_DIMENSIONS.halfLength-PITCH_DIMENSIONS.penaltySpot);
     const precision=releaseAccuracy,variance=.025+(1-precision)*8.4;
     const targetX=clamp(s.aimX+(Math.random()-.5)*variance,-PITCH_DIMENSIONS.goalHalfWidth-.65,PITCH_DIMENSIONS.goalHalfWidth+.65);
@@ -158,7 +158,7 @@
     for(const p of players){p.act=Math.max(0,p.act-dt);if(!p.act)p.action=''}
     if(s.phase==='aim'){
       const p=players[s.shooter],distance=Math.max(1,PITCH_DIMENSIONS.halfLength-PITCH_DIMENSIONS.penaltySpot),d=dir(0);
-      s.timingProgress=(s.age%1.25)/1.25;
+      const sweep=(s.age%2.5)/1.25;s.timingProgress=sweep<=1?sweep:2-sweep;
       if(p)p.yaw=Math.atan2(d*distance,s.aimX);
       let aimP2=s.coopTaker&&mode==='coop',aimKeys=aimP2?coopKeys:keys;
       const horizontal=(aimKeys.has(aimP2?'Numpad6':'KeyD')||(!aimP2&&aimKeys.has('ArrowRight'))?1:0)-(aimKeys.has(aimP2?'Numpad4':'KeyA')||(!aimP2&&aimKeys.has('ArrowLeft'))?1:0);

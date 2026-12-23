@@ -43,7 +43,11 @@ const GoalkeeperAI=(()=>{
     let opponent=ball?.owner==null?null:players[ball.owner];
     let hasThreat=opponent&&opponent.team!==p.team&&!opponent.sentOff;
     let inBox=Math.abs(ballX-goalX)<P.penaltyDepth+8&&Math.abs(ballZ)<P.penaltyHalfWidth+4;
-    let fastBreak=hasThreat&&inBox&&((ballX-goalX)*d>0)&&D(opponent.p,p.p)<31;
+    let recovering=hasThreat?players.filter(q=>q.team===p.team&&!q.sentOff&&q.slot!==0&&['CB','LB','RB','LWB','RWB'].includes(String(q.position||'').toUpperCase())):[];
+    let defendersBack=hasThreat&&recovering.some(q=>D(q.p,opponent.p)<15||D(q.p,[ballX,ballZ])<13);
+    let opponentSpeed=hasThreat?Math.hypot(...(opponent.v||[0,0])):0;
+    let throughSpace=hasThreat&&opponentSpeed>4.8&&((opponent.p[0]-goalX)*d>0)&&!defendersBack;
+    let fastBreak=hasThreat&&inBox&&throughSpace&&D(opponent.p,p.p)<27;
     let targetX=goalX+d*1.8,targetZ=clamp(ballZ*.42,-P.goalHalfWidth*.72,P.goalHalfWidth*.72);
     if(fastBreak){
       // Close on the bisector between the ball carrier and goal centre, but hold a save angle.
@@ -57,7 +61,9 @@ const GoalkeeperAI=(()=>{
       targetX=goalX+d*clamp(1.4+Math.max(0,(ballX-goalX)*d)*.12,1.4,5.4)+vx*lead*.015;
       targetZ=clamp(ballZ+vz*lead*.16,-P.goalHalfWidth*.82,P.goalHalfWidth*.82);
     }
-    targetX=clamp(targetX,-P.halfLength+1,P.halfLength-1);targetZ=clamp(targetZ,-P.penaltyHalfWidth*.82,P.penaltyHalfWidth*.82);
+    // The keeper may shade across the box, but never leaves the penalty area.
+    let inward=(targetX-goalX)*d;targetX=goalX+d*clamp(inward,.7,P.penaltyDepth-.5);
+    targetZ=clamp(targetZ,-P.penaltyHalfWidth*.82,P.penaltyHalfWidth*.82);
     return [targetX-p.p[0],targetZ-p.p[1]];
   }
   function saveChance(p,speed,depth){return clamp(.24+rating(p,'REF')*.003+rating(p,'DIV')*.0025+rating(p,'POS')*.0015-speed*.014-depth*.004,.18,.9)}
