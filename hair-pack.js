@@ -13,11 +13,13 @@ globalThis.createHairPack=function(T,{surface,localGeometry,V,inverse}){
   define('afro_short',1.05,1.48);define('afro_large',1.65,1.56);
   define('cornrows',.11,1.28);define('box_braids',.30,1.31);define('locs_short',.48,1.35);
   define('locs_long',.58,1.38);define('twists_short',.62,1.35);
-  define('long_straight',.53,1.40);define('long_wavy',.65,1.43);define('ponytail',.37,1.29);
+  define('long_straight',.53,1.40);define('long_wavy',.65,1.43);define('long_layered',.65,1.43);define('ponytail',.37,1.29);define('ponytail_high',.43,1.37);define('ponytail_low',.36,1.31);
+  define('short_crop',.42,1.38);define('curly_puff',1.05,1.48);
   define('man_bun',.39,1.27);define('top_knot',.42,1.27);
   const hairCache=new Map();
   const aliases={none:'bald',short:'crew_cut',short_textured:'textured_crop',fade:'low_fade',
-    curly:'curly_top',afro:'afro_large',dreadlocks:'locs_long',locs:'locs_long',
+    curly:'curly_top',curly_puff:'afro_short',afro:'afro_large',dreadlocks:'locs_long',locs:'locs_long',
+    short_crop:'textured_crop',long_layered:'layered_shag',
     braids:'box_braids',bun:'man_bun',long:'long_straight',long_curly:'long_wavy',headband:'crew_cut'};
   function hairGeometry(style){
     if(hairCache.has(style))return hairCache.get(style);
@@ -145,7 +147,7 @@ globalThis.createHairPack=function(T,{surface,localGeometry,V,inverse}){
     }
     if(long&&!/braids|locs/.test(style)){
       if(/bun|knot/.test(style))blob(V(0,style==='top_knot'?71.6:69.3,-3.4),[1.15,1.05,1.1]);
-      else if(style==='ponytail'){blob(V(0,68,-3.5),[.75,.7,.7]);strand([V(0,68,-3.5),V(0,66.4,-4.5),V(.2,63,-4.8)],.65)}
+      else if(style.startsWith('ponytail')){let high=style!=='ponytail_low',y=high?68.6:66.5;blob(V(0,y,-3.45),[.78,.72,.72]);strand([V(0,y,-3.45),V(0,y-1.8,-4.55),V(.2,y-5.2,-4.9)],.68);if(high)for(let side of [-1,1])strand([V(side*.2,70.6,2.35),V(side*.45,69.5,3.05),V(side*.78,67.7,3.35)],.21)}
       else if(!/curtains/.test(style)){
         for(let i=-3;i<=3;i++)strand([V(i*.72,68.8,-2.6),V(i*.76,66,-3.5),V(i*.72,style==='mullet'?63:60.8,-3.8)],.43);
       }else for(let s of [-1,1])for(let i=0;i<3;i++)

@@ -100,7 +100,7 @@ globalThis.ModelBridge=(()=>{
     let t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;eyeMaps.set(hex,t);return t;
   }
   function makeRig(p,team){
-    let appearance={...p,...(globalThis.resolveRenderAppearance?.(p)||p.likeness?.appearance||p.appearance||{})};
+    let appearance={...p,...(globalThis.resolveRenderAppearance?.(p)||p.likeness?.appearance||p.appearance||{}),...(p.walkoutAppearance||{})};
     let model=clone(template),root=new T.Group(),bones={},mats=[];
     model.position.y-=baseY;root.add(model);
     model.traverse(o=>{
@@ -196,18 +196,26 @@ globalThis.ModelBridge=(()=>{
   }
   function createWalkoutStage(canvas,card,team){
     if(!ready||!canvas||!card?.player||!team)return null;
-    let player=card.player,rig=null,stageRenderer=null,stageScene=null,stageCamera=null,floor=null,disposed=false;
+    let player=card.player,rig=null,stageRenderer=null,stageScene=null,stageCamera=null,floor=null,room=[],disposed=false;
     try{
       let actor={id:-27,roster:player,appearance:player.likeness?.appearance||player.appearance,team:card.teamIndex,
-        slot:String(card.position||player.position||player.pos).toUpperCase()==='GK'?0:1,p:[1.12,0],v:[-2.2,0],yaw:0,
+        slot:String(card.position||player.position||player.pos).toUpperCase()==='GK'?0:1,p:[0,-3.1],v:[0,4.7],yaw:0,
         phase:0,turn:0,joints:[],action:'',act:0};
-      rig=makeRig(player,team);
+      let isMia=/^mia hamm$/i.test(String(player.name||'')),walkoutPlayer=isMia?{...player,walkoutAppearance:{hairStyle:'ponytail_high',hairColorHex:'#68452e',skinToneHex:'#d0a285',facialHair:'none'}}:player;
+      rig=makeRig(walkoutPlayer,team);
       stageScene=new T.Scene();
+      stageScene.fog=new T.FogExp2(0x080b12,.055);
       stageScene.add(new T.HemisphereLight(0xffefd1,0x111a26,2.05));
       let key=new T.DirectionalLight(0xffe3ac,3.2);key.position.set(-3,5,4);stageScene.add(key);
       let rim=new T.DirectionalLight(0xa9c7ff,1.6);rim.position.set(3,3,-3);stageScene.add(rim);
-      floor=new T.Mesh(new T.PlaneGeometry(10,8),new T.MeshStandardMaterial({color:0x11151c,roughness:.29,metalness:.48}));
+      const material=(color,roughness=.5,metalness=.2,emissive=0)=>{let m=new T.MeshStandardMaterial({color,roughness,metalness,emissive,emissiveIntensity:emissive?1.4:0});room.push(m);return m};
+      const box=(w,h,d,x,y,z,mat)=>{let geometry=new T.BoxGeometry(w,h,d),m=new T.Mesh(geometry,mat);room.push(geometry);m.position.set(x,y,z);stageScene.add(m);return m};
+      floor=new T.Mesh(new T.PlaneGeometry(12,16),material(0x171a21,.18,.58));
       floor.rotation.x=-Math.PI/2;floor.position.y=-.018;stageScene.add(floor);
+      box(.16,4.2,9,-2.55,2.1,-2.1,material(0x10141d,.7,.25));box(.16,4.2,9,2.55,2.1,-2.1,material(0x10141d,.7,.25));
+      box(5.2,.14,9,0,4.13,-2.1,material(0x0b0e15,.8,.3));box(5.2,4.2,.2,0,2.1,-6.55,material(0x11151d,.65,.2));
+      for(let i=0;i<6;i++){let z=-5.8+i*.82;box(.045,3.7,.07,-2.42,2,z,material(0x392b20,.42,.42,0x8f612c));box(.045,3.7,.07,2.42,2,z,material(0x392b20,.42,.42,0x8f612c));box(4.85,.05,.07,0,3.83,z,material(0x392b20,.42,.42,0x8f612c));box(.055,3.1,.09,-2.29,1.98,z+.06,material(0x100f0d,.25,.25,0xe6ba63));box(.055,3.1,.09,2.29,1.98,z+.06,material(0x100f0d,.25,.25,0xe6ba63));}
+      for(let x of [-1.7,1.7]){let spot=new T.SpotLight(0xffe5b4,34,12,.48,.6,1.1);spot.position.set(x,4,-1.1);spot.target.position.set(0,.1,.1);stageScene.add(spot,spot.target);}
       stageScene.add(rig.root);
       stageCamera=new T.PerspectiveCamera(31,1,.1,40);stageCamera.position.set(.2,1.28,5.15);stageCamera.lookAt(0,.92,0);
       stageRenderer=new T.WebGLRenderer({canvas,alpha:true,antialias:true,powerPreference:'low-power'});
@@ -221,8 +229,8 @@ globalThis.ModelBridge=(()=>{
           let now=performance.now(),dt=Math.min(.05,(now-last)/1000);last=now;
           progress=Math.max(0,Math.min(1,Number(progress)||0));
           let walk=Math.min(1,progress/.66),ease=walk*walk*(3-2*walk);
-          actor.p[0]=1.12+(0.10-1.12)*ease;actor.p[1]=0;
-          actor.v=progress<.66?[-2.2,0]:[0,0];actor.phase+=dt*(progress<.66?4.2:1.6);
+          actor.p[0]=0;actor.p[1]=-3.1+3.1*ease;
+          actor.v=progress<.66?[0,4.7]:[0,0];actor.phase+=dt*(progress<.66?4.2:1.6);
           actor.yaw=progress<.78?0:-.16;actor.action=progress>=.66?'celebrate':'';actor.act=progress>=.66?1:0;
           pose(rig,actor);
           stageCamera.position.x=.2-.42*progress;stageCamera.lookAt(-.06,.9,0);
@@ -231,13 +239,13 @@ globalThis.ModelBridge=(()=>{
         dispose(){
           if(disposed)return;disposed=true;
           if(rig){stageScene?.remove(rig.root);disposeRig(rig);rig=null}
-          if(floor){floor.geometry.dispose();floor.material.dispose();floor=null}
+          if(floor){floor.geometry.dispose();floor=null}for(let m of new Set(room))m.dispose();room=[];
           stageRenderer?.dispose();stageRenderer=null;stageScene?.clear();stageScene=null;stageCamera=null;
         }
       };
     }catch(e){
       if(rig){stageScene?.remove(rig.root);disposeRig(rig)}
-      if(floor){floor.geometry.dispose();floor.material.dispose()}
+      if(floor)floor.geometry.dispose();for(let m of new Set(room))m.dispose();room=[];
       stageRenderer?.dispose();stageScene?.clear();console.warn('Walkout player render fallback',e);return null;
     }
   }
