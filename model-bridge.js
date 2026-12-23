@@ -171,7 +171,11 @@ globalThis.ModelBridge=(()=>{
     let pulse=d=>Math.sin(Math.max(0,Math.min(1,(p.act||0)/d))*Math.PI);
     let kick=p.action==='kick'?pulse(.48):0,slide=p.action==='slide'?pulse(.8):0,skill=p.action==='skill'?pulse(.38):0;
     let skillTurn=p.skillMove==='Roulette'?.2:p.skillMove==='Elastico'?-.18:p.skillMove==='Body Feint'?.12:0;
-    let dive=p.action==='dive'?pulse(.75):0,cheer=p.action==='celebrate'?1:0;
+    let dive=p.action==='dive'?pulse(p.diveDuration||.72):0,cheer=p.action==='celebrate'?1:0;
+    let diveSide=p.diveSide||1,diveArmSide=Math.sign(-Math.sin(p.yaw)*diveSide)||1;
+    let diveAir=dive;
+    r.root.position.set(p.p[0],.025+diveAir*(p.diveHigh?.14:.07),p.p[1]+diveSide*diveAir*.12);
+    r.root.rotation.set(-diveAir*.15,p.yaw,diveArmSide*diveAir*1.18);
     function rotate(name,x=0,y=0,z=0){
       let b=r.bones[name];if(!b)return;
       let delta=new T.Quaternion().setFromEuler(new T.Euler(x,y,z,'XYZ'));
@@ -181,11 +185,13 @@ globalThis.ModelBridge=(()=>{
     rotate('Head1',gait*.025,-Math.max(-.15,Math.min(.15,(p.turn||0)*.008)));
     for(let side of [-1,1]){
       let s=side===1?'L':'R',swing=side*wave*gait*.83-kick*(side===1?1.65:0)-slide*.55+skill*((side===1?.72:-.34)+(side===1?1:-1)*skillTurn);
+      swing+=diveAir*(side===diveArmSide?-.38:.2);
       rotate(s+'_Thigh',swing,0,side*.018);
-      rotate(s+'_Calf',.10+gait*Math.max(0,side*wave)*.89+slide*.34);
+      rotate(s+'_Calf',.10+gait*Math.max(0,side*wave)*.89+slide*.34+diveAir*(side===diveArmSide?.26:.55));
       rotate(s+'_Foot',-gait*side*wave*.15);
-      rotate(s+'_UpperArm',-side*wave*gait*.68+dive*.5+skill*(side===1?.6:-.2),0,-side*(.65+cheer*1.7+dive*.8));
-      rotate(s+'_Forearm',-.48-gait*.15);
+      let sideReach=diveAir*(side===diveArmSide?(p.diveHigh?1.48:1.12):.34);
+      rotate(s+'_UpperArm',-side*wave*gait*.68+diveAir*(p.diveHigh?-.48:.14)+skill*(side===1?.6:-.2),0,-side*(.65+cheer*1.7)+sideReach);
+      rotate(s+'_Forearm',-.48-gait*.15+diveAir*.72);
     }
   }
   function prepareKitPanels(root){

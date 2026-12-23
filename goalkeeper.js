@@ -5,6 +5,23 @@ const GoalkeeperAI=(()=>{
   const P=globalThis.PITCH_DIMENSIONS||{halfLength:73.5,halfWidth:47.6,goalHalfWidth:5.124,penaltyDepth:23.1,penaltyHalfWidth:28.224,goalAreaDepth:7.7};
   const rating=(p,key,fallback=70)=>clamp(Number(p?.roster?.ratings?.[key])||fallback,1,99);
   const keeper=(p)=>p.slot===0&&!p.sentOff;
+  function startDive(p,targetZ,high=false,duration=.72,targetX=null){
+    if(!p?.p)return false;
+    let fromZ=Number(p.p[1])||0,toZ=clamp(Number(targetZ)||0,-P.penaltyHalfWidth+1,P.penaltyHalfWidth-1);
+    let fromX=Number(p.p[0])||0,toX=Number.isFinite(targetX)?Number(targetX):fromX;
+    let span=clamp(Number(duration)||.72,.42,1.05);
+    p.diveSide=Math.sign(toZ-fromZ)||Math.sign(toZ)||1;p.diveHigh=!!high;p.diveDuration=span;
+    p.keeperDive={fromX,toX,fromZ,toZ,duration:span};p.action='dive';p.act=span;
+    return true;
+  }
+  function tickDive(p){
+    let dive=p?.keeperDive;if(!dive)return;
+    if(p.action!=='dive'){p.keeperDive=null;return}
+    let t=clamp(1-Math.max(0,p.act||0)/dive.duration,0,1),travel=1-(1-t)*(1-t);
+    p.p[0]=dive.fromX+(dive.toX-dive.fromX)*travel;
+    p.p[1]=dive.fromZ+(dive.toZ-dive.fromZ)*travel;
+    if(t>=1){p.p[0]=dive.toX;p.p[1]=dive.toZ;p.keeperDive=null}
+  }
   function choose(p,players,d){
     let mates=players.filter(q=>q.team===p.team&&q.id!==p.id&&!q.sentOff&&q.slot!==0),opponents=players.filter(q=>q.team!==p.team&&!q.sentOff);
     let options=mates.map(q=>{let range=D(p.p,q.p),space=Math.min(...opponents.map(v=>D(v.p,q.p)),42);return {q,range,score:space*1.5-Math.abs(range-21)*.45+(q.p[0]-p.p[0])*d*.18};}).sort((a,b)=>b.score-a.score);
@@ -17,7 +34,7 @@ const GoalkeeperAI=(()=>{
     let threat=players[ball.owner];if(!threat||threat.team===p.team||!ownBox(p,d)||D(p.p,threat.p)>2.35)return false;
     let reactions=.38+.28*rating(p,'DIV')/99+.22*rating(p,'REF')/99+.12*rating(p,'POS')/99;
     if((p.keeperNextSmother||0)>now)return false;
-    p.keeperNextSmother=now+.62;p.keeperProtection=.46;p.action='dive';p.act=.46;p.keeperState={phase:'SMOTHER',until:now+.46};
+    p.keeperNextSmother=now+.62;p.keeperProtection=.46;startDive(p,threat.p[1],false,.46,threat.p[0]);p.keeperState={phase:'SMOTHER',until:now+.46};
     let dx=threat.p[0]-p.p[0],dz=threat.p[1]-p.p[1],l=Math.hypot(dx,dz)||1;
     p.v=[dx/l*8,dz/l*8];
     if(Math.random()<reactions){ball.owner=p.id;ball.p=[p.p[0],1.15,p.p[1]];ball.v=[0,0,0];ball.lock=.5;return true;}
@@ -67,5 +84,5 @@ const GoalkeeperAI=(()=>{
     return [targetX-p.p[0],targetZ-p.p[1]];
   }
   function saveChance(p,speed,depth){return clamp(.24+rating(p,'REF')*.003+rating(p,'DIV')*.0025+rating(p,'POS')*.0015-speed*.014-depth*.004,.18,.9)}
-  return {step,smother,protected:p=>(p?.keeperProtection||0)>0||!!p?.keeperState&&p.keeperState.phase!=='IDLE',movement,saveChance};
+  return {step,smother,startDive,tickDive,protected:p=>(p?.keeperProtection||0)>0||!!p?.keeperState&&p.keeperState.phase!=='IDLE',movement,saveChance};
 })();

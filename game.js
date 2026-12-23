@@ -122,7 +122,7 @@
     if(!shootout||shootout.team!==1||!['keeper','aiRunup'].includes(shootout.phase))return false;
     const g=players[shootout.keeper];if(!g)return false;
     shootout.dive=true;shootout.keeperTarget=clamp(z,-PITCH_DIMENSIONS.goalHalfWidth+1,PITCH_DIMENSIONS.goalHalfWidth-1);shootout.keeperLift=clamp(lift,0,1);
-    g.p[1]=shootout.keeperTarget;g.action='dive';g.act=.72;g.yaw=dir(shootout.team)*Math.PI/2+(z<0?-.38:.38);
+    GoalkeeperAI.startDive(g,shootout.keeperTarget,lift>=.55,.72);g.yaw=dir(shootout.team)*Math.PI/2+(z<0?-.38:.38);
     announce('DIVE');return true;
   }
   function shootoutKick(power){
@@ -155,7 +155,7 @@
   function stepShootout(dt){
     if(!shootout)return;
     const s=shootout;s.age+=dt;
-    for(const p of players){p.act=Math.max(0,p.act-dt);if(!p.act)p.action=''}
+    for(const p of players){p.act=Math.max(0,p.act-dt);GoalkeeperAI.tickDive(p);if(!p.act)p.action=''}
     if(s.phase==='aim'){
       const p=players[s.shooter],distance=Math.max(1,PITCH_DIMENSIONS.halfLength-PITCH_DIMENSIONS.penaltySpot),d=dir(0);
       const sweep=(s.age%2.5)/1.25;s.timingProgress=sweep<=1?sweep:2-sweep;
@@ -180,7 +180,7 @@
       if(!ball)return;
       const g=players[s.keeper],d=dir(s.team),gx=d*(PITCH_DIMENSIONS.halfLength-1.15);
       if(s.team===0&&!s.hopped&&s.age>.025&&g){s.hopped=true;g.action='keeperHop';g.act=.34}
-      if(s.team===0&&!s.keeperReacted&&s.age>.19&&g){s.keeperReacted=true;let quality=(g.roster.ratings?.REF||70)/100;s.dive=Math.random()<.62+quality*.18;if(s.dive){s.keeperTarget=clamp(s.aimX*(.5+quality*.25)+(Math.random()-.5)*1.4,-3.25,3.25);g.p[1]=s.keeperTarget;g.action='dive';g.act=.72}}
+      if(s.team===0&&!s.keeperReacted&&s.age>.19&&g){s.keeperReacted=true;let quality=(g.roster.ratings?.REF||70)/100;s.dive=Math.random()<.62+quality*.18;if(s.dive){s.keeperTarget=clamp(s.aimX*(.5+quality*.25)+(Math.random()-.5)*1.4,-3.25,3.25);s.keeperLift=clamp((s.aimY-.4)/2.4,0,1);GoalkeeperAI.startDive(g,s.keeperTarget,s.keeperLift>.55,.72)}}
       ball.v[1]-=9.81*dt;ball.v[2]+=((ball.spin||0)*dt);ball.spin=(ball.spin||0)*Math.max(0,1-dt*.8);for(let i=0;i<3;i++)ball.p[i]+=ball.v[i]*dt;
       const keeperPlane=d*(PITCH_DIMENSIONS.halfLength-1.15),goalPlane=d*PITCH_DIMENSIONS.halfLength;
       if(!s.keeperChecked&&(ball.p[0]-keeperPlane)*d>=0){
@@ -613,12 +613,13 @@
     let speedAI={Beginner:3.3,Amateur:4.0,'Semi-Pro':4.7,Pro:5.25,Professional:5.25,'World Class':5.8,Legendary:6.1,Ultimate:6.4}[settings.difficulty]||4.7;
     for(let p of players){
       if(p.sentOff)continue;
-      p.cool=Math.max(0,p.cool-dt);p.act=Math.max(0,p.act-dt);if(!p.act)p.action='';
+      p.cool=Math.max(0,p.cool-dt);p.act=Math.max(0,p.act-dt);GoalkeeperAI.tickDive(p);if(!p.act)p.action='';
       if(p.skillBuffer){
         if(p.skillBuffer.expires<simTime||ball.owner!==p.id)p.skillBuffer=null;
         else if(!p.skillCooldown||p.skillCooldown<=simTime){p.skillMove=p.skillBuffer.move;p.skillBuffer=null;p.skillCooldown=simTime+.48;p.action='skill';p.act=.38;ball.lock=Math.max(ball.lock,.42);PlayStyles.activate(p,'trick',simTime)}
       }
       if(setPiece&&p.id===setPiece.id){p.v=[0,0];p.yaw=setPiece.throwIn?Math.atan2(0,-Math.sign(setPiece.spot[1])):dir(p.team)*Math.PI/2;p.turn=0;continue}
+      if(p.slot===0&&p.action==='dive'&&p.keeperDive){p.v=[0,0];continue}
       let oldYaw=p.yaw;
       if(holding.has(p.id)||keeperAI.has(p.id)){
         let delta=GoalkeeperAI.movement(p,players,dir(p.team),ball),l=len(delta),speed=Math.min(holding.has(p.id)?2.5:7.2,l*(holding.has(p.id)?1.5:2.8));
@@ -658,7 +659,7 @@
       }else{
         let d=dir(p.team);
         p.stamina=clamp(p.stamina+dt*(len(p.v)>6?-6:6),0,100);
-        if(p.slot===0&&ball.owner===null&&dist(p.p,ball2)<3.8&&!p.act){p.action='dive';p.act=.52;}
+        if(p.slot===0&&ball.owner===null&&dist(p.p,ball2)<3.8&&!p.act){GoalkeeperAI.startDive(p,ball2[1],ball.p[1]>.65,.52,ball2[0]);}
         if(ball.owner===p.id&&p.slot!==0&&p.cool<=0&&!setPiece){
           if(p.p[0]*d>PITCH_DIMENSIONS.halfLength*.62&&Math.abs(p.p[1])<PITCH_DIMENSIONS.penaltyHalfWidth*.64)kick(p,'shot',.65);
           else if(dist(p.p,nearest(1-p.team,p.p).p)<2.5&&Math.random()<dt*.9)kick(p,'pass',.55);
@@ -771,7 +772,7 @@
           let saveChance=q.slot===0?GoalkeeperAI.saveChance(q,speed,depth):0;
           if(q.slot===0&&towardGoal&&speed>10&&Math.random()>saveChance){q.keeperProtection=.16;}
           else if(q.slot===0&&towardGoal&&speed>12){
-            q.action='dive';q.act=.62;q.keeperProtection=.28;PlayStyles.activate(q,'keeperParry',simTime);
+            GoalkeeperAI.startDive(q,ball.p[2],ball.p[1]>1.25,.62,ball.p[0]);q.keeperProtection=.28;PlayStyles.activate(q,'keeperParry',simTime);
             let side=Math.sign(ball.p[2]-q.p[1])||1;
             ball.v=[dir(q.team)*Math.max(5.5,speed*(.34+handling/500)),1.8,side*(5.5+Math.random()*2)];
             ball.lock=.2;ball.assist=null;ball.curve=0;ball.lastTeam=q.team;
@@ -779,7 +780,7 @@
             if(callOffside(q))return;
             ball.owner=q.id;ball.lock=.4*PlayStyles.scale(q,'receive');ball.assist=null;ball.lastTeam=q.team;
             if(q.slot===0){
-              q.action='dive';q.act=.65;PlayStyles.activate(q,'keeperReach',simTime);
+              GoalkeeperAI.startDive(q,ball.p[2],ball.p[1]>.65,.65,ball.p[0]);PlayStyles.activate(q,'keeperReach',simTime);
               PlayStyles.activate(q,ball.p[1]>.65?'keeperCatch':'keeperSave',simTime);
             }else{
               PlayStyles.activate(q,'receive',simTime);

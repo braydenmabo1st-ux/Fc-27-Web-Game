@@ -84,7 +84,7 @@ const PlayerModels=(()=>{
     let pulse=d=>Math.sin(clamp(p.act/d,0,1)*Math.PI);
     let kick=p.action==='kick'?pulse(.48):0,wind=p.action==='windup'?pulse(.28):0,skill=p.action==='skill'?pulse(.38):0;
     let skillTurn=p.skillMove==='Roulette'?.2:p.skillMove==='Elastico'?-.18:p.skillMove==='Body Feint'?.12:0;
-    let slide=p.action==='slide'?pulse(.8):0,dive=p.action==='dive'?pulse(.75):0,hop=p.action==='keeperHop'?pulse(.34):0;
+    let slide=p.action==='slide'?pulse(.8):0,dive=p.action==='dive'?pulse(p.diveDuration||.72):0,hop=p.action==='keeperHop'?pulse(.34):0;
     let stand=p.action==='stand'?pulse(.48):0,cheer=p.action==='celebrate'?1:0;
     let [x,z]=p.p,close=cameraDistance([x,1,z])<20;
     if(showIndicator)shadow(model([x+.45,.035,z-.35],[0,2.23,0],[.37+slide*.3,.012,.94]));
@@ -93,8 +93,10 @@ const PlayerModels=(()=>{
       if(p.id===controlled)draw('oct',model([x,2.13*h,z],[0,.78,0],[.10,.14,.10]),'#c3ff4d');
     }
     if(globalThis.ModelBridge?.submit(p,team,lod))return 0;
-    let root=model([x,(.97-slide*.57-dive*.25+hop*.10)*h,z],
-      [gait*.12-slide*1.12+stand*.19-kick*.12+wind*.07-skill*.06,p.yaw,slide*.12+dive*.9+skill*(.08+skillTurn)],
+    let diveSide=(p.diveSide||1),diveArmSide=Math.sign(-Math.sin(p.yaw)*diveSide)||1;
+    let diveAir=dive,diveLaunch=diveAir*(p.diveHigh?.78:.55);
+    let root=model([x,(.97-slide*.57+diveLaunch*.25+hop*.10)*h,z+diveSide*diveAir*.12],
+      [gait*.12-slide*1.12+stand*.19-kick*.12+wind*.07-skill*.06-diveAir*.15,p.yaw,slide*.12+diveArmSide*diveAir*1.24+skill*(.08+skillTurn)],
       [h*width,h,h*width]);
     const joint=(parent,pos,rot=[0,0,0],scale=[1,1,1])=>mm(parent,model(pos,rot,scale));
     let face=p.roster.likeness?.face||null;
@@ -147,10 +149,10 @@ const PlayerModels=(()=>{
     if(accessories.has('headband')&&style!=='headband')part(head,'headband',m.trim);
     let joints=[];
     for(let s of [-1,1]){
-      let swing=s*wave*gait*.83-kick*(s===1?1.65:0)+wind*(s===1?.7:0)-stand*(s===1?.9:0)-slide*.55+skill*((s===1?.72:-.34)+(s===1?1:-1)*skillTurn);
+      let swing=s*wave*gait*.83-kick*(s===1?1.65:0)+wind*(s===1?.7:0)-stand*(s===1?.9:0)-slide*.55+diveAir*(s===diveArmSide?-.38:.2)+skill*((s===1?.72:-.34)+(s===1?1:-1)*skillTurn);
       let hip=joint(root,[s*.096,-.015,0],[swing,0,s*.018]);
       part(hip,'thigh',m.skin);part(hip,'shorts',m.shorts);
-      let bend=.10+gait*Math.max(0,s*wave)*.89+kick*.12+slide*.34;
+      let bend=.10+gait*Math.max(0,s*wave)*.89+kick*.12+slide*.34+diveAir*(s===diveArmSide?.26:.55);
       let knee=joint(hip,[0,-.455,0],[bend,0,0]);
       part(knee,'shin',m.skin);
       if(accessories.has('knee_sleeve')&&s===1)part(knee,'kneeSleeve',m.cloth);
@@ -162,12 +164,14 @@ const PlayerModels=(()=>{
       if(fine){part(ankle,'laces',m.lace);part(ankle,'studs',m.sole)}
       let arm=-s*wave*gait*.68+skill*(s===1?.6:-.2),signal=p.official&&p.action==='signal'&&s===1;
       let throwArm=p.action==='keeperThrow'&&s===1?pulse(.48)*2.1:0;
-      let shoulder=joint(torso,[s*.205,.485,0],[arm+dive*.5-throwArm,0,s*(.14+cheer*2.1+dive*1.1+(signal?2.7:0))]);
+      let reach=(p.diveHigh?-.48:.14)*diveAir;
+      let diveReach=diveAir*(s===diveArmSide?(p.diveHigh?1.48:1.12):.34);
+      let shoulder=joint(torso,[s*.205,.485,0],[arm+reach-throwArm,0,s*(.14+cheer*2.1+(signal?2.7:0))+diveReach]);
       let long=a.sleeveStyle==='long';
       part(shoulder,'upperArm',long?m.cloth:m.skin);part(shoulder,'sleeve',m.cloth);
       part(shoulder,'sleeveEdge',m.trim);
       if(accessories.has('captain_armband')&&s===-1)part(shoulder,'armband',m.trim);
-      let elbow=joint(shoulder,[0,-.31,0],[-.48-gait*.15,0,0]);
+      let elbow=joint(shoulder,[0,-.31,0],[-.48-gait*.15+diveAir*.72,0,0]);
       part(elbow,'forearm',long?m.cloth:m.skin);
       if(accessories.has('wrist_tape'))part(elbow,'wristBand',m.lace,[0,-.27,0]);
       let hand=joint(elbow,[0,-.285,0],[.05,0,0],[s<0?-1:1,1,1]);
@@ -175,7 +179,7 @@ const PlayerModels=(()=>{
       else part(hand,'hand',m.skin);
       if(accessories.has('finger_tape')&&s===1)part(hand,'fingerTape',m.lace,[-.008,0,.003]);
       if(signal)draw('box',joint(hand,[0,-.10,.015],[0,0,0],[.07,.10,.012]),p.cardColor||'#f8d335');
-      if(Array.isArray(p.rigAudit))p.rigAudit.push({side:s,hip:swing,knee:bend,ankle:-gait*s*wave*.15,shoulder:arm+dive*.5-throwArm,elbow:-.48-gait*.15});
+      if(Array.isArray(p.rigAudit))p.rigAudit.push({side:s,hip:swing,knee:bend,ankle:-gait*s*wave*.15,shoulder:arm+diveAir*.5-throwArm,elbow:-.48-gait*.15+diveAir*.72});
       joints.push(swing,bend,arm);
     }
     let change=joints.reduce((sum,v,i)=>sum+Math.abs(v-(p.joints[i]||0)),0);
