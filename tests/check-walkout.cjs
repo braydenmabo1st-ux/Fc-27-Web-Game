@@ -11,13 +11,29 @@ class Node {
   remove(){if(this.parent)this.parent.children=this.parent.children.filter(x=>x!==this)}
 }
 
-let callbacks=[],walkoutCalls=[],team={id:'QA',name:'QA Club',fullName:'QA Club',league:'Premier League',color:'#112233',trim:'#f4c542',short:'#202020',players:[]};
+let callbacks=[],walkoutCalls=[],audioTones=[],audioGains=[],fakeAudioNow=0,feedback=true,team={id:'QA',name:'QA Club',fullName:'QA Club',league:'Premier League',color:'#112233',trim:'#f4c542',short:'#202020',players:[]};
 let player={id:'qa-player',name:'QA Reveal Striker',pos:'ST',overall:88,nation:'England',ratings:{PAC:88,SHO:88,PAS:88,DRI:88,DEF:40,PHY:80}};
 let shared={id:'shared-player',name:'Shared Player',pos:'CM',overall:84,nation:'England'},nationalTeam={id:'ENG',name:'England',league:'International',players:[{...shared}]};team.players.push(player,shared);
 let document={createElement:()=>new Node(),addEventListener(){},removeEventListener(){}};
-let context=vm.createContext({console,document,ROSTERS:[team,nationalTeam],GamepadInput:{read:()=>[]},PlayStyles:{plusList:()=>[]},CardArt:{theme:c=>c?.rarity==='thunderstruck'?'thunderstruck':c?.rarity==='future-stars'?'future-stars':'gold'},UltimateTeam:{get:()=>({objectives:{feedback:false}})},ModelBridge:{status:'ready',createWalkoutStage(canvas,card,kit){walkoutCalls.push({card,kit});return {update(){},dispose(){}}}},performance:{now:()=>0},requestAnimationFrame:fn=>{callbacks.push(fn);return callbacks.length},cancelAnimationFrame(){}});
+class FakeAudioContext{
+  constructor(){this.state='running';this.sampleRate=100;this.destination={}}
+  get currentTime(){return fakeAudioNow}
+  createGain(){return {gain:{value:0,setValueAtTime(){},exponentialRampToValueAtTime(){},setTargetAtTime(v){audioGains.push(v)}},connect(){}}}
+  createOscillator(){return {type:'sine',frequency:{value:0,setValueAtTime(v){audioTones.push(v)},exponentialRampToValueAtTime(){}},connect(){},start(){},stop(){}}}
+  createBuffer(_,length){return {getChannelData:()=>new Float32Array(length)}}
+  createBufferSource(){return {connect(){},start(){},stop(){}}}
+  createBiquadFilter(){return {frequency:{value:0},Q:{value:0},connect(){}}}
+  close(){this.state='closed';return Promise.resolve()}
+  resume(){return Promise.resolve()}
+}
+let context=vm.createContext({console,document,ROSTERS:[team,nationalTeam],GamepadInput:{read:()=>[]},PlayStyles:{plusList:()=>[]},CardArt:{theme:c=>c?.rarity==='thunderstruck'?'thunderstruck':c?.rarity==='future-stars'?'future-stars':'gold'},UltimateTeam:{get:()=>({objectives:{feedback}}),toggleFeedback(){feedback=!feedback}},AudioContext:FakeAudioContext,ModelBridge:{status:'ready',createWalkoutStage(canvas,card,kit){walkoutCalls.push({card,kit});return {update(){},dispose(){}}}},performance:{now:()=>0},requestAnimationFrame:fn=>{callbacks.push(now=>{fakeAudioNow=now/1000;fn(now)});return callbacks.length},cancelAnimationFrame(){}});
 vm.runInContext(fs.readFileSync(__dirname+'/../pack-walkout.js','utf8'),context);
 const api=context.PackWalkout,allowed=new Set(['GK','CB','LB','RB','LWB','RWB','CDM','CM','CAM','LM','RM','LW','RW','CF','ST']);
+const assertNoLeakedCodes=overlay=>{
+  let labels=['.pw-position-value','.pw-nation-value','.pw-league-value','.pw-league-name','.pw-mini-strip','.pw-crest-name']
+    .map(selector=>{let node=overlay.querySelector(selector);return node.textContent+' '+node.innerHTML}).join(' ');
+  assert(!/\b(?:GB|FS|UL)\b/i.test(labels),'walkout labels must not expose internal nation, promo, or league codes');
+};
 let walkoutCss=fs.readFileSync(__dirname+'/../ut.css','utf8');
 assert(walkoutCss.includes('.pw-pennant{position:absolute;top:4.7%;width:85%;height:91%;transform-origin:50% 0;transform-style:preserve-3d;clip-path:polygon(0 0,100% 0,100% 84%,50% 100%,0 84%)'),'pennants must hang vertically from a 3D hinge');
 assert(walkoutCss.includes('.pack-walkout[data-stage="1"] .pw-pennant{animation:pw-pennant-sway'),'position beat must sway from its hinge');
@@ -59,17 +75,25 @@ assert(overlay.innerHTML.includes('pw-room-wall-left'));assert(overlay.innerHTML
 assert(overlay.innerHTML.includes('pw-pennant-position'));assert(overlay.innerHTML.includes('pw-pennant-nation'));assert(overlay.innerHTML.includes('pw-pennant-league'));assert(overlay.innerHTML.includes('pw-pennant-crest'));assert(overlay.innerHTML.includes('PRESS ENTER / A TO SKIP'));
 assert(overlay.innerHTML.includes('data-rarity="gold"'));assert(overlay.innerHTML.includes('pw-rare-boards'));assert(overlay.innerHTML.includes('>RARE</span>'));assert(!overlay.innerHTML.includes('pw-monolith'));assert(!overlay.innerHTML.includes('pw-video-player-cover'));
 assert(!overlay.innerHTML.includes('QA Reveal Striker'));assert(!overlay.innerHTML.includes('QA_REVEAL_FACE'));assert(!overlay.innerHTML.includes('QA_REVEAL_CARD'));assert(!overlay.innerHTML.includes('PLAYER IDENTITY'));assert(!overlay.innerHTML.includes('WALKING OUT'));
+let soundButton=overlay.querySelector('.pw-sound'),initialToneCount=audioTones.length;
+assert.equal(soundButton.attributes['aria-pressed'],'true');
+soundButton.listeners.click({stopPropagation(){}});
+assert.equal(feedback,false);assert.equal(soundButton.attributes['aria-pressed'],'false');assert.equal(audioTones.length,initialToneCount,'muting must suppress immediate stingers');
 callbacks.shift()(1999);assert.equal(overlay.dataset.stage,'0');assert.equal(overlay.querySelector('.pw-position-value').textContent,'');
-callbacks.shift()(2000);assert.equal(overlay.dataset.stage,'1');assert.equal(overlay.dataset.camera,'whip-cut-1');assert.equal(overlay.querySelector('.pw-position-value').textContent,'ST');
+callbacks.shift()(2000);assert.equal(overlay.dataset.stage,'1');assert.equal(overlay.dataset.camera,'whip-cut-1');assert.equal(overlay.querySelector('.pw-position-value').textContent,'ST');assert.equal(audioTones.length,initialToneCount,'muted pennant stingers must stay silent');
+soundButton.listeners.click({stopPropagation(){}});
+assert.equal(feedback,true);assert.equal(soundButton.attributes['aria-pressed'],'true');assert(audioGains.includes(0));assert(audioGains.includes(.62));
 callbacks.shift()(3199);assert.equal(overlay.dataset.stage,'1');
-callbacks.shift()(3200);assert.equal(overlay.dataset.stage,'2');assert.equal(overlay.querySelector('.pw-nation-iso').textContent,'GB');
+callbacks.shift()(3200);assert.equal(overlay.dataset.stage,'2');assert.equal(overlay.querySelector('.pw-nation-value').textContent,'ENGLAND');
+assert(!overlay.innerHTML.includes('pw-nation-iso'));assertNoLeakedCodes(overlay);
 callbacks.shift()(4299);assert.equal(overlay.dataset.stage,'2');
-callbacks.shift()(4300);assert.equal(overlay.dataset.stage,'3');assert.equal(overlay.querySelector('.pw-league-name').textContent,'PREMIER LEAGUE');
+callbacks.shift()(4300);assert.equal(overlay.dataset.stage,'3');assert.equal(overlay.querySelector('.pw-league-name').textContent,'PREMIER LEAGUE');assertNoLeakedCodes(overlay);
 callbacks.shift()(5799);assert.equal(overlay.dataset.stage,'3');
 callbacks.shift()(5800);assert.equal(overlay.dataset.stage,'4');assert.equal(overlay.querySelector('.pw-crest-kind').textContent,'CLUB CREST');assert.equal(overlay.querySelector('.pw-crest-name').textContent,'QA CLUB');
 callbacks.shift()(8199);assert.equal(overlay.dataset.stage,'4');
 callbacks.shift()(8200);
 assert.equal(overlay.dataset.stage,'5');assert.equal(overlay.dataset.camera,'push-in');assert.equal(overlay.querySelector('.pw-overall-counter').textContent,'0');assert(overlay.querySelector('.pw-assembly-rating').innerHTML.includes('PLAYSTYLE+'));assert(overlay.querySelector('.pw-mini-strip').innerHTML.includes('Premier League'));assert(overlay.querySelector('.pw-assembly-stats').innerHTML.includes('PAC'));assert(overlay.querySelector('.pw-assembly-stats').innerHTML.includes('PHY'));assert.equal((overlay.querySelector('.pw-assembly-stats').innerHTML.match(/<span><b>/g)||[]).length,6);assert(!overlay.innerHTML.includes('QA Reveal Striker'));assert(!overlay.innerHTML.includes('QA_REVEAL_FACE'));assert(!overlay.innerHTML.includes('QA_REVEAL_CARD'));
+assertNoLeakedCodes(overlay);
 callbacks.shift()(9500);assert(Number(overlay.querySelector('.pw-overall-counter').textContent)>0);assert(Number(overlay.querySelector('.pw-overall-counter').textContent)<88);
 callbacks.shift()(10800);assert.equal(overlay.querySelector('.pw-overall-counter').textContent,'88','OVR tick must finish at the pulled card rating');
 callbacks.shift()(11199);assert.equal(overlay.dataset.stage,'5');assert.equal(overlay.querySelector('.pw-overall-counter').textContent,'88');assert(!overlay.innerHTML.includes('QA Reveal Striker'));
@@ -77,6 +101,7 @@ callbacks.shift()(11200);assert.equal(overlay.dataset.stage,'6');assert.equal(ov
 callbacks.shift()(12499);assert.equal(overlay.dataset.stage,'6');
 callbacks.shift()(12500);
 assert.equal(overlay.dataset.stage,'7');assert.equal(overlay.dataset.camera,'final-frame');assert.equal(overlay.dataset.layout,'card-left-player-right');assert(overlay.querySelector('.pw-assembly-portrait').innerHTML.includes('QA_REVEAL_FACE'));assert(!overlay.innerHTML.includes('pw-stage-cue'));
+for(let frequency of [396,444,492,486,504,146,392,587])assert(audioTones.includes(frequency),'walkout audio must include expected pennant, OVR, and arrival frequencies: '+frequency);
 assert(!overlay.innerHTML.includes('pw-stride-shadow'),'the walkout must not render an extruded silhouette shadow');
 assert.equal(walkoutCalls[0].card.player,player,'the cloned rig must receive the resolved roster player');
 assert.equal(walkoutCalls[0].kit,team,'club kit data must be bound before stage entry');
@@ -87,17 +112,30 @@ let iconCard={rarity:'thunderstruck',overall:92,position:'CM',player:{id:'icon-q
 api.open(root,iconCard,'<article data-face="ICON_REVEAL_FACE">ICON_REVEAL_CARD</article>',()=>finished++);
 let iconOverlay=root.children[0];
 assert(iconOverlay.innerHTML.includes('data-rarity="thunderstruck" data-icon="true"'));
-callbacks.shift()(2000);callbacks.shift()(3200);callbacks.shift()(4300);callbacks.shift()(5800);
+callbacks.shift()(2000);callbacks.shift()(3200);assertNoLeakedCodes(iconOverlay);
+callbacks.shift()(4300);assertNoLeakedCodes(iconOverlay);callbacks.shift()(5800);
 assert.equal(iconOverlay.dataset.stage,'4');assert.equal(iconOverlay.querySelector('.pw-crest-kind').textContent,'ICON CREST');assert.equal(iconOverlay.querySelector('.pw-crest-name').textContent,'THUNDERSTRUCK ICON');
 assert(!iconOverlay.innerHTML.includes('Icon Reveal QA'));assert(!iconOverlay.innerHTML.includes('ICON_REVEAL_CARD'));
 callbacks.shift()(8200);assert.equal(iconOverlay.dataset.stage,'5');assert.equal((iconOverlay.querySelector('.pw-assembly-stats').innerHTML.match(/<span><b>/g)||[]).length,6);
 iconOverlay.querySelector('.pw-skip').listeners.click({stopPropagation(){}});assert.equal(finished,2);assert.equal(root.children.length,0);
 for(const rarity of ['future-stars','thunderstruck']){
-  callbacks=[];let variant={rarity,overall:89,position:'CM',player:{id:'variant-'+rarity,name:'Variant QA',pos:'CM',nation:'England',ratings:{PAC:89,SHO:88,PAS:87,DRI:90,DEF:55,PHY:82}}};
+  callbacks=[];let variant={rarity,overall:89,position:'CM',league:'UL',promo:{set:rarity==='future-stars'?'Future Stars':'Thunderstruck',league:'FS'},player:{id:'variant-'+rarity,name:'Variant QA',pos:'CM',nation:'England',league:'UL',ratings:{PAC:89,SHO:88,PAS:87,DRI:90,DEF:55,PHY:82}}};
   api.open(root,variant,'<article>VARIANT_CARD</article>',()=>finished++);let variantOverlay=root.children[0];
-  assert(variantOverlay.innerHTML.includes('data-rarity="'+rarity+'"'));callbacks.shift()(8200);
+  assert(variantOverlay.innerHTML.includes('data-rarity="'+rarity+'"'));
+  callbacks.shift()(2000);callbacks.shift()(3200);assertNoLeakedCodes(variantOverlay);
+  callbacks.shift()(4300);assertNoLeakedCodes(variantOverlay);callbacks.shift()(8200);assertNoLeakedCodes(variantOverlay);
   assert.equal(variantOverlay.dataset.stage,'5');assert(variantOverlay.querySelector('.pw-assembly-stats').innerHTML.includes('PAC'));assert(variantOverlay.querySelector('.pw-assembly-stats').innerHTML.includes('PHY'));assert.equal((variantOverlay.querySelector('.pw-assembly-stats').innerHTML.match(/<span><b>/g)||[]).length,6);
   variantOverlay.querySelector('.pw-skip').listeners.click({stopPropagation(){}});assert.equal(root.children.length,0);
 }
-assert.equal(finished,4);
-console.log('PASS walkout roster binding, grounded stride shadow, rarity shields, six stats, PlayStyle+ overflow, OVR timing, split layout, and safe skip');
+let female={rarity:'gold',overall:90,position:'ST',player:{id:'female-qa',name:'Mia Hamm',pos:'ST',nation:'United States'}};
+callbacks=[];api.open(root,female,'<article>FEMALE_CARD</article>',()=>finished++);let femaleOverlay=root.children[0];
+callbacks.shift()(2000);callbacks.shift()(3200);assert.equal(femaleOverlay.querySelector('.pw-nation-value').textContent,'UNITED STATES');assertNoLeakedCodes(femaleOverlay);
+callbacks.shift()(4300);assertNoLeakedCodes(femaleOverlay);callbacks.shift()(8200);
+femaleOverlay.querySelector('.pw-skip').listeners.click({stopPropagation(){}});assert.equal(root.children.length,0);
+for(let i=0;i<2;i++){
+  callbacks=[];api.open(root,card,'<article>REPEATED_CARD</article>',()=>finished++);
+  assert(root.children[0]);root.children[0].querySelector('.pw-skip').listeners.click({stopPropagation(){}});
+  assert.equal(root.children.length,0,'repeated pack openings must cleanly dismiss the previous overlay');
+}
+assert.equal(finished,7);
+console.log('PASS walkout Gold/Future Stars/Thunderstruck/Icon/female metadata, code-leak checks, repeated skips, and roster binding');

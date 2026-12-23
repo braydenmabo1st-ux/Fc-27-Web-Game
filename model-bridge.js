@@ -181,6 +181,7 @@ globalThis.ModelBridge=(()=>{
             let fabric=TeamKitArt.fabric(T);c.normalMap=fabric.normal;c.normalScale=new T.Vector2(.24,.24);
             c.roughnessMap=fabric.roughness;c.roughness=.90;
           }
+          if(options.walkout&&['jersey','shorts','socks'].includes(role))c.roughness=role==='jersey' ? .66 : .72;
           if(['jersey','shorts','socks','boots'].includes(role))kitMaterials[role]=c;
           mats.push(c);return c;
         };
@@ -282,7 +283,14 @@ globalThis.ModelBridge=(()=>{
   }
   function createWalkoutStage(canvas,card,team){
     if(!ready||!canvas||!card?.player||!team)return null;
-    let player=card.player,rig=null,stageRenderer=null,stageScene=null,stageCamera=null,floor=null,contactShadow=null,room=[],disposed=false;
+    const palettes={
+      gold:{accent:0xd69b43,rim:0xffe0ab,spark:0xffdf9b,fog:0x171114},
+      'future-stars':{accent:0x9f74f8,rim:0xb9efff,spark:0xc5edff,fog:0x101224},
+      thunderstruck:{accent:0xe0a83d,rim:0xffd77b,spark:0xffe2a0,fog:0x17130e},
+      icon:{accent:0xd6b06d,rim:0xfff2d0,spark:0xffefd0,fog:0x17140e}
+    };
+    let theme=card.walkoutTheme||card.rarity||'gold',palette=card.walkoutIcon?palettes.icon:(palettes[theme]||palettes.gold);
+    let player=card.player,rig=null,stageRenderer=null,stageScene=null,stageCamera=null,floor=null,contactShadow=null,sparkGeometry=null,sparkMaterial=null,sparks=null,sparkSeeds=[],room=[],disposed=false;
     try{
       let actor={id:-27,roster:player,appearance:player.likeness?.appearance||player.appearance,team:card.teamIndex,
         slot:String(card.position||player.position||player.pos).toUpperCase()==='GK'?0:1,p:[.95,-3.1],yaw:0,
@@ -294,13 +302,15 @@ globalThis.ModelBridge=(()=>{
       let missingKit=['jersey','shorts','socks','boots'].filter(role=>!rig.kitMaterials[role]);
       if(missingBones.length||missingKit.length)throw Error('Walkout rig is missing '+[...missingBones,...missingKit].join(', '));
       stageScene=new T.Scene();
-      stageScene.fog=new T.FogExp2(0x100d0e,.047);
+      stageScene.fog=new T.FogExp2(palette.fog,.039);
       stageScene.add(new T.HemisphereLight(0xffe5bd,0x151521,2.05));
-      let key=new T.DirectionalLight(0xffdda0,3.35);key.position.set(-3,5,4);stageScene.add(key);
-      let rim=new T.DirectionalLight(0xc3d4ff,1.75);rim.position.set(3,3,-3);stageScene.add(rim);
+      let key=new T.DirectionalLight(0xffd4a0,3.6);key.position.set(-3,5,4);stageScene.add(key);
+      let rim=new T.DirectionalLight(palette.rim,2.35);rim.position.set(3,3,-3);stageScene.add(rim);
+      let kitFill=new T.DirectionalLight(palette.accent,.48);kitFill.position.set(-1,1,4);stageScene.add(kitFill);
       const material=(color,roughness=.5,metalness=.2,emissive=0)=>{let m=new T.MeshStandardMaterial({color,roughness,metalness,emissive,emissiveIntensity:emissive?1.4:0});room.push(m);return m};
       const box=(w,h,d,x,y,z,mat)=>{let geometry=new T.BoxGeometry(w,h,d),m=new T.Mesh(geometry,mat);room.push(geometry);m.position.set(x,y,z);stageScene.add(m);return m};
-      floor=new T.Mesh(new T.PlaneGeometry(12,16),material(0x211d1b,.16,.72));
+      let floorMaterial=new T.MeshPhysicalMaterial({color:0x352d25,roughness:.23,metalness:.28,clearcoat:.72,clearcoatRoughness:.16});
+      room.push(floorMaterial);floor=new T.Mesh(new T.PlaneGeometry(12,16),floorMaterial);
       floor.rotation.x=-Math.PI/2;floor.position.y=-.018;stageScene.add(floor);
       let shadowCanvas=document.createElement('canvas');shadowCanvas.width=256;shadowCanvas.height=128;
       let shadowContext=shadowCanvas.getContext('2d');
@@ -327,7 +337,21 @@ globalThis.ModelBridge=(()=>{
       let crowdMaterial=material(0x272d37,.94,.02),crowd=new T.InstancedMesh(crowdGeometry,crowdMaterial,48),crowdPose=new T.Object3D();
       for(let i=0;i<48;i++){let row=Math.floor(i/24),col=i%24;crowdPose.position.set(-2.12+col*(4.24/23),3.02+row*.19,-6.18-row*.16);crowdPose.rotation.y=(col%3)*.19;crowdPose.scale.setScalar(.8+(i%5)*.08);crowdPose.updateMatrix();crowd.setMatrixAt(i,crowdPose.matrix)}
       crowd.instanceMatrix.needsUpdate=true;stageScene.add(crowd);
-      for(let x of [-1.7,1.7]){let spot=new T.SpotLight(0xffe5b4,34,12,.48,.6,1.1);spot.position.set(x,4,-1.1);spot.target.position.set(0,.1,.1);stageScene.add(spot,spot.target);}
+      for(let x of [-1.7,1.7]){let spot=new T.SpotLight(0xffdfb1,38,13,.52,.62,1.1);spot.position.set(x,4,-1.1);spot.target.position.set(0,.1,.1);stageScene.add(spot,spot.target);}
+      sparkGeometry=new T.BufferGeometry();
+      let sparkPositions=new Float32Array(40*3),sparkColors=new Float32Array(40*3),sparkColor=new T.Color(palette.spark);
+      for(let i=0;i<40;i++){
+        let angle=i*2.39996323,radius=.52+(i%7)*.14,phase=i*.73;
+        sparkSeeds.push({x:Math.cos(angle)*radius,y:(i%10)*.31,z:-.5+Math.sin(angle)*.38,speed:.18+(i%5)*.055,phase});
+        sparkPositions.set([.95+sparkSeeds[i].x,sparkSeeds[i].y,sparkSeeds[i].z],i*3);
+        sparkColors.set([sparkColor.r,sparkColor.g,sparkColor.b],i*3);
+      }
+      sparkGeometry.setAttribute('position',new T.Float32BufferAttribute(sparkPositions,3));
+      sparkGeometry.setAttribute('color',new T.Float32BufferAttribute(sparkColors,3));
+      sparkMaterial=new T.PointsMaterial({size:.043,sizeAttenuation:true,vertexColors:true,transparent:true,opacity:.66,
+        blending:T.AdditiveBlending,depthWrite:false,toneMapped:false});
+      sparks=new T.Points(sparkGeometry,sparkMaterial);sparks.name='Walkout rarity sparks';sparks.frustumCulled=false;
+      stageScene.add(sparks);room.push(sparkGeometry,sparkMaterial);
       stageScene.add(rig.root);
       stageCamera=new T.PerspectiveCamera(35,1,.1,40);stageCamera.position.set(.2,1.28,5.35);stageCamera.lookAt(0,.92,0);
       stageRenderer=new T.WebGLRenderer({canvas,alpha:true,antialias:true,powerPreference:'low-power'});
@@ -350,6 +374,14 @@ globalThis.ModelBridge=(()=>{
           actor.walkoutState=state.name;actor.yaw=progress<.76?0:-.16;
           walkoutPose(rig,actor,state.name,actor.phase,previous,blend);
           contactShadow.position.set(actor.p[0],.004,actor.p[1]);
+          let sparkTime=now/1000,positions=sparkGeometry.getAttribute('position'),colors=sparkGeometry.getAttribute('color'),sparkTint=new T.Color(palette.spark);
+          for(let i=0;i<sparkSeeds.length;i++){
+            let seed=sparkSeeds[i],twinkle=.22+.78*(.5+.5*Math.sin(sparkTime*2.7+seed.phase));
+            positions.setXYZ(i,actor.p[0]+seed.x+Math.sin(sparkTime+seed.phase)*.035,
+              .18+((seed.y+sparkTime*seed.speed)%3.15),actor.p[1]+seed.z);
+            colors.setXYZ(i,sparkTint.r*twinkle,sparkTint.g*twinkle,sparkTint.b*twinkle);
+          }
+          positions.needsUpdate=true;colors.needsUpdate=true;sparks.visible=progress>.015;
           // Frame the player on the right so the large HTML card can anchor the left.
           // The offset follows the viewport aspect ratio to keep the player visible on phones too.
           let viewWidth=2*Math.tan(35*Math.PI/360)*5.35*stageCamera.aspect,targetX=actor.p[0]-viewWidth*(.04+.015*progress);
@@ -376,7 +408,7 @@ globalThis.ModelBridge=(()=>{
             return false;
           }).length;
           let posedJointCount=walkoutPoseBones.filter(name=>rig.bones[name]?.object.quaternion.angleTo(rig.bones[name].local)>.01).length;
-          return {state:actor.walkoutState,hairStyle:rig.headDetail?.children.find(child=>child.userData?.hairStyle)?.userData.hairStyle,
+          return {state:actor.walkoutState,rarityTheme:theme,sparkCount:sparkSeeds.length,hairStyle:rig.headDetail?.children.find(child=>child.userData?.hairStyle)?.userData.hairStyle,
             headBoneParented:rig.headDetail?.parent===rig.bones.Head1?.object,
             hairGeometry,sleeveCount:rig.walkoutSleeves.length,kitBindings:Object.fromEntries(['jersey','shorts','socks','boots'].map(role=>[role,!!rig.kitMaterials[role]])),
             groundedShadow:!!contactShadow&&contactShadow.geometry.type==='PlaneGeometry'&&Math.abs(contactShadow.position.y)<.01&&Math.abs(contactShadow.rotation.x+Math.PI/2)<.001,

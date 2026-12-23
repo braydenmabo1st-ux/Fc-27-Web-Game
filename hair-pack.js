@@ -195,7 +195,7 @@ globalThis.createHairPack=function(T,{surface,localGeometry,V,inverse}){
       position.needsUpdate=true;cov.needsUpdate=true;g.computeVertexNormals();
       g.setAttribute('color',new T.Float32BufferAttribute(colors.splice(0),4));
       let mesh=new T.Mesh(g,new T.MeshStandardMaterial({vertexColors:true,transparent:true,depthWrite:true,
-        alphaTest:.015,roughness:.86,normalMap:normal,normalScale:new T.Vector2(.18,.18),side:T.DoubleSide}));
+        alphaTest:.015,roughness:walkout ? .68 : .86,normalMap:normal,normalScale:new T.Vector2(.18,.18),side:T.DoubleSide}));
       mesh.userData.hairLayer=true;mesh.userData.ownsGeometry=ownsGeometry;group.add(mesh);
     }
     if(walkout){
@@ -210,7 +210,7 @@ globalThis.createHairPack=function(T,{surface,localGeometry,V,inverse}){
         alphaTest:.015,roughness:.86,normalMap:normal,normalScale:new T.Vector2(.18,.18),side:T.DoubleSide}));
       mesh.userData.hairLayer=true;mesh.userData.ownsGeometry=true;group.add(mesh);
     }
-    if(details){let mesh=new T.Mesh(details,new T.MeshStandardMaterial({color,roughness:.88,side:T.DoubleSide}));
+    if(details){let mesh=new T.Mesh(details,new T.MeshStandardMaterial({color,roughness:walkout ? .72 : .88,side:T.DoubleSide}));
       mesh.userData.hairLayer=true;group.add(mesh)}
     return group;
   }
