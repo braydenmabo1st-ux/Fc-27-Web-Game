@@ -222,11 +222,21 @@ const Engine = (() => {
     let p=(t,r)=>[Math.cos(t)*r,0,Math.sin(t)*r];
     quad(o,p(a,1),p(b,1),p(b,.86),p(a,.86),[0,1,0]);
   }return o}
+  function timingRing(){
+    let o=[],N=96,stops=[[0,[.96,.20,.24]],[.25,[1,.62,.13]],[.62,[.24,1,.40]],[.82,[1,.62,.13]],[1,[.96,.20,.24]]];
+    const colorAt=t=>{let i=0;while(i<stops.length-2&&t>stops[i+1][0])i++;let [a,ca]=stops[i],[b,cb]=stops[i+1],u=(t-a)/(b-a);return ca.map((v,j)=>v+(cb[j]-v)*u)};
+    const v=(p,c)=>vertex(o,p,[0,1,0],c);
+    for(let i=0;i<N;i++){
+      let a=i*2*Math.PI/N,b=(i+1)*2*Math.PI/N,ta=i/N,tb=(i+1)/N,ca=colorAt(ta),cb=colorAt(tb);
+      let p=(t,r)=>[Math.cos(t)*r,0,Math.sin(t)*r],A=p(a,1),B=p(b,1),C=p(b,.84),D=p(a,.84);
+      v(A,ca);v(B,cb);v(C,cb);v(A,ca);v(C,cb);v(D,ca);
+    }return o;
+  }
   function shadowDisc(){let o=[],N=48;for(let i=0;i<N;i++){
     let a=i*2*Math.PI/N,b=(i+1)*2*Math.PI/N;
     tri(o,[0,0,0],[Math.cos(b),0,Math.sin(b)],[Math.cos(a),0,Math.sin(a)],[0,1,0]);
   }return o}
-  const raw={box:box(),ball:sphere(),matchBall:sphere(48,32),cyl:cylinder(),ring:ring(),shadow:shadowDisc(),oct:octahedron(),flag:flag()};
+  const raw={box:box(),ball:sphere(),matchBall:sphere(48,32),cyl:cylinder(),ring:ring(),timingRing:timingRing(),shadow:shadowDisc(),oct:octahedron(),flag:flag()};
   let bound=null,lastTint='',lastAccent='',lastSurface=-1,lastMaterial='',lastTexture=null,viewProjection=null,cameraEye=[0,0,0];
   function upload(data){let buf=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,buf);bound=null;gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(data),gl.STATIC_DRAW);return {buf,count:data.length/9}}
   function releaseMesh(mesh){if(!mesh)return;gl.deleteBuffer(mesh.buf);if(bound===mesh.buf)bound=null}
