@@ -58,7 +58,11 @@
     replayFrames=[];replayTick=0;
     players.forEach(p=>{p.p=homePos(p.slot,p.team);p.v=[0,0];p.yaw=dir(p.team)*Math.PI/2;p.action='';p.act=0;p.cool=0;p.phase=0;p.turn=0;p.joints=[0,0,0,0];p.run=null;p.plan=null;p.tackle=null;});
     ball={p:[0,BallVisual.radius,0],v:[0,0,0],spin:0,owner:null,lock:0};
-    let p=players.filter(p=>!p.sentOff&&p.team===kickTeam&&p.slot>0).sort((a,b)=>dist(a.p,[0,0])-dist(b.p,[0,0]))[0];
+    let kickoffCandidates=players.filter(p=>!p.sentOff&&p.team===kickTeam&&p.slot>0),
+      centralForwards=kickoffCandidates.filter(p=>['ST','CF'].includes(String(p.position||'').toUpperCase())),
+      wideForwards=kickoffCandidates.filter(p=>['LW','RW','LF','RF'].includes(String(p.position||'').toUpperCase())),
+      p=(centralForwards.length?centralForwards:wideForwards.length?wideForwards:kickoffCandidates)
+        .sort((a,b)=>dist(a.p,[0,0])-dist(b.p,[0,0]))[0];
     p.p=[-dir(kickTeam)*.7,0];ball.owner=p.id;ball.lock=.35;
     controlled=players.filter(p=>!p.sentOff&&p.team===0&&p.slot>0).sort((a,b)=>dist(a.p,[0,0])-dist(b.p,[0,0]))[0].id;
     if(mode==='coop')selectCoop();
