@@ -28,7 +28,7 @@ globalThis.PackWalkout=(()=>{
     let code=countryInfo(name)?.code;
     return code?String.fromCodePoint(...[...code].map(c=>127397+c.charCodeAt(0))):'◎';
   }
-  function sanitizeWalkoutMetadata(c){
+  function resolveWalkoutData(c){
     if(!playersById){playersById=new Map();playersByName=new Map();nationsById=new Map();nationsByName=new Map();
       for(let team of ROSTERS)for(let p of team.players){let id=String(p.eaId||p.id||''),row={player:p,team},key=nameKey(p.name);if(id)playersById.set(id,row);
         if(key){if(!playersByName.has(key))playersByName.set(key,row);else{let old=playersByName.get(key);if(old&&(String(old.player.eaId||old.player.id)!==id||old.team.id!==team.id))playersByName.set(key,null)}}
@@ -43,19 +43,22 @@ globalThis.PackWalkout=(()=>{
     if(indexedTeam&&(indexedTeam.utVirtual||!indexedTeam.players.some(q=>String(q.eaId||q.id||'')===id||nameKey(q.name)===key)))indexedTeam=null;
     let team=cardTeam||indexedTeam||matched?.team||null;
     let data=globalThis.FC27_PLAYER_NATIONS||{},fallback=globalThis.PLAYER_NATIONS_FALLBACK||{};
-    let rawNation=iconNationFallback[key]||[matched?.player?.nation,matched?.player?.nationality,data.byId?.[id],data.byName?.[key],fallback.byId?.[id],fallback.byName?.[key],nationsById.get(id),nationsByName.get(key),c.nation,metadata?.nation,p.nation,p.country,p.nationality].find(v=>typeof v==='string'&&v.trim()&&!['international','unknown','national','n/a','promo','future stars','thunderstruck'].includes(norm(v)));
-    let nationInfo=countryInfo(rawNation),nation=nationInfo?.name||'Unknown Nation';
-    let validLabel=v=>typeof v==='string'&&v.trim()&&!/^(?:[A-Z]{2,3})$/.test(v.trim())&&!['international','unknown','promo','future stars','thunderstruck','pro league'].includes(norm(v));
-    let rawLeague=(icon?[c.leagueLabel,promo.league]:[c.leagueLabel,promo.league,p.league,c.league,metadata?.league,team?.league]).find(validLabel),league=rawLeague||'Unknown League';
+    let rawNation=iconNationFallback[key]||[matched?.player?.nation,matched?.player?.nationality,data.byId?.[id],data.byName?.[key],fallback.byId?.[id],fallback.byName?.[key],nationsById.get(id),nationsByName.get(key),c.nation,metadata?.nation,p.nation,p.country,p.nationality].find(v=>typeof v==='string'&&v.trim()&&!['international','unknown','unknown nation','unknown league','national','n/a','promo','future stars','fs','thunderstruck','ul'].includes(norm(v)));
+    let nationInfo=countryInfo(rawNation),nation=nationInfo?.name||'—';
+    let invalidLabels=new Set(['international','unknown','unknown nation','unknown league','promo','future stars','fs','thunderstruck','pro league','ul']);
+    let isCountryLabel=v=>typeof v==='string'&&!!countryInfo(v)?.code;
+    let validLabel=v=>typeof v==='string'&&v.trim()&&!/^(?:[A-Z]{2,3})$/.test(v.trim())&&!invalidLabels.has(norm(v))&&!isCountryLabel(v);
+    let leagueMap=globalThis.UltimateTeam?.leagueLabels||{},validLeague=v=>validLabel(v)&&(!/^[A-Z]{2,3}$/.test(v.trim())||leagueMap[v]||leagueMap[norm(v)]);
+    let rawLeague=(icon?[c.leagueLabel,promo.league]:[c.leagueLabel,promo.league,p.league,c.league,metadata?.league,team?.league]).find(validLeague),league=rawLeague||'Unknown League';
     if(rawLeague&&globalThis.UltimateTeam?.leagueLabels){let label=globalThis.UltimateTeam.leagueLabels[rawLeague]||globalThis.UltimateTeam.leagueLabels[norm(rawLeague)];if(label)league=label}
-    if(['international','unknown','promo','future stars','pro league'].includes(norm(league)))league='Unknown League';
+    if(invalidLabels.has(norm(league)))league='Unknown League';
     let explicitClub=[c.clubLabel,c.club,promo.club,p.club,p.clubName,metadata?.club].find(validLabel);
     let rawClub=explicitClub||team?.fullName||team?.name,club=rawClub||'CLUB';
-    if(nationInfo&&norm(club)===norm(nation))club='CLUB';
-    if(icon){club=explicitClub&&norm(explicitClub)!==norm(nation)?explicitClub:'THUNDERSTRUCK ICON';if(!rawLeague||['international','unknown','promo','future stars','pro league'].includes(norm(rawLeague)))league='ICON ERA'}
+    if(icon){club=explicitClub||'THUNDERSTRUCK ICON';if(!rawLeague||invalidLabels.has(norm(rawLeague)))league='ICON ERA'}
     let positions=[c.position,promo.position,p.pos,p.position].map(v=>String(v||'').trim().toUpperCase()),position=positions.find(v=>positionCodes.has(v))||'CM';
     let overall=Number(c.overall??promo.overall??p.overall);if(!Number.isFinite(overall))overall=null;
-    return Object.freeze({theme,isFutureStars,isThunderstruck,icon,nation,nationCode:nationInfo?.code||null,league,club,team,position,overall,playerName:String(p.name||p.shirtName||'Player')});
+    let isThunderstruckIcon=icon&&isThunderstruck;
+    return Object.freeze({theme,isFutureStars,isThunderstruck,isIcon:icon,isThunderstruckIcon,icon,nation,nationCode:nationInfo?.code||null,league,club,team,position,overall,playerName:String(p.name||p.shirtName||'Player')});
   }
   function crest(identity){
     if(identity.icon)return '<span class="pw-icon-crest" aria-label="Thunderstruck Icon crest">✦</span>';
@@ -114,7 +117,7 @@ globalThis.PackWalkout=(()=>{
   function open(root,c,cardMarkup,done){
     active?.close(true);
     let overlay=document.createElement('div'),stage=0,frame=0,closed=false,playerStage=null,modelAttempted=false,revealBuilt=false,start=performance.now();
-    let resolved=sanitizeWalkoutMetadata(c),theme=resolved.theme,icon=resolved.icon;
+    let resolved=resolveWalkoutData(c),theme=resolved.theme,icon=resolved.isIcon;
     overlay.className='pack-walkout pack-walkout--'+(theme==='thunderstruck'?'storm':theme==='future-stars'?'stars':'metal')+(icon?' pack-walkout--storm-icon':'');
     overlay.setAttribute('role','dialog');overlay.setAttribute('aria-modal','true');overlay.setAttribute('aria-label','Pack player reveal');
     overlay.dataset.rarity=theme;overlay.dataset.stage='0';overlay.dataset.assembly='0';
@@ -189,5 +192,5 @@ globalThis.PackWalkout=(()=>{
     root.append(overlay);active={close:()=>close(),pad};syncSound();button.focus({preventScroll:true});
     audio.hit(0);frame=requestAnimationFrame(tick);
   }
-  return {qualifies,sanitizeWalkoutMetadata,resolveWalkoutIdentity:sanitizeWalkoutMetadata,identity:sanitizeWalkoutMetadata,open,poll(){if(!active)return false;active.pad();return true}};
+  return {qualifies,resolveWalkoutData,sanitizeWalkoutMetadata:resolveWalkoutData,resolveWalkoutIdentity:resolveWalkoutData,identity:resolveWalkoutData,open,poll(){if(!active)return false;active.pad();return true}};
 })();
