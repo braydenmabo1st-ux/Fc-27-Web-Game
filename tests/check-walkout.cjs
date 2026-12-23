@@ -1,0 +1,38 @@
+const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict');
+
+class Node {
+  constructor(){this.dataset={};this.children=[];this.listeners={};this.attributes={};this.nodes=new Map();this.classList={add(){},remove(){}};this.textContent='';this.innerHTML=''}
+  append(node){node.parent=this;this.children.push(node)}
+  setAttribute(k,v){this.attributes[k]=v}
+  addEventListener(k,fn){this.listeners[k]=fn}
+  removeEventListener(k){delete this.listeners[k]}
+  querySelector(k){if(!this.nodes.has(k))this.nodes.set(k,new Node());return this.nodes.get(k)}
+  focus(){}
+  remove(){if(this.parent)this.parent.children=this.parent.children.filter(x=>x!==this)}
+}
+
+let callbacks=[],team={id:'QA',name:'QA Club',fullName:'QA Club',league:'Premier League',players:[]};
+let player={id:'qa-player',name:'QA Reveal Striker',pos:'ST',overall:88,nation:'England',ratings:{PAC:88,SHO:88,PAS:88,DRI:88,DEF:40,PHY:80}};
+let shared={id:'shared-player',name:'Shared Player',pos:'CM',overall:84,nation:'England'},nationalTeam={id:'ENG',name:'England',league:'International',players:[{...shared}]};team.players.push(player,shared);
+let document={createElement:()=>new Node(),addEventListener(){},removeEventListener(){}};
+let context=vm.createContext({console,document,ROSTERS:[team,nationalTeam],GamepadInput:{read:()=>[]},PlayStyles:{plusList:()=>[]},CardArt:{theme:c=>c?.rarity==='thunderstruck'?'thunderstruck':c?.rarity==='future-stars'?'future-stars':'gold'},UltimateTeam:{get:()=>({objectives:{feedback:false}})},performance:{now:()=>0},requestAnimationFrame:fn=>{callbacks.push(fn);return callbacks.length},cancelAnimationFrame(){}});
+vm.runInContext(fs.readFileSync(__dirname+'/../pack-walkout.js','utf8'),context);
+const api=context.PackWalkout,allowed=new Set(['GK','CB','LB','RB','LWB','RWB','CDM','CM','CAM','LM','RM','LW','RW','CF','ST']);
+
+let icon=api.sanitizeWalkoutMetadata({rarity:'thunderstruck',overall:92,position:'USA',league:'Future Stars',player:{id:'icon-qa',name:'Thunderstruck Icon QA',pos:'USA',nation:'BRA',club:'Brazil'},promo:{set:'Thunderstruck',name:'Thunderstruck Icon QA',isIcon:true}});
+assert.equal(icon.icon,true);assert.equal(icon.nation,'Brazil');assert.equal(icon.club,'THUNDERSTRUCK ICON');assert.equal(icon.league,'ICON ERA');assert(allowed.has(icon.position));assert.notEqual(icon.position,'USA');
+let sharedIdentity=api.sanitizeWalkoutMetadata({teamId:'QA',overall:84,position:'CM',player:shared});assert.equal(sharedIdentity.team.id,'QA');assert.equal(sharedIdentity.league,'Premier League');
+let indexedIdentity=api.sanitizeWalkoutMetadata({teamIndex:0,overall:84,position:'CM',player:shared});assert.equal(indexedIdentity.team.id,'QA');assert.equal(indexedIdentity.league,'Premier League');
+
+let root=new Node(),finished=0,card={rarity:'gold',overall:88,position:'ST',player,teamIndex:0};
+api.open(root,card,'<article data-face="QA_REVEAL_FACE">QA_REVEAL_CARD</article>',()=>finished++);
+let overlay=root.children[0];assert(overlay);assert.equal(overlay.dataset.stage,'0');
+assert(!overlay.innerHTML.includes('QA Reveal Striker'));assert(!overlay.innerHTML.includes('QA_REVEAL_FACE'));assert(!overlay.innerHTML.includes('QA_REVEAL_CARD'));
+callbacks.shift()(2200);assert.equal(overlay.dataset.stage,'1');assert.equal(overlay.querySelector('.pw-position-value').textContent,'ST');
+callbacks.shift()(3600);assert.equal(overlay.dataset.stage,'2');assert.equal(overlay.querySelector('.pw-nation-iso').textContent,'GB');
+callbacks.shift()(8300);
+assert.equal(overlay.dataset.stage,'5');assert(!overlay.innerHTML.includes('QA Reveal Striker'));assert(!overlay.innerHTML.includes('QA_REVEAL_FACE'));assert(!overlay.innerHTML.includes('QA_REVEAL_CARD'));
+callbacks.shift()(12600);
+assert.equal(overlay.dataset.stage,'6');assert(overlay.querySelector('.pw-assembly-portrait').innerHTML.includes('QA_REVEAL_FACE'));assert(overlay.querySelector('.pw-stage-cue').innerHTML.includes('QA REVEAL STRIKER'));
+overlay.querySelector('.pw-skip').listeners.click({stopPropagation(){}});assert.equal(finished,1);assert.equal(root.children.length,0);
+console.log('PASS walkout metadata, seven-beat timing, spoiler gate, and skip cleanup');

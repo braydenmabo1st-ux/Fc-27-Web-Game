@@ -1,33 +1,61 @@
 /* Rarity-aware tunnel, slate, card-assembly and player-stage walkout. */
 globalThis.PackWalkout=(()=>{
   let active=null;
-  const stages=[0,2,3.2,4.3,5.8,8.8,11.2,15.2],duration=26.3;
+  const stages=[0,2,3.2,4.3,5.8,8.2,12.5],duration=26.5;
   const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-  const countries={England:'GB',Spain:'ES',Germany:'DE',France:'FR',Portugal:'PT',Brazil:'BR',Argentina:'AR',Netherlands:'NL',Belgium:'BE',Italy:'IT',Norway:'NO',Sweden:'SE',Denmark:'DK',Croatia:'HR',Morocco:'MA',Senegal:'SN',Japan:'JP',USA:'US','United States':'US',Mexico:'MX',Uruguay:'UY',Colombia:'CO',Nigeria:'NG',Ghana:'GH',Canada:'CA',Ireland:'IE',Scotland:'GB',Wales:'GB',Switzerland:'CH',Austria:'AT',Poland:'PL',Turkey:'TR',Algeria:'DZ',Egypt:'EG',Serbia:'RS',Ukraine:'UA',Korea:'KR','South Korea':'KR'};
+  const countries={England:'GB',Spain:'ES',Germany:'DE',France:'FR',Portugal:'PT',Brazil:'BR',Argentina:'AR',Netherlands:'NL',Belgium:'BE',Italy:'IT',Norway:'NO',Sweden:'SE',Denmark:'DK',Croatia:'HR',Morocco:'MA',Senegal:'SN',Japan:'JP',USA:'US','United States':'US',Mexico:'MX',Uruguay:'UY',Colombia:'CO',Nigeria:'NG',Ghana:'GH',Canada:'CA',Ireland:'IE',Scotland:'GB',Wales:'GB',Switzerland:'CH',Austria:'AT',Poland:'PL',Turkey:'TR',Türkiye:'TR',Algeria:'DZ',Egypt:'EG',Serbia:'RS',Ukraine:'UA',Korea:'KR','South Korea':'KR','Ivory Coast':'CI','Côte d’Ivoire':'CI','Cape Verde Islands':'CV','Cabo Verde':'CV','DR Congo':'CD','Congo DR':'CD','Guinea Bissau':'GW','Guinea-Bissau':'GW',Guinea:'GN','South Africa':'ZA','Northern Ireland':'GB','Bosnia Herzegovina':'BA','Czech Republic':'CZ',Czechia:'CZ','United Arab Emirates':'AE','Saudi Arabia':'SA','New Zealand':'NZ',Australia:'AU',Chile:'CL',Ecuador:'EC',Peru:'PE',Paraguay:'PY',Jamaica:'JM',Albania:'AL',Kosovo:'XK',Finland:'FI',Israel:'IL',Cameroon:'CM',Mali:'ML',Gambia:'GM',Gabon:'GA',Iraq:'IQ',Uzbekistan:'UZ','North Macedonia':'MK','Netherlands Antilles':'AN','Republic of Ireland':'IE','Sierra Leone':'SL','Cape Verde':'CV'};
+  const countryCodes={ENG:'GB',GBR:'GB',SCO:'GB',WAL:'GB',USA:'US',BRA:'BR',ESP:'ES',GER:'DE',DEU:'DE',FRA:'FR',POR:'PT',PRT:'PT',ARG:'AR',NED:'NL',NLD:'NL',BEL:'BE',ITA:'IT',NOR:'NO',SWE:'SE',DEN:'DK',CRO:'HR',MAR:'MA',SEN:'SN',JPN:'JP',MEX:'MX',URU:'UY',COL:'CO',NGA:'NG',GHA:'GH',CAN:'CA',IRL:'IE',SUI:'CH',CHE:'CH',AUT:'AT',POL:'PL',TUR:'TR',TURKEY:'TR',ALG:'DZ',EGY:'EG',SRB:'RS',UKR:'UA',KOR:'KR',CIV:'CI',CPV:'CV',COD:'CD',GNB:'GW',RSA:'ZA',AUS:'AU',NZL:'NZ',CHI:'CL',ECU:'EC',PER:'PE',PAR:'PY',JAM:'JM',ALB:'AL',FIN:'FI',ISR:'IL',CMR:'CM',IRQ:'IQ',UZB:'UZ'};
+  const iconNationFallback=Object.fromEntries(Object.entries({'Ronaldo':'Portugal','Mia Hamm':'United States','Garrincha':'Brazil','George Best':'Northern Ireland','Caroline Seger':'Sweden','Oliver Kahn':'Germany','Carlos Alberto Torres':'Brazil','Carlos Alberto':'Brazil','Homare Sawa':'Japan','Roberto Baggio':'Italy','Zlatan Ibrahimović':'Sweden','Harry Kane':'England','Alessandro Nesta':'Italy','Sócrates':'Brazil','Roberto Rivellino':'Brazil','Emilio Butragueño Santos':'Spain','Emilio Butragueño':'Spain','Gabriel Batistuta Batistuta':'Argentina','Gabriel Batistuta':'Argentina','Pavel Nedvěd':'Czech Republic','Giorgio Chiellini':'Italy','Eric Cantona':'France','Laurent Blanc':'France','Philipp Lahm':'Germany','Dunga':'Brazil','Bum Kun Cha':'South Korea'}).map(([name,nation])=>[name.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]/g,''),nation]));
+  const positionCodes=new Set(['GK','CB','LB','RB','LWB','RWB','CDM','CM','CAM','LM','RM','LW','RW','CF','ST']);
   const norm=v=>String(v||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim();
+  const nameKey=v=>norm(v).replace(/[^a-z0-9]/g,'');
+  function countryInfo(value){
+    if(typeof value!=='string'||!value.trim())return null;
+    let raw=value.trim(),upper=raw.toUpperCase(),code=countryCodes[upper]||countries[raw]||null;
+    if(!code&&/^[A-Z]{2}$/.test(upper))code=upper;
+    if(!code){let target=norm(raw);for(let [name,c] of Object.entries(countries))if(norm(name)===target){code=c;break}}
+    if(!code){try{let display=new Intl.DisplayNames(['en'],{type:'region',fallback:'none'});for(let a=65;a<=90&&!code;a++)for(let b=65;b<=90;b++){let candidate=String.fromCharCode(a,b),label=display.of(candidate);if(label&&label!=='ZZ'&&norm(label)===norm(raw)){code=candidate;break}}}catch{}}
+    if(!code)return {name:raw,code:null};
+    let name=raw;
+    if(countryCodes[upper])name=upper==='ENG'?'England':upper==='SCO'?'Scotland':upper==='WAL'?'Wales':new Intl.DisplayNames(['en'],{type:'region'}).of(code)||raw;
+    else if(/^[A-Z]{2}$/.test(upper)){try{name=new Intl.DisplayNames(['en'],{type:'region'}).of(code)||raw}catch{}}
+    else if(!countries[raw]){try{name=new Intl.DisplayNames(['en'],{type:'region'}).of(code)||raw}catch{}}
+    return {name,code};
+  }
   let nationsById=null,nationsByName=null,playersById=null,playersByName=null;
   const qualifies=c=>!!c&&Number(c.overall)>=((['future-stars','thunderstruck'].includes(CardArt.theme(c))||c.isPromo||c.promo)?85:87);
   function flag(name){
-    let code=countries[name]||(/^[A-Z]{2}$/.test(name)?name:null);
-    try{if(!code){let names=new Intl.DisplayNames(['en'],{type:'region',fallback:'none'});for(let a=65;a<=90&&!code;a++)for(let b=65;b<=90;b++){let k=String.fromCharCode(a,b);if(names.of(k)?.toLowerCase()===String(name).toLowerCase()){code=k;break}}}}catch{}
+    let code=countryInfo(name)?.code;
     return code?String.fromCodePoint(...[...code].map(c=>127397+c.charCodeAt(0))):'◎';
   }
-  function resolveWalkoutIdentity(c){
+  function sanitizeWalkoutMetadata(c){
     if(!playersById){playersById=new Map();playersByName=new Map();nationsById=new Map();nationsByName=new Map();
-      for(let team of ROSTERS)for(let p of team.players){let id=String(p.eaId||p.id||''),row={player:p,team};if(id)playersById.set(id,row);if(p.name)playersByName.set(norm(p.name),row);
-        if(team.league==='International'&&!team.utVirtual){if(id)nationsById.set(id,team.name);nationsByName.set(norm(p.name),team.name)}}}
-    let p=c.player||{},id=String(p.eaId||p.id||''),nameKey=norm(p.name).replace(/[^a-z0-9]/g,''),promoName=norm(c.promo?.set||c.rarity||c.cardType);
-    let icon=!!(c.promo?.isIcon||/thunderstruck[_ -]?icons/.test(norm(c.rarity||c.cardType||c.promo?.name)));
-    let matched=playersById.get(id)||playersByName.get(norm(p.name)),team=ROSTERS[c.teamIndex];if(!team||team.utVirtual)team=matched?.team||null;
-    let positions=[c.position,p.pos,p.position].map(v=>String(v||'').toUpperCase()),allowed=new Set(['GK','RB','RWB','CB','LB','LWB','CDM','CM','CAM','RM','LM','RW','LW','RF','CF','LF','ST']);
-    let position=positions.find(v=>allowed.has(v))||'POS';
-    let validNation=v=>typeof v==='string'&&v.trim()&&!/^(?:[A-Z]{2,3})$/.test(v.trim())&&!['international','unknown','national','n/a','promo','future stars','thunderstruck'].includes(norm(v));
-    let metadata=promoName.includes('future stars')?globalThis.FC27_PROMO_METADATA?.[c.promo?.index]:null,data=globalThis.FC27_PLAYER_NATIONS||{},fallback=globalThis.PLAYER_NATIONS_FALLBACK||{};
-    let nation=[matched?.player?.nation,matched?.player?.nationality,data.byId?.[p.eaId],data.byName?.[nameKey],fallback.byId?.[p.eaId],fallback.byName?.[nameKey],nationsById.get(id),nationsByName.get(norm(p.name)),c.nation,metadata?.nation,(!promoName.includes('thunderstruck')?p.nation:null),p.country,p.nationality].find(validNation)||'Unknown Nation';
-    let league=icon?'ICON ERA':team?.league||globalThis.UltimateTeam?.leagueLabels?.[c.league]||p.league||'Unknown League';
-    if(['international','unknown','promo','future stars'].includes(norm(league)))league=icon?'ICON ERA':'Unknown League';
-    let club=icon?'THUNDERSTRUCK ICON':team?.name||metadata?.club||'Unknown Club';
-    return {nation,league,club,team,icon,position};
+      for(let team of ROSTERS)for(let p of team.players){let id=String(p.eaId||p.id||''),row={player:p,team},key=nameKey(p.name);if(id)playersById.set(id,row);
+        if(key){if(!playersByName.has(key))playersByName.set(key,row);else{let old=playersByName.get(key);if(old&&(String(old.player.eaId||old.player.id)!==id||old.team.id!==team.id))playersByName.set(key,null)}}
+        if(team.league==='International'&&!team.utVirtual){if(id)nationsById.set(id,team.name);if(key){if(!nationsByName.has(key))nationsByName.set(key,team.name);else if(nationsByName.get(key)!==team.name)nationsByName.set(key,null)}}}}
+    c=c||{};let p=c.player||{},id=String(p.eaId||p.id||''),key=nameKey(p.name||p.shirtName);
+    let promo=c.promo&&typeof c.promo==='object'?c.promo:{},labels=[c.rarity,promo.set,promo.name,c.cardType,c.promo].filter(Boolean).map(v=>norm(typeof v==='object'?(v.set||v.name||v.type||''):v).replace(/[_-]+/g,' '));
+    let promoLabel=labels.join(' '),theme=globalThis.CardArt?.theme?.(c)||'gold',icon=promo.isIcon===true||c.isIcon===true||/thunderstruck\s+icons?|icon/.test(promoLabel);
+    let isFutureStars=theme==='future-stars'||/future stars/.test(promoLabel),isThunderstruck=theme==='thunderstruck'||/thunderstruck/.test(promoLabel);
+    let matched=playersById.get(id)||playersByName.get(key)||null,metadata=isFutureStars?globalThis.FC27_PROMO_METADATA?.[promo.index]:null;
+    if(metadata?.name&&key&&nameKey(metadata.name)!==key)metadata=null;
+    let rawTeamId=String(c.teamId||p.teamId||p.clubId||''),cardTeam=ROSTERS.find(t=>!t.utVirtual&&rawTeamId&&String(t.id)===rawTeamId)||null,indexedTeam=Number.isInteger(c.teamIndex)?ROSTERS[c.teamIndex]:null;
+    if(indexedTeam&&(indexedTeam.utVirtual||!indexedTeam.players.some(q=>String(q.eaId||q.id||'')===id||nameKey(q.name)===key)))indexedTeam=null;
+    let team=cardTeam||indexedTeam||matched?.team||null;
+    let data=globalThis.FC27_PLAYER_NATIONS||{},fallback=globalThis.PLAYER_NATIONS_FALLBACK||{};
+    let rawNation=iconNationFallback[key]||[matched?.player?.nation,matched?.player?.nationality,data.byId?.[id],data.byName?.[key],fallback.byId?.[id],fallback.byName?.[key],nationsById.get(id),nationsByName.get(key),c.nation,metadata?.nation,p.nation,p.country,p.nationality].find(v=>typeof v==='string'&&v.trim()&&!['international','unknown','national','n/a','promo','future stars','thunderstruck'].includes(norm(v)));
+    let nationInfo=countryInfo(rawNation),nation=nationInfo?.name||'Unknown Nation';
+    let validLabel=v=>typeof v==='string'&&v.trim()&&!/^(?:[A-Z]{2,3})$/.test(v.trim())&&!['international','unknown','promo','future stars','thunderstruck','pro league'].includes(norm(v));
+    let rawLeague=(icon?[c.leagueLabel,promo.league]:[c.leagueLabel,promo.league,p.league,c.league,metadata?.league,team?.league]).find(validLabel),league=rawLeague||'Unknown League';
+    if(rawLeague&&globalThis.UltimateTeam?.leagueLabels){let label=globalThis.UltimateTeam.leagueLabels[rawLeague]||globalThis.UltimateTeam.leagueLabels[norm(rawLeague)];if(label)league=label}
+    if(['international','unknown','promo','future stars','pro league'].includes(norm(league)))league='Unknown League';
+    let explicitClub=[c.clubLabel,c.club,promo.club,p.club,p.clubName,metadata?.club].find(validLabel);
+    let rawClub=explicitClub||team?.fullName||team?.name,club=rawClub||'CLUB';
+    if(nationInfo&&norm(club)===norm(nation))club='CLUB';
+    if(icon){club=explicitClub&&norm(explicitClub)!==norm(nation)?explicitClub:'THUNDERSTRUCK ICON';if(!rawLeague||['international','unknown','promo','future stars','pro league'].includes(norm(rawLeague)))league='ICON ERA'}
+    let positions=[c.position,promo.position,p.pos,p.position].map(v=>String(v||'').trim().toUpperCase()),position=positions.find(v=>positionCodes.has(v))||'CM';
+    let overall=Number(c.overall??promo.overall??p.overall);if(!Number.isFinite(overall))overall=null;
+    return Object.freeze({theme,isFutureStars,isThunderstruck,icon,nation,nationCode:nationInfo?.code||null,league,club,team,position,overall,playerName:String(p.name||p.shirtName||'Player')});
   }
   function crest(identity){
     if(identity.icon)return '<span class="pw-icon-crest" aria-label="Thunderstruck Icon crest">✦</span>';
@@ -73,8 +101,8 @@ globalThis.PackWalkout=(()=>{
       if(!enabled())return;
       try{
         if(!context())return;if(audio.state==='suspended')audio.resume().catch(()=>{});sync();
-        if(stage===0)startTunnel();if(stage===7)startCrowd();
-        let t=audio.currentTime,osc=audio.createOscillator(),gain=audio.createGain(),freq=stage===0?58:stage===7?190:stage===6?490:stage===5?82:stage===4?125:stage===3?310:stage===2?370:280;
+        if(stage===0)startTunnel();if(stage===6)startCrowd();
+        let t=audio.currentTime,osc=audio.createOscillator(),gain=audio.createGain(),freq=stage===0?58:stage===6?190:stage===5?490:stage===4?82:stage===3?125:stage===2?310:stage===1?370:280;
         osc.type=stage===0?'sine':'triangle';osc.frequency.setValueAtTime(freq,t);osc.frequency.exponentialRampToValueAtTime(Math.max(45,freq*.52),t+(stage===0?.7:.24));
         gain.gain.setValueAtTime(stage===0?.022:.045,t);gain.gain.exponentialRampToValueAtTime(.001,t+(stage===0?.75:.28));
         osc.connect(gain);gain.connect(master);osc.start(t);osc.stop(t+(stage===0?.76:.3));oscillators.push(osc);
@@ -85,35 +113,45 @@ globalThis.PackWalkout=(()=>{
   }
   function open(root,c,cardMarkup,done){
     active?.close(true);
-    let overlay=document.createElement('div'),stage=0,frame=0,closed=false,playerStage=null,modelAttempted=false,start=performance.now();
-    let theme=CardArt.theme(c),resolved=resolveWalkoutIdentity(c),icon=resolved.icon;
+    let overlay=document.createElement('div'),stage=0,frame=0,closed=false,playerStage=null,modelAttempted=false,revealBuilt=false,start=performance.now();
+    let resolved=sanitizeWalkoutMetadata(c),theme=resolved.theme,icon=resolved.icon;
     overlay.className='pack-walkout pack-walkout--'+(theme==='thunderstruck'?'storm':theme==='future-stars'?'stars':'metal')+(icon?' pack-walkout--storm-icon':'');
     overlay.setAttribute('role','dialog');overlay.setAttribute('aria-modal','true');overlay.setAttribute('aria-label','Pack player reveal');
     overlay.dataset.rarity=theme;overlay.dataset.stage='0';overlay.dataset.assembly='0';
-    let {nation,league,club,team}=resolved,pos=resolved.position,name=c.player?.name||c.player?.shirtName||'Player',overall=c.overall||c.player?.overall||'—',badgeHtml=badge(c),flagEmoji=flag(String(nation));
+    let {nation,nationCode,league,club,team}=resolved,pos=resolved.position,name=resolved.playerName,overall=resolved.overall??'—',badgeHtml=badge(c),flagEmoji=flag(nation);
     let stageTeam=resolved.icon?{...(team||ROSTERS[0]),id:'ICON',name:'Icon XI',color:'#171923',primaryColor:'#171923',secondaryColor:'#d6b06d',dark:'#171923',trim:'#f5e6c9',short:'#171923',ink:'#fff4d5',kitSource:'ICON:heritage',sponsor:'ICON'}:(team||ROSTERS[0]);
     overlay.innerHTML='<div class="pw-world"><div class="pw-haze"></div><div class="pw-floor"></div><div class="pw-ribs" aria-hidden="true"></div><div class="pw-content">'+
       '<section class="pw-beat pw-tunnel" aria-label="Tunnel approach"><div class="pw-tunnel-frame"><i></i><i></i><i></i><i></i><span class="pw-silhouette"></span></div><small>ULTIMATE TEAM · WALKOUT</small></section>'+
-      '<section class="pw-beat pw-position"><div class="pw-chevron"><small>PLAYER POSITION</small><strong>'+esc(pos).toUpperCase()+'</strong><span>POSITION</span></div></section>'+
-      '<section class="pw-beat pw-nation"><div class="pw-slate-card"><small>COUNTRY</small><b class="pw-flag">'+flagEmoji+'</b><strong>'+esc(nation).toUpperCase()+'</strong></div></section>'+
-      '<section class="pw-beat pw-league"><div class="pw-slate-card pw-league-card"><small>LEAGUE</small>'+leagueMark(league)+'<strong>'+esc(league).toUpperCase()+'</strong></div></section>'+
-      '<section class="pw-beat pw-stride" aria-label="Tunnel stride"><div class="pw-low-floor"></div><span class="pw-stride-shadow" aria-hidden="true"></span><small>PLAYER WALKOUT</small></section>'+
-      '<section class="pw-beat pw-crest"><div class="pw-crest-ring">'+crest(resolved)+'</div><small>'+esc(icon?'ICON':'CLUB')+'</small><strong>'+esc(club).toUpperCase()+'</strong></section>'+
-      '<section class="pw-beat pw-assembly"><div class="pw-assembly-head"><small>PLAYER REVEAL · '+esc(theme.replace('-',' ')).toUpperCase()+'</small></div><div class="pw-assembly-shield">'+
-        '<div class="pw-mini-strip"><span>'+flagEmoji+'</span>'+leagueMark(league)+'<span class="pw-mini-crest">'+crest(resolved)+'</span></div>'+
-        '<div class="pw-assembly-rating"><b>'+esc(overall)+'</b><strong>'+esc(pos).toUpperCase()+'</strong>'+badgeHtml+'</div>'+
-        '<div class="pw-assembly-portrait">'+cardMarkup+'</div>'+
-        '<div class="pw-assembly-name"><b>'+esc(name).toUpperCase()+'</b>'+stats(c)+'</div></div></section>'+
-      '<section class="pw-beat pw-stage-pan"><div class="pw-final-card">'+cardMarkup+'</div><div class="pw-stage-cue"><small>'+esc(theme.replace('-',' ').toUpperCase())+' WALKOUT</small><strong>'+esc(name).toUpperCase()+'</strong><span>'+esc(pos).toUpperCase()+' · '+esc(overall)+' OVR</span></div><canvas class="pw-player-canvas" aria-label="3D player walkout"></canvas><div class="pw-player-fallback" aria-hidden="true"><span></span></div><div class="pw-monolith"><small>PLAYER IDENTITY</small><div>'+flagEmoji+'<span>'+esc(nation)+'</span></div><div>'+leagueMark(league)+'<span>'+esc(league)+'</span></div><div class="pw-monolith-crest">'+crest(resolved)+'<span>'+esc(club)+'</span></div></div><div class="pw-rear-chevron"><b>'+esc(overall)+'</b><span>'+esc(pos).toUpperCase()+'</span></div></section></div></div>'+
+      '<section class="pw-beat pw-position"><div class="pw-chevron"><small>PLAYER POSITION</small><strong class="pw-position-value"></strong><span>POSITION</span></div></section>'+
+      '<section class="pw-beat pw-nation"><div class="pw-slate-card"><small>COUNTRY</small><b class="pw-flag"></b><span class="pw-nation-iso"></span><strong class="pw-nation-value"></strong></div></section>'+
+      '<section class="pw-beat pw-league"><div class="pw-slate-card pw-league-card"><small>LEAGUE</small><span class="pw-league-value"></span><strong class="pw-league-name"></strong></div></section>'+
+      '<section class="pw-beat pw-crest"><div class="pw-crest-ring"></div><small class="pw-crest-kind"></small><strong class="pw-crest-name"></strong></section>'+
+      '<section class="pw-beat pw-assembly"><div class="pw-assembly-head"><small>PLAYER CARD · '+esc(theme.replace('-',' ')).toUpperCase()+'</small></div><div class="pw-assembly-shield">'+
+        '<div class="pw-mini-strip"></div><div class="pw-assembly-rating"></div><div class="pw-assembly-portrait"></div><div class="pw-assembly-name"></div></div></section>'+
+      '<section class="pw-beat pw-stage-pan"><div class="pw-final-card"></div><div class="pw-stage-cue"></div><canvas class="pw-player-canvas" aria-label="3D player stage"></canvas><div class="pw-player-fallback" aria-hidden="true"></div><div class="pw-monolith"></div><div class="pw-rear-chevron"></div></section></div></div>'+
       '<div class="pw-actions"><button type="button" class="pw-sound"></button><button type="button" class="pw-skip">Skip · A / Enter</button></div>';
-    let button=overlay.querySelector('.pw-skip'),soundButton=overlay.querySelector('.pw-sound'),content=overlay.querySelector('.pw-content'),audio=audioFor(overlay);
+    let button=overlay.querySelector('.pw-skip'),soundButton=overlay.querySelector('.pw-sound'),audio=audioFor(overlay);
+    let positionNode=overlay.querySelector('.pw-position-value'),nationFlag=overlay.querySelector('.pw-flag'),nationCodeNode=overlay.querySelector('.pw-nation-iso'),nationNode=overlay.querySelector('.pw-nation-value'),leagueMarkNode=overlay.querySelector('.pw-league-value'),leagueNode=overlay.querySelector('.pw-league-name'),crestNode=overlay.querySelector('.pw-crest-ring'),crestKind=overlay.querySelector('.pw-crest-kind'),crestName=overlay.querySelector('.pw-crest-name'),miniStrip=overlay.querySelector('.pw-mini-strip'),ratingNode=overlay.querySelector('.pw-assembly-rating'),portraitNode=overlay.querySelector('.pw-assembly-portrait'),nameNode=overlay.querySelector('.pw-assembly-name'),finalCard=overlay.querySelector('.pw-final-card'),stageCue=overlay.querySelector('.pw-stage-cue'),monolith=overlay.querySelector('.pw-monolith'),rearChevron=overlay.querySelector('.pw-rear-chevron'),stageCanvas=overlay.querySelector('.pw-player-canvas');
+    let miniCrest='<span class="pw-mini-crest">'+crest(resolved)+'</span>',mark=leagueMark(league),themeLabel=theme.replace('-',' ').toUpperCase();
     function syncSound(){soundButton.textContent='SOUND · '+(audio.enabled()?'ON':'OFF');soundButton.setAttribute('aria-pressed',String(audio.enabled()))}
+    function revealStage(){
+      if(revealBuilt)return;revealBuilt=true;
+      portraitNode.innerHTML=cardMarkup;nameNode.innerHTML='<b>'+esc(name).toUpperCase()+'</b>'+stats(c);
+      finalCard.innerHTML=cardMarkup;stageCue.innerHTML='<small>'+esc(themeLabel)+' WALKOUT</small><strong>'+esc(name).toUpperCase()+'</strong><span>'+esc(pos).toUpperCase()+' · '+esc(overall)+' OVR</span>';
+      monolith.innerHTML='<small>PLAYER IDENTITY</small><div>'+flagEmoji+'<span>'+esc(nation)+'</span></div><div>'+mark+'<span>'+esc(league)+'</span></div><div class="pw-monolith-crest">'+crest(resolved)+'<span>'+esc(club)+'</span></div>';
+      rearChevron.innerHTML='<b>'+esc(overall)+'</b><span>'+esc(pos).toUpperCase()+'</span>';
+    }
+    function showStageInfo(n){
+      if(n===1)positionNode.textContent=pos;
+      if(n===2){nationFlag.textContent=flagEmoji;nationCodeNode.textContent=nationCode||'—';nationNode.textContent=nation.toUpperCase()}
+      if(n===3){leagueMarkNode.innerHTML=mark;leagueNode.textContent=league.toUpperCase()}
+      if(n===4){crestNode.innerHTML=crest(resolved);crestKind.textContent=icon?'ICON CREST':'CLUB CREST';crestName.textContent=club.toUpperCase()}
+      if(n===5){miniStrip.innerHTML='<span>'+flagEmoji+'</span>'+mark+miniCrest;ratingNode.innerHTML='<b>'+esc(overall)+'</b><strong>'+esc(pos)+'</strong>'+badgeHtml}
+      if(n===6){revealStage();if(!modelAttempted&&globalThis.ModelBridge?.status==='ready'){modelAttempted=true;playerStage=globalThis.ModelBridge.createWalkoutStage(stageCanvas,c,stageTeam)||null;if(playerStage)overlay.classList.remove('pw-no-model');else overlay.classList.add('pw-no-model')}else if(globalThis.ModelBridge?.status==='fallback'){modelAttempted=true;overlay.classList.add('pw-no-model')}}
+    }
     function setStage(n){
       if(n===stage&&overlay.dataset.stage===String(n))return;
-      stage=n;overlay.dataset.stage=String(n);audio.hit(n);
-      overlay.dataset.assembly=n===6?'0':'4';
-      if(n===7&&!modelAttempted&&globalThis.ModelBridge?.status==='ready'){modelAttempted=true;let cv=overlay.querySelector('.pw-player-canvas');playerStage=globalThis.ModelBridge.createWalkoutStage(cv,c,stageTeam)||null;if(playerStage)overlay.classList.remove('pw-no-model');else overlay.classList.add('pw-no-model')}
-      else if(n===7&&!modelAttempted&&globalThis.ModelBridge?.status==='fallback'){modelAttempted=true;overlay.classList.add('pw-no-model')}
+      stage=n;overlay.dataset.stage=String(n);audio.hit(n);overlay.dataset.assembly=n===5?'1':'0';showStageInfo(n);
     }
     function finish(){if(closed)return;close()}
     function key(e){if(e.code==='Tab'||(e.target===soundButton&&['Space','Enter'].includes(e.code)))return;if(['Space','Enter','Escape','KeyA'].includes(e.code)){e.preventDefault();e.stopImmediatePropagation();if(!e.repeat)finish()}}
@@ -128,9 +166,9 @@ globalThis.PackWalkout=(()=>{
     function tick(now){
       if(closed)return;
       let elapsed=(now-start)/1000,n=0;for(let i=1;i<stages.length;i++)if(elapsed>=stages[i])n=i;setStage(n);
-      if(n===6)overlay.dataset.assembly=String(Math.min(4,Math.floor((elapsed-stages[6])/1.0)+1));
-      if(n===7){let progress=Math.max(0,Math.min(1,(elapsed-stages[7])/(duration-stages[7])));
-        if(!playerStage&&!modelAttempted&&globalThis.ModelBridge?.status==='ready'){let cv=overlay.querySelector('.pw-player-canvas');playerStage=globalThis.ModelBridge.createWalkoutStage(cv,c,stageTeam);modelAttempted=true;if(playerStage)overlay.classList.remove('pw-no-model');else overlay.classList.add('pw-no-model')}
+      if(n===5)overlay.dataset.assembly=String(Math.min(4,Math.floor(((elapsed-stages[5])/(stages[6]-stages[5]))*4)+1));
+      if(n===6){let progress=Math.max(0,Math.min(1,(elapsed-stages[6])/(duration-stages[6])));
+        if(!playerStage&&!modelAttempted&&globalThis.ModelBridge?.status==='ready'){playerStage=globalThis.ModelBridge.createWalkoutStage(stageCanvas,c,stageTeam);modelAttempted=true;if(playerStage)overlay.classList.remove('pw-no-model');else overlay.classList.add('pw-no-model')}
         else if(!playerStage&&!modelAttempted&&globalThis.ModelBridge?.status==='fallback'){modelAttempted=true;overlay.classList.add('pw-no-model')}
         if(playerStage)try{playerStage.update(progress)}catch{playerStage.dispose();playerStage=null;overlay.classList.add('pw-no-model')}
       }
@@ -140,5 +178,5 @@ globalThis.PackWalkout=(()=>{
     root.append(overlay);active={close:()=>close(),pad};syncSound();button.focus({preventScroll:true});
     audio.hit(0);frame=requestAnimationFrame(tick);
   }
-  return {qualifies,resolveWalkoutIdentity,identity:resolveWalkoutIdentity,open,poll(){if(!active)return false;active.pad();return true}};
+  return {qualifies,sanitizeWalkoutMetadata,resolveWalkoutIdentity:sanitizeWalkoutMetadata,identity:sanitizeWalkoutMetadata,open,poll(){if(!active)return false;active.pad();return true}};
 })();

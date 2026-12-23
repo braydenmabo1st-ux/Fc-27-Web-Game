@@ -204,22 +204,31 @@ globalThis.ModelBridge=(()=>{
       let isMia=/^mia hamm$/i.test(String(player.name||'')),walkoutPlayer=isMia?{...player,walkoutAppearance:{hairStyle:'ponytail_high',hairColorHex:'#68452e',skinToneHex:'#d0a285',facialHair:'none'}}:player;
       rig=makeRig(walkoutPlayer,team);
       stageScene=new T.Scene();
-      stageScene.fog=new T.FogExp2(0x080b12,.055);
-      stageScene.add(new T.HemisphereLight(0xffefd1,0x111a26,2.05));
-      let key=new T.DirectionalLight(0xffe3ac,3.2);key.position.set(-3,5,4);stageScene.add(key);
-      let rim=new T.DirectionalLight(0xa9c7ff,1.6);rim.position.set(3,3,-3);stageScene.add(rim);
+      stageScene.fog=new T.FogExp2(0x100d0e,.047);
+      stageScene.add(new T.HemisphereLight(0xffe5bd,0x151521,2.05));
+      let key=new T.DirectionalLight(0xffdda0,3.35);key.position.set(-3,5,4);stageScene.add(key);
+      let rim=new T.DirectionalLight(0xc3d4ff,1.75);rim.position.set(3,3,-3);stageScene.add(rim);
       const material=(color,roughness=.5,metalness=.2,emissive=0)=>{let m=new T.MeshStandardMaterial({color,roughness,metalness,emissive,emissiveIntensity:emissive?1.4:0});room.push(m);return m};
       const box=(w,h,d,x,y,z,mat)=>{let geometry=new T.BoxGeometry(w,h,d),m=new T.Mesh(geometry,mat);room.push(geometry);m.position.set(x,y,z);stageScene.add(m);return m};
-      floor=new T.Mesh(new T.PlaneGeometry(12,16),material(0x171a21,.18,.58));
+      floor=new T.Mesh(new T.PlaneGeometry(12,16),material(0x211d1b,.16,.72));
       floor.rotation.x=-Math.PI/2;floor.position.y=-.018;stageScene.add(floor);
       box(.16,4.2,9,-2.55,2.1,-2.1,material(0x10141d,.7,.25));box(.16,4.2,9,2.55,2.1,-2.1,material(0x10141d,.7,.25));
       box(5.2,.14,9,0,4.13,-2.1,material(0x0b0e15,.8,.3));box(5.2,4.2,.2,0,2.1,-6.55,material(0x11151d,.65,.2));
       for(let i=0;i<6;i++){let z=-5.8+i*.82;box(.045,3.7,.07,-2.42,2,z,material(0x392b20,.42,.42,0x8f612c));box(.045,3.7,.07,2.42,2,z,material(0x392b20,.42,.42,0x8f612c));box(4.85,.05,.07,0,3.83,z,material(0x392b20,.42,.42,0x8f612c));box(.055,3.1,.09,-2.29,1.98,z+.06,material(0x100f0d,.25,.25,0xe6ba63));box(.055,3.1,.09,2.29,1.98,z+.06,material(0x100f0d,.25,.25,0xe6ba63));}
+      // Broadcast fascia and inlaid runway guides give the walkout room clear depth.
+      box(5.15,.22,.34,0,3.91,1.55,material(0x24242b,.42,.48));
+      for(let x of [-1.75,-1.2,1.2,1.75])box(.018,.009,11.8,x,.003,-1.35,material(0x79603b,.3,.7,0x684118));
+      for(let z of [-5.7,-4.1,-2.5,-.9,.7,2.3,3.9])box(3.6,.009,.012,0,.004,z,material(0x735735,.32,.58,0x493117));
+      // Low-contrast instanced silhouettes sit above the far concourse.
+      let crowdGeometry=new T.CylinderGeometry(.045,.065,.18,5);room.push(crowdGeometry);
+      let crowdMaterial=material(0x272d37,.94,.02),crowd=new T.InstancedMesh(crowdGeometry,crowdMaterial,48),crowdPose=new T.Object3D();
+      for(let i=0;i<48;i++){let row=Math.floor(i/24),col=i%24;crowdPose.position.set(-2.12+col*(4.24/23),3.02+row*.19,-6.18-row*.16);crowdPose.rotation.y=(col%3)*.19;crowdPose.scale.setScalar(.8+(i%5)*.08);crowdPose.updateMatrix();crowd.setMatrixAt(i,crowdPose.matrix)}
+      crowd.instanceMatrix.needsUpdate=true;stageScene.add(crowd);
       for(let x of [-1.7,1.7]){let spot=new T.SpotLight(0xffe5b4,34,12,.48,.6,1.1);spot.position.set(x,4,-1.1);spot.target.position.set(0,.1,.1);stageScene.add(spot,spot.target);}
       stageScene.add(rig.root);
-      stageCamera=new T.PerspectiveCamera(31,1,.1,40);stageCamera.position.set(.2,1.28,5.15);stageCamera.lookAt(0,.92,0);
+      stageCamera=new T.PerspectiveCamera(35,1,.1,40);stageCamera.position.set(.2,1.28,5.35);stageCamera.lookAt(0,.92,0);
       stageRenderer=new T.WebGLRenderer({canvas,alpha:true,antialias:true,powerPreference:'low-power'});
-      stageRenderer.outputColorSpace=T.SRGBColorSpace;stageRenderer.setClearColor(0x000000,0);
+      stageRenderer.outputColorSpace=T.SRGBColorSpace;stageRenderer.toneMapping=T.ACESFilmicToneMapping;stageRenderer.toneMappingExposure=1.05;stageRenderer.setClearColor(0x000000,0);
       let width=0,height=0,last=performance.now();
       return {
         update(progress){
@@ -228,12 +237,15 @@ globalThis.ModelBridge=(()=>{
           if(w!==width||h!==height){width=w;height=h;stageRenderer.setPixelRatio(Math.min(1.5,globalThis.devicePixelRatio||1));stageRenderer.setSize(w,h,false);stageCamera.aspect=w/h;stageCamera.updateProjectionMatrix()}
           let now=performance.now(),dt=Math.min(.05,(now-last)/1000);last=now;
           progress=Math.max(0,Math.min(1,Number(progress)||0));
-          let walk=Math.min(1,progress/.66),ease=walk*walk*(3-2*walk);
-          actor.p[0]=0;actor.p[1]=-3.1+3.1*ease;
-          actor.v=progress<.66?[0,4.7]:[0,0];actor.phase+=dt*(progress<.66?4.2:1.6);
-          actor.yaw=progress<.78?0:-.16;actor.action=progress>=.66?'celebrate':'';actor.act=progress>=.66?1:0;
+          let walk=Math.min(1,progress/.40),ease=walk*walk*(3-2*walk);
+          actor.p[0]=.95;actor.p[1]=-3.1+3.1*ease;
+          actor.v=progress<.40?[0,4.7]:[0,0];actor.phase+=dt*(progress<.40?4.2:1.6);
+          actor.yaw=progress<.72?0:-.16;actor.action=progress>=.40?'celebrate':'';actor.act=progress>=.40?1:0;
           pose(rig,actor);
-          stageCamera.position.x=.2-.42*progress;stageCamera.lookAt(-.06,.9,0);
+          // Frame the player on the right so the large HTML card can anchor the left.
+          // The offset follows the viewport aspect ratio to keep the player visible on phones too.
+          let viewWidth=2*Math.tan(35*Math.PI/360)*5.35*stageCamera.aspect,targetX=actor.p[0]-viewWidth*(.22+.025*progress);
+          stageCamera.position.set(targetX+.12,1.28,5.35);stageCamera.lookAt(targetX,.92,0);
           stageRenderer.render(stageScene,stageCamera);
         },
         dispose(){
