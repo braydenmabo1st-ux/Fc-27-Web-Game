@@ -28,7 +28,7 @@
   let keys=new Set(),pressed=new Set(),padPrev=[],padNav=0,padMove=[0,0],padSprint=false,padFine=false,padSpecial=false,padStrafe=false,padStick=[0,0];
   let last=0,acc=0,simTime=0,camEye=[24,13,32],camAt=[0,1,0],camFov=.83,jointDelta=0;
   let switchCooldown=0,coopSwitchCooldown=0,lastSwitched=-1,switchFlashUntil=0;
-  let goalTime=-100,netImpact=[1000,0,0];
+  let goalTime=-100,netImpact=[1000,0,0],shootoutCameraKey='';
   const GOAL_PAUSE=3.6,REPLAY_DELAY=.9,REPLAY_LOOKBACK=1.8;
   let replayFrames=[],replayTick=0;
   let referee=MatchOfficials.create(),refCallTime=0,advantage=null,setPiece=null,contactTimes=new Map(),turf=[];
@@ -93,6 +93,7 @@
     show('match');
   }
   function beginShootout(){
+    shootoutCameraKey='';
     shootout={attempts:[0,0],goals:[0,0],results:[[],[]],team:0,phase:'aim',shooter:-1,keeper:-1,aimX:0,aimY:1.15,power:0,charge:0,timingProgress:0,timingAccuracy:0,chargeHeld:false,age:0,reaction:0,overlay:true,dive:false,keeperTarget:0,keeperLift:0,nextTeam:0,coopTaker:false};
     score=[0,0];elapsed=0;matchTime=0;half=1;restart=0;goalPause=0;clearCharge();
     prepareShootoutKick(0);
@@ -108,6 +109,7 @@
     const goalie=players.find(p=>p.team===1-team&&p.slot===0&&!p.sentOff);
     if(!kicker||!goalie)return;
     s.shooter=kicker.id;s.keeper=goalie.id;s.coopTaker=coopTaker;
+    s.cameraKey=team+':'+kicker.id;
     kicker.p=[d*(P.penaltySpot-.95),0];kicker.v=[0,0];kicker.yaw=d*Math.PI/2;kicker.action='';kicker.act=0;
     goalie.p=[d*(P.halfLength-1.05),0];goalie.v=[0,0];goalie.yaw=-d*Math.PI/2;goalie.action='';goalie.act=0;
     for(const p of players){if(p.id!==kicker.id&&p.id!==goalie.id){p.v=[0,0];p.action='';p.act=0}}
@@ -143,6 +145,7 @@
     s.attempts[t]++;s.results[t].push(result);if(result==='GOAL'){s.goals[t]++;score[t]++}
     s.phase='reaction';s.age=0;s.reaction=1.45;s.nextTeam=1-t;
     announce(result==='GOAL'?'GOAL':result==='SAVE'?'SAVED':'MISS');
+    updateHud();
     const actor=players[s.shooter];if(actor&&result==='GOAL'){actor.action='celebrate';actor.act=.9}
     const regulationDecided=(s.attempts[0]<5||s.attempts[1]<5)&&
       (s.goals[0]>s.goals[1]+Math.max(0,5-s.attempts[1])||s.goals[1]>s.goals[0]+Math.max(0,5-s.attempts[0]));
@@ -155,21 +158,22 @@
     for(const p of players){p.act=Math.max(0,p.act-dt);if(!p.act)p.action=''}
     if(s.phase==='aim'){
       const p=players[s.shooter],distance=Math.max(1,PITCH_DIMENSIONS.halfLength-PITCH_DIMENSIONS.penaltySpot),d=dir(0);
+      s.timingProgress=clamp(s.age/1.25,0,1);
       if(p)p.yaw=Math.atan2(d*distance,s.aimX);
       let aimP2=s.coopTaker&&mode==='coop',aimKeys=aimP2?coopKeys:keys;
       const horizontal=(aimKeys.has(aimP2?'Numpad6':'KeyD')||(!aimP2&&aimKeys.has('ArrowRight'))?1:0)-(aimKeys.has(aimP2?'Numpad4':'KeyA')||(!aimP2&&aimKeys.has('ArrowLeft'))?1:0);
       const vertical=(aimKeys.has(aimP2?'Numpad8':'KeyW')||(!aimP2&&aimKeys.has('ArrowUp'))?1:0)-(aimKeys.has(aimP2?'Numpad5':'KeyS')||(!aimP2&&aimKeys.has('ArrowDown'))?1:0);
       s.aimX=clamp(s.aimX+horizontal*dt*4.2,-PITCH_DIMENSIONS.goalHalfWidth+.18,PITCH_DIMENSIONS.goalHalfWidth-.18);
       s.aimY=clamp(s.aimY+vertical*dt*2.25,.18,PITCH_DIMENSIONS.goalHeight-.08);
-      if(s.chargeHeld){s.charge=Math.min(1,s.charge+dt*.8);s.timingProgress=s.charge;if(p){p.action='windup';p.act=.28}}
+      if(s.chargeHeld){s.charge=Math.min(1,s.charge+dt*.8);if(p){p.action='windup';p.act=.28}}
     }else if(s.phase==='keeper'){
       const g=players[s.keeper];if(g&&!s.dive){let v=padMove[0]||((keys.has('ArrowRight')||keys.has('KeyD'))?1:0)-((keys.has('ArrowLeft')||keys.has('KeyA'))?1:0);g.p[1]=clamp(g.p[1]+v*dt*3.2,-3.25,3.25);s.keeperTarget=g.p[1]}
       if(g&&!s.hopped&&s.age>.52){s.hopped=true;g.action='keeperHop';g.act=.34}
       if(s.age>=s.reaction){s.phase='aiRunup';s.age=0;const k=players[s.shooter];if(k){s.runupStart=[...k.p];k.action='windup';k.act=.3}announce('AI TAKER · SET')}
     }else if(s.phase==='aiRunup'){
       const g=players[s.keeper];if(g&&!s.dive){let v=padMove[0]||((keys.has('ArrowRight')||keys.has('KeyD'))?1:0)-((keys.has('ArrowLeft')||keys.has('KeyA'))?1:0);g.p[1]=clamp(g.p[1]+v*dt*3.2,-3.25,3.25);s.keeperTarget=g.p[1]}
-      const k=players[s.shooter],runup=clamp(s.age/.9,0,1);s.timingProgress=runup;if(k&&s.runupStart){k.p=[mix(s.runupStart[0],dir(s.team)*(PITCH_DIMENSIONS.penaltySpot-.12),runup),mix(s.runupStart[1],0,runup)];k.yaw=dir(s.team)*Math.PI/2}
-        if(s.age>=.9){s.aimX=clamp((Math.random()-.5)*6+(s.dive?-s.keeperTarget*.32:0),-3.6,3.6);s.aimY=1.45+Math.random()*1.55;s.power=.58+Math.random()*.32;s.timingAccuracy=shotTimingAccuracy(s.timingProgress);s.phase='flight';s.age=0;s.postHit=false;s.keeperChecked=false;
+      const k=players[s.shooter],runup=clamp(s.age/1.25,0,1);s.timingProgress=runup;if(k&&s.runupStart){k.p=[mix(s.runupStart[0],dir(s.team)*(PITCH_DIMENSIONS.penaltySpot-.12),runup),mix(s.runupStart[1],0,runup)];k.yaw=dir(s.team)*Math.PI/2}
+        if(s.age>=1.25){s.aimX=clamp((Math.random()-.5)*6+(s.dive?-s.keeperTarget*.32:0),-3.6,3.6);s.aimY=1.45+Math.random()*1.55;s.power=.58+Math.random()*.32;s.timingAccuracy=shotTimingAccuracy(s.timingProgress);s.phase='flight';s.age=0;s.postHit=false;s.keeperChecked=false;
         const d=dir(1);if(k){k.action='kick';k.act=.48;ball.p=[d*PITCH_DIMENSIONS.penaltySpot,BallVisual.radius,0];ball.owner=null;let vx=d*(22+s.power*8),distance=PITCH_DIMENSIONS.halfLength-PITCH_DIMENSIONS.penaltySpot,time=distance/Math.abs(vx),vy=(s.aimY-BallVisual.radius+.5*9.81*time*time)/time;ball.v=[vx,vy,clamp(s.aimX,-3.8,3.8)*Math.abs(vx)/distance];ball.lastTeam=1;ball.spin=s.aimX*.03;}
         announce('AI SHOT');}
     }else if(s.phase==='flight'){
@@ -823,10 +827,10 @@
     $('shootout-toggle').hidden=!shootout;
     if(shootout){
       const s=shootout,teamLabel=t=>ROSTERS[teams[t]].displayId||ROSTERS[teams[t]].id;
-      const pips=t=>Array.from({length:Math.max(5,s.attempts[t])},(_,i)=>{let r=s.results[t][i];return '<i class="'+(r==='GOAL'?'goal':r==='SAVE'?'save':r==='MISS'?'miss':'pending')+'" aria-label="'+(r||'Pending')+'">'+(r==='GOAL'?'✓':r==='SAVE'?'×':r==='MISS'?'–':'·')+'</i>'}).join('');
+      const pips=t=>Array.from({length:Math.max(5,s.attempts[t])},(_,i)=>{let r=s.results[t][i];return '<i class="'+(r==='GOAL'?'goal':r==='SAVE'?'saved':r==='MISS'?'miss':'pending')+'" aria-label="'+(r==='SAVE'?'Saved':r||'Pending')+'">'+(r==='GOAL'?'✓':r==='SAVE'?'×':r==='MISS'?'–':'·')+'</i>'}).join('');
       const isTaker=s.team===0&&s.phase==='aim';
       const keeperPhase=s.team===1&&(s.phase==='keeper'||s.phase==='aiRunup'),hint=isTaker?(s.coopTaker?'P2 · NUMPAD 4/6 AIM · 8/5 HEIGHT<br>HOLD NUMPAD 2 · RELEASE TO SHOOT':'LEFT STICK / WASD · AIM<br>HOLD A / B / SPACE / L · RELEASE TO SHOOT')+'<br>R3 / O · TOGGLE':'LEFT STICK / A-D · MOVE KEEPER<br>RIGHT STICK / J-L / A-B-X-Y · DIVE<br>R3 / O · TOGGLE';
-      const cue=keeperPhase&&s.overlay?'<div class="shootout-timing">KEEPER READY · '+Math.max(0,(s.phase==='keeper'?s.reaction-s.age:.9-s.age)).toFixed(1)+'s</div>':'';
+      const cue=keeperPhase&&s.overlay?'<div class="shootout-timing">KEEPER READY · '+Math.max(0,(s.phase==='keeper'?s.reaction-s.age:1.25-s.age)).toFixed(1)+'s</div>':'';
       $('hud-content').innerHTML='<div class="shootout-scorebug"><div class="shootout-label">PENALTY SHOOTOUT'+(s.attempts[0]>=5&&s.attempts[1]>=5&&s.goals[0]===s.goals[1]?' · SUDDEN DEATH':'')+'</div><div class="shootout-score"><span>'+teamLabel(0)+'</span><b>'+s.goals[0]+' : '+s.goals[1]+'</b><span>'+teamLabel(1)+'</span></div><div class="shootout-pips"><span><b>'+teamLabel(0)+'</b>'+pips(0)+'</span><span><b>'+teamLabel(1)+'</b>'+pips(1)+'</span></div></div>'+(!s.overlay?'':'<div class="shootout-hint">'+hint+'<div class="shootout-meter"><i style="width:'+(isTaker?s.charge*100:Math.min(100,s.reaction/1.05*100))+'%"></i></div></div>')+cue+(noticeTime>0?'<div class="shootout-call">'+notice+'</div>':'');
       return;
     }
@@ -950,6 +954,7 @@
     if(shootout){
       const shooter=players[shootout.shooter],d=dir(shootout.team),sx=shooter?.p?.[0]??d*(PITCH_DIMENSIONS.penaltySpot-1);
       eye=[sx-d*7,3.6,0];at=[d*PITCH_DIMENSIONS.halfLength,1.45,0];
+      if(shootoutCameraKey!==shootout.cameraKey){camEye=[...eye];camAt=[...at];shootoutCameraKey=shootout.cameraKey}
     }
     if(replay){
       let side=Math.sign(netImpact[0])||1;
