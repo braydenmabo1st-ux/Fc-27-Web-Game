@@ -58,7 +58,7 @@ globalThis.PackWalkout=(()=>{
     let positions=[c.position,promo.position,p.pos,p.position].map(v=>String(v||'').trim().toUpperCase()),position=positions.find(v=>positionCodes.has(v))||'CM';
     let overall=Number(c.overall??promo.overall??p.overall);if(!Number.isFinite(overall))overall=null;
     let isThunderstruckIcon=icon&&isThunderstruck;
-    return Object.freeze({theme,isFutureStars,isThunderstruck,isIcon:icon,isThunderstruckIcon,icon,nation,nationCode:nationInfo?.code||null,league,club,team,position,overall,playerName:String(p.name||p.shirtName||'Player')});
+    return Object.freeze({theme,isFutureStars,isThunderstruck,isIcon:icon,isThunderstruckIcon,icon,nation,nationCode:nationInfo?.code||null,league,club,team,player:matched?.player||p,position,overall,playerName:String(p.name||p.shirtName||'Player')});
   }
   function crest(identity){
     if(identity.icon)return '<span class="pw-icon-crest" aria-label="Thunderstruck Icon crest">✦</span>';
@@ -124,6 +124,7 @@ globalThis.PackWalkout=(()=>{
     let {nation,nationCode,league,club,team}=resolved,pos=resolved.position,name=resolved.playerName,overall=resolved.overall??'—',ratingTarget=Number(resolved.overall),badgeHtml=badge(c),flagEmoji=flag(nation);
     if(!Number.isFinite(ratingTarget))ratingTarget=0;
     let stageTeam=resolved.icon?{...(team||ROSTERS[0]),id:'ICON',name:'Icon XI',color:'#171923',primaryColor:'#171923',secondaryColor:'#d6b06d',dark:'#171923',trim:'#f5e6c9',short:'#171923',ink:'#fff4d5',kitSource:'ICON:heritage',sponsor:'ICON'}:(team||ROSTERS[0]);
+    let stageCard={...c,player:resolved.player||c.player,position:pos};
     overlay.innerHTML='<div class="pw-world"><video class="pw-reference-video" muted playsinline preload="none" aria-hidden="true"></video><div class="pw-camera"><div class="pw-room" aria-hidden="true"><div class="pw-room-back"></div><div class="pw-room-wall pw-room-wall-left"></div><div class="pw-room-wall pw-room-wall-right"></div><div class="pw-room-ceiling"></div><div class="pw-room-fascia"></div><div class="pw-room-ribs"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="pw-room-floor"><i></i><i></i><i></i></div><div class="pw-room-haze"></div></div><div class="pw-content">'+
       '<section class="pw-beat pw-tunnel" aria-label="Tunnel approach"><div class="pw-tunnel-frame"><i></i><i></i><i></i><i></i><span class="pw-silhouette"></span></div><small>ULTIMATE TEAM · WALKOUT</small></section>'+
       '<section class="pw-beat pw-position"><div class="pw-pennant-rig"><i class="pw-pennant-cord"></i><i class="pw-pennant-bar"></i><div class="pw-pennant pw-pennant-position"><div class="pw-pennant-face"><small>PLAYER POSITION</small><strong class="pw-position-value"></strong><span>POSITION</span></div></div></div></section>'+
@@ -132,7 +133,7 @@ globalThis.PackWalkout=(()=>{
       '<section class="pw-beat pw-crest"><div class="pw-pennant-rig"><i class="pw-pennant-cord"></i><i class="pw-pennant-bar"></i><div class="pw-pennant pw-pennant-crest"><div class="pw-pennant-face"><small class="pw-crest-kind">CLUB CREST</small><div class="pw-crest-ring"></div><strong class="pw-crest-name"></strong></div></div></div></section>'+
       '<section class="pw-beat pw-assembly"><div class="pw-assembly-head"><small>PLAYER CARD · '+esc(theme.replace('-',' ')).toUpperCase()+'</small></div><div class="pw-assembly-shield" data-rarity="'+esc(theme)+'"'+(icon?' data-icon="true"':'')+'>'+
         '<div class="pw-mini-strip"></div><div class="pw-assembly-rating"></div><div class="pw-assembly-portrait"></div><div class="pw-assembly-name"></div><div class="pw-assembly-stats"></div></div></section>'+
-      '<section class="pw-beat pw-stride" aria-label="Stride past rare boards"><div class="pw-low-floor"></div><div class="pw-rare-boards" aria-hidden="true"><span>RARE</span><span>RARE</span><span>RARE</span></div><div class="pw-stride-shadow"></div><small>RARE</small></section>'+
+      '<section class="pw-beat pw-stride" aria-label="Stride past rare boards"><div class="pw-low-floor"></div><div class="pw-rare-boards" aria-hidden="true"><span>RARE</span><span>RARE</span><span>RARE</span></div><div class="pw-stride-contact" aria-hidden="true"></div><small>RARE</small></section>'+
       '<section class="pw-beat pw-stage-pan"><div class="pw-final-card"></div><canvas class="pw-player-canvas" aria-label="3D player stage"></canvas><div class="pw-player-fallback" aria-hidden="true"></div></section></div></div>'+
       '</div><div class="pw-actions"><button type="button" class="pw-sound"></button><button type="button" class="pw-skip"><span aria-hidden="true">↵</span> PRESS ENTER / A TO SKIP</button></div>';
     let button=overlay.querySelector('.pw-skip'),soundButton=overlay.querySelector('.pw-sound'),referenceVideo=overlay.querySelector('.pw-reference-video'),audio=audioFor(overlay),videoStarted=false;
@@ -161,7 +162,7 @@ globalThis.PackWalkout=(()=>{
       if(n===4){crestNode.innerHTML=crest(resolved);crestKind.textContent=icon?'ICON CREST':'CLUB CREST';crestName.textContent=club.toUpperCase()}
       if(n===5){miniStrip.innerHTML='<span>'+flagEmoji+'</span>'+mark+miniCrest;ratingNode.innerHTML='<b class="pw-overall-counter">0</b><strong>'+esc(pos)+'</strong>'+badgeHtml;ratingCounter=overlay.querySelector('.pw-overall-counter');assemblyStats.innerHTML=stats(c)}
       if(n===6)stride.dataset.transition='rare-boards';
-      if(n===7){overlay.dataset.layout='card-left-player-right';revealStage();playReferenceVideo();if(!modelAttempted&&globalThis.ModelBridge?.status==='ready'){modelAttempted=true;playerStage=globalThis.ModelBridge.createWalkoutStage(stageCanvas,c,stageTeam)||null;if(playerStage)overlay.classList.remove('pw-no-model');else overlay.classList.add('pw-no-model')}else if(globalThis.ModelBridge?.status==='fallback'){modelAttempted=true;overlay.classList.add('pw-no-model')}}
+      if(n===7){overlay.dataset.layout='card-left-player-right';revealStage();playReferenceVideo();if(!modelAttempted&&globalThis.ModelBridge?.status==='ready'){modelAttempted=true;playerStage=globalThis.ModelBridge.createWalkoutStage(stageCanvas,stageCard,stageTeam)||null;if(playerStage)overlay.classList.remove('pw-no-model');else overlay.classList.add('pw-no-model')}else if(globalThis.ModelBridge?.status==='fallback'){modelAttempted=true;overlay.classList.add('pw-no-model')}}
     }
     function setStage(n){
       if(n===stage&&overlay.dataset.stage===String(n))return;
@@ -184,7 +185,7 @@ globalThis.PackWalkout=(()=>{
       if(n===5&&ratingCounter){let progress=Math.max(0,Math.min(1,(elapsed-stages[5])/overallCountDuration)),eased=1-Math.pow(1-progress,3);ratingCounter.textContent=String(Math.round(ratingTarget*eased))}
       if(n===7){let progress=Math.max(0,Math.min(1,(elapsed-stages[7])/(duration-stages[7])));
         playReferenceVideo();
-        if(!playerStage&&!modelAttempted&&globalThis.ModelBridge?.status==='ready'){playerStage=globalThis.ModelBridge.createWalkoutStage(stageCanvas,c,stageTeam);modelAttempted=true;if(playerStage)overlay.classList.remove('pw-no-model');else overlay.classList.add('pw-no-model')}
+        if(!playerStage&&!modelAttempted&&globalThis.ModelBridge?.status==='ready'){playerStage=globalThis.ModelBridge.createWalkoutStage(stageCanvas,stageCard,stageTeam);modelAttempted=true;if(playerStage)overlay.classList.remove('pw-no-model');else overlay.classList.add('pw-no-model')}
         else if(!playerStage&&!modelAttempted&&globalThis.ModelBridge?.status==='fallback'){modelAttempted=true;overlay.classList.add('pw-no-model')}
         if(playerStage)try{playerStage.update(progress)}catch{playerStage.dispose();playerStage=null;overlay.classList.add('pw-no-model')}
       }

@@ -27,8 +27,30 @@ const delay=n=>new Promise(r=>setTimeout(r,n));
         if(!pos||Array.from(pos.array).some(v=>!Number.isFinite(v)))invalid.push(style);
         o.material.dispose();if(o.geometry.getAttribute('coverage'))o.geometry.dispose();
       }});count++;
-    }return {count,invalid};})()`);
+    }let normal=HairPack.buildHairMesh('ponytail_high','#68452e'),walkout=HairPack.buildHairMesh('ponytail_high','#68452e',true),shells=group=>{let n=0;group.traverse(o=>{if(o.userData.hairLayer&&o.geometry.getAttribute('coverage'))n++;if(o.isMesh){o.material.dispose();if(o.userData.ownsGeometry||o.geometry.getAttribute('coverage'))o.geometry.dispose()}});return n};
+    let normalShells=shells(normal),walkoutShells=shells(walkout);return {count,invalid,normalShells,walkoutShells};})()`);
   if(hairCheck.invalid.length)throw Error('Invalid hair geometry');
+  if(hairCheck.normalShells!==1||hairCheck.walkoutShells!==3)throw Error('Walkout hair layering must not alter match hair');
+  let walkoutCheck=await evaluate(`(()=>{let mia=THUNDERSTRUCK_PLAYERS.find(p=>p.name==='Mia Hamm'),base=ROSTERS[0];
+    if(!mia)throw Error('Mia Hamm Icon card unavailable');
+    let kit={...base,id:'ICON',name:'Icon XI',color:'#171923',primaryColor:'#171923',trim:'#f5e6c9',short:'#171923',kitSource:'ICON:heritage'};
+    let canvas=document.createElement('canvas');canvas.style.cssText='position:fixed;left:0;top:0;width:640px;height:720px;opacity:0;pointer-events:none';document.body.appendChild(canvas);
+    let stage=null,frames=[];
+    try{stage=ModelBridge.createWalkoutStage(canvas,{player:mia,position:mia.position},kit);if(!stage)throw Error('Walkout stage unavailable');
+      for(let [progress,state] of [[.1,'tunnel_stride'],[.42,'stage_arrive'],[.62,'celebrate'],[.9,'idle_breathe']]){
+        stage.update(progress);let frame=stage.inspect();if(frame.state!==state)throw Error('Expected '+state+', received '+frame.state);
+        if(frame.hairStyle!=='ponytail_high'||!frame.headBoneParented||frame.hairGeometry.length<4||frame.sleeveCount!==4||
+          !Object.values(frame.kitBindings).every(Boolean)||!frame.groundedShadow||
+          frame.skinnedMeshes<1||frame.skinMeshesWithHeadBone<1||frame.connectedLimbLinks!==8||frame.posedJointCount<6)
+          throw Error('Incomplete walkout rig: '+JSON.stringify(frame));
+        frames.push(frame);
+      }
+      let signature=JSON.stringify(frames[0].hairGeometry);
+      if(frames.some(frame=>JSON.stringify(frame.hairGeometry)!==signature))throw Error('Hair geometry changed across walkout states');
+      return {states:frames.map(frame=>frame.state),hairLayers:frames[0].hairGeometry.length,sleeves:frames[0].sleeveCount,
+        kitBindings:frames[0].kitBindings,headBoneParented:frames[0].headBoneParented,groundedShadow:frames[0].groundedShadow};
+    }finally{stage?.dispose();canvas.remove()}
+  })()`);
   const players=[['RMA','Jude Bellingham'],['RMA','Kylian'],['LIV','Virgil van Dijk'],['MCI','Erling Haaland'],['FCB','Michael Olise']];
   const sponsors={RMA:'Emirates FLY BETTER',LIV:'standard chartered',MCI:'ETIHAD AIRWAYS',FCB:'T'};
   let results=[];fs.mkdirSync(path.join(project,'validation','visual-checks'),{recursive:true});
@@ -44,8 +66,8 @@ const delay=n=>new Promise(r=>setTimeout(r,n));
       fs.writeFileSync(path.join(project,'validation','visual-checks')+path.sep+team+'-'+name.replace(/[^a-zA-Z]/g,'')+'-'+mode+'.png',Buffer.from(shot.result.data,'base64'));
     }
   }
-  fs.writeFileSync(path.join(project,'validation','visual-checks','results.json'),JSON.stringify({status,hairCheck,results,errors},null,2));
-  console.log(JSON.stringify({status,hairCheck,players:results.map(r=>[r.playerName,r.teamId,r.hairAttachment]),errors}));
+  fs.writeFileSync(path.join(project,'validation','visual-checks','results.json'),JSON.stringify({status,hairCheck,walkoutCheck,results,errors},null,2));
+  console.log(JSON.stringify({status,hairCheck,walkoutCheck,players:results.map(r=>[r.playerName,r.teamId,r.hairAttachment]),errors}));
   ws.close();if(errors.length)process.exitCode=1;
 })().catch(e=>{console.error(e);process.exitCode=1}).finally(()=>{server.kill();chrome.kill()});
 

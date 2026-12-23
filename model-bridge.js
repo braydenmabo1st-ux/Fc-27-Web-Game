@@ -99,9 +99,46 @@ globalThis.ModelBridge=(()=>{
     x.fillStyle='#f0dfca';x.beginPath();x.arc(114,110,5,0,Math.PI*2);x.fill();
     let t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;eyeMaps.set(hex,t);return t;
   }
-  function makeRig(p,team){
+  function sleeveGeometry(direction,start,end,radiusStart,radiusEnd){
+    const radial=16,sections=8,axis=direction.clone().normalize();
+    let reference=Math.abs(axis.y)>.9?new T.Vector3(1,0,0):new T.Vector3(0,1,0);
+    let u=new T.Vector3().crossVectors(axis,reference).normalize(),v=new T.Vector3().crossVectors(axis,u).normalize();
+    let positions=[],uv=[],indices=[];
+    for(let j=0;j<=sections;j++){
+      let t=j/sections,distance=start+(end-start)*t,radius=radiusStart+(radiusEnd-radiusStart)*t;
+      for(let i=0;i<radial;i++){
+        let angle=i*2*Math.PI/radial,ring=u.clone().multiplyScalar(Math.cos(angle)).addScaledVector(v,Math.sin(angle));
+        let point=axis.clone().multiplyScalar(distance).addScaledVector(ring,radius);
+        positions.push(point.x,point.y,point.z);uv.push(.02+(i/radial)*.46,1-t);
+        if(j<sections){let a=j*radial+i,b=j*radial+(i+1)%radial,c=(j+1)*radial+(i+1)%radial,d=(j+1)*radial+i;
+          indices.push(a,b,c,a,c,d)}
+      }
+    }
+    let geometry=new T.BufferGeometry();geometry.setAttribute('position',new T.Float32BufferAttribute(positions,3));
+    geometry.setAttribute('uv',new T.Float32BufferAttribute(uv,2));geometry.setIndex(indices);geometry.computeVertexNormals();
+    return geometry;
+  }
+  function attachWalkoutSleeves(bones,material){
+    if(!material)return [];
+    let meshes=[];
+    for(let side of ['L','R']){
+      let upper=bones[side+'_UpperArm']?.object,forearm=bones[side+'_Forearm']?.object,hand=bones[side+'_Hand']?.object;
+      if(!upper||!forearm||!hand)continue;
+      function attach(bone,child,start,end,radiusStart,radiusEnd,label){
+        let length=child.position.length();if(!(length>start+.5))return;
+        let geometry=sleeveGeometry(child.position,start,Math.min(end,length),radiusStart,radiusEnd);
+        let mesh=new T.Mesh(geometry,material);mesh.name='Walkout jersey '+label;mesh.userData.walkoutSleeve=true;
+        mesh.frustumCulled=false;bone.add(mesh);meshes.push(mesh);
+      }
+      let upperLength=forearm.position.length(),forearmLength=hand.position.length();
+      attach(upper,forearm,.25,upperLength-.15,2.65,2.1,side+' upper sleeve');
+      attach(forearm,hand,.12,forearmLength-.65,2.1,1.55,side+' forearm sleeve');
+    }
+    return meshes;
+  }
+  function makeRig(p,team,options={}){
     let appearance={...p,...(globalThis.resolveRenderAppearance?.(p)||p.likeness?.appearance||p.appearance||{}),...(p.walkoutAppearance||{})};
-    let model=clone(template),root=new T.Group(),bones={},mats=[];
+    let model=clone(template),root=new T.Group(),bones={},mats=[],kitMaterials={};
     model.position.y-=baseY;root.add(model);
     model.traverse(o=>{
       if(o.isBone){
@@ -124,7 +161,7 @@ globalThis.ModelBridge=(()=>{
               c.map=textureFor(m,role,appearance,team,p);
               // An untextured material must retain its player color. White here
               // made missing atlas maps render as grey heads and hair.
-              if(c.map)c.color.set(0xffffff);
+              if(c.map)c.color.set(role==='boots'&&options.walkout?(appearance.bootColorHex||'#dce0d7'):0xffffff);
               else if(['skin','face'].includes(role))c.color.set(appearance.skinToneHex||'#b98d70');
               else if(role==='hair')c.color.set(appearance.hairColorHex||'#39281e');
               else if(role==='shorts')c.color.set(team.short||team.color);
@@ -144,6 +181,7 @@ globalThis.ModelBridge=(()=>{
             let fabric=TeamKitArt.fabric(T);c.normalMap=fabric.normal;c.normalScale=new T.Vector2(.24,.24);
             c.roughnessMap=fabric.roughness;c.roughness=.90;
           }
+          if(['jersey','shorts','socks','boots'].includes(role))kitMaterials[role]=c;
           mats.push(c);return c;
         };
         o.material=Array.isArray(o.material)?o.material.map(bind):bind(o.material);
@@ -152,13 +190,14 @@ globalThis.ModelBridge=(()=>{
     });
     if(kitPanels&&bones.Spine)attachKitPanels(bones.Spine.object,p,team);
     let headDetail=null;
-    try{headDetail=details?.attach(model,bones,appearance)}
+    try{headDetail=details?.attach(model,bones,appearance,{walkout:options.walkout===true})}
     catch(e){console.warn('Head detail fallback',e)}
-    scene.add(root);return {root,bones,mats,headDetail,player:p,team};
+    let walkoutSleeves=options.walkout?attachWalkoutSleeves(bones,kitMaterials.jersey):[];
+    scene.add(root);return {root,bones,mats,kitMaterials,walkoutSleeves,headDetail,player:p,team};
   }
   function dispose(r){
     scene.remove(r.root);if(r.headDetail)details.dispose(r.headDetail);for(let m of r.mats)m.dispose();
-    r.root.traverse(o=>{if(o.isSkinnedMesh)o.skeleton.dispose();if(o.userData.kitDecal){o.material.map.dispose();o.material.dispose()}});
+    r.root.traverse(o=>{if(o.isSkinnedMesh)o.skeleton.dispose();if(o.userData.walkoutSleeve)o.geometry.dispose();if(o.userData.kitDecal){o.material.map.dispose();o.material.dispose()}});
   }
   function pose(r,p){
     let h=(p.roster.heightCm||180)/180,weight=p.roster.weightKg||75;
@@ -194,15 +233,66 @@ globalThis.ModelBridge=(()=>{
       rotate(s+'_Forearm',-.48-gait*.15+diveAir*.72);
     }
   }
+  const walkoutPoseBones=['Spine','Head1','L_Clavicle','R_Clavicle','L_Thigh','R_Thigh','L_Calf','R_Calf','L_Foot','R_Foot','L_UpperArm','R_UpperArm','L_Forearm','R_Forearm'];
+  function walkoutPoseAngles(state,phase){
+    let swing=Math.sin(phase),breath=Math.sin(phase*.72);
+    if(state==='tunnel_stride'){
+      let leg=swing*.34,arm=swing*.25;
+      return {Spine:[.045,0,.02],Head1:[-.025,0,0],L_Clavicle:[0,0,.035],R_Clavicle:[0,0,-.035],
+        L_Thigh:[-leg,0,0],R_Thigh:[leg,0,0],
+        L_Calf:[.12+Math.max(0,leg)*.75,0,0],R_Calf:[.12+Math.max(0,-leg)*.75,0,0],
+        L_Foot:[leg*.35,0,0],R_Foot:[-leg*.35,0,0],
+        L_UpperArm:[-arm,0,.12],R_UpperArm:[arm,0,-.12],
+        L_Forearm:[-.24-Math.max(0,arm)*.25,0,0],R_Forearm:[-.24-Math.max(0,-arm)*.25,0,0]};
+    }
+    if(state==='stage_arrive')return {Spine:[-.025,0,-.035],Head1:[.015,0,0],
+      L_Clavicle:[0,0,.025],R_Clavicle:[0,0,-.025],L_Thigh:[-.08,0,0],R_Thigh:[.12,0,0],
+      L_Calf:[.22,0,0],R_Calf:[.08,0,0],L_Foot:[-.08,0,0],R_Foot:[.02,0,0],
+      L_UpperArm:[-.08,0,.16],R_UpperArm:[.08,0,-.16],L_Forearm:[-.28,0,0],R_Forearm:[-.28,0,0]};
+    if(state==='celebrate')return {Spine:[-.06,0,0],Head1:[-.035,0,0],
+      L_Clavicle:[0,0,-.08],R_Clavicle:[0,0,.08],L_Thigh:[-.06,0,0],R_Thigh:[.06,0,0],
+      L_Calf:[.08,0,0],R_Calf:[.08,0,0],L_Foot:[0,0,0],R_Foot:[0,0,0],
+      L_UpperArm:[-.08,0,-2.25],R_UpperArm:[-.08,0,2.25],
+      L_Forearm:[-.62,0,-.12],R_Forearm:[-.62,0,.12]};
+    return {Spine:[breath*.012,0,breath*.006],Head1:[breath*.008,0,0],
+      L_Clavicle:[0,0,.018+breath*.008],R_Clavicle:[0,0,-.018-breath*.008],
+      L_Thigh:[0,0,0],R_Thigh:[0,0,0],L_Calf:[.10,0,0],R_Calf:[.10,0,0],
+      L_Foot:[0,0,0],R_Foot:[0,0,0],L_UpperArm:[0,0,.08+breath*.012],
+      R_UpperArm:[0,0,-.08-breath*.012],L_Forearm:[-.28,0,0],R_Forearm:[-.28,0,0]};
+  }
+  function walkoutPose(r,p,state,phase,previous=null,blend=1){
+    let angles=walkoutPoseAngles(state,phase);
+    if(previous&&blend<1){
+      let from=walkoutPoseAngles(previous,phase);
+      for(let name of walkoutPoseBones){
+        let a=from[name]||[0,0,0],b=angles[name]||[0,0,0];
+        angles[name]=a.map((value,index)=>value+(b[index]-value)*blend);
+      }
+    }
+    let h=(p.roster.heightCm||180)/180,bmi=(p.roster.weightKg||75)/Math.pow((p.roster.heightCm||180)/100,2);
+    let build=p.roster.appearance?.build,factor=build==='stocky'?1.04:build==='lean'?.97:1;
+    let width=Math.max(.9,Math.min(1.12,Math.sqrt(bmi/23)*factor));
+    r.root.position.set(p.p[0],.025,p.p[1]);r.root.rotation.set(0,p.yaw,0);
+    r.root.scale.set(units*h*width,units*h,units*h*width);r.root.userData.walkoutState=state;
+    for(let name of walkoutPoseBones){
+      let b=r.bones[name];if(!b)continue;
+      let [x=0,y=0,z=0]=angles[name]||[0,0,0],delta=new T.Quaternion().setFromEuler(new T.Euler(x,y,z,'XYZ'));
+      b.object.quaternion.copy(b.local).multiply(b.world.clone().invert()).multiply(delta).multiply(b.world);
+    }
+  }
   function createWalkoutStage(canvas,card,team){
     if(!ready||!canvas||!card?.player||!team)return null;
-    let player=card.player,rig=null,stageRenderer=null,stageScene=null,stageCamera=null,floor=null,room=[],disposed=false;
+    let player=card.player,rig=null,stageRenderer=null,stageScene=null,stageCamera=null,floor=null,contactShadow=null,room=[],disposed=false;
     try{
       let actor={id:-27,roster:player,appearance:player.likeness?.appearance||player.appearance,team:card.teamIndex,
-        slot:String(card.position||player.position||player.pos).toUpperCase()==='GK'?0:1,p:[0,-3.1],v:[0,4.7],yaw:0,
-        phase:0,turn:0,joints:[],action:'',act:0};
+        slot:String(card.position||player.position||player.pos).toUpperCase()==='GK'?0:1,p:[.95,-3.1],yaw:0,
+        phase:0,walkoutState:'tunnel_stride'};
       let isMia=/^mia hamm$/i.test(String(player.name||'')),walkoutPlayer=isMia?{...player,walkoutAppearance:{hairStyle:'ponytail_high',hairColorHex:'#68452e',skinToneHex:'#d0a285',facialHair:'none'}}:player;
-      rig=makeRig(walkoutPlayer,team);
+      rig=makeRig(walkoutPlayer,team,{walkout:true});
+      let requiredBones=['Spine','Head1','L_Thigh','R_Thigh','L_Calf','R_Calf','L_Foot','R_Foot','L_UpperArm','R_UpperArm','L_Forearm','R_Forearm'];
+      let missingBones=requiredBones.filter(name=>!rig.bones[name]);
+      let missingKit=['jersey','shorts','socks','boots'].filter(role=>!rig.kitMaterials[role]);
+      if(missingBones.length||missingKit.length)throw Error('Walkout rig is missing '+[...missingBones,...missingKit].join(', '));
       stageScene=new T.Scene();
       stageScene.fog=new T.FogExp2(0x100d0e,.047);
       stageScene.add(new T.HemisphereLight(0xffe5bd,0x151521,2.05));
@@ -212,6 +302,19 @@ globalThis.ModelBridge=(()=>{
       const box=(w,h,d,x,y,z,mat)=>{let geometry=new T.BoxGeometry(w,h,d),m=new T.Mesh(geometry,mat);room.push(geometry);m.position.set(x,y,z);stageScene.add(m);return m};
       floor=new T.Mesh(new T.PlaneGeometry(12,16),material(0x211d1b,.16,.72));
       floor.rotation.x=-Math.PI/2;floor.position.y=-.018;stageScene.add(floor);
+      let shadowCanvas=document.createElement('canvas');shadowCanvas.width=256;shadowCanvas.height=128;
+      let shadowContext=shadowCanvas.getContext('2d');
+      if(!shadowContext)throw Error('Walkout contact shadow canvas is unavailable');
+      let gradient=shadowContext.createRadialGradient(128,64,2,128,64,62);
+      gradient.addColorStop(0,'rgba(4,5,9,.72)');gradient.addColorStop(.42,'rgba(4,5,9,.43)');
+      gradient.addColorStop(.78,'rgba(4,5,9,.12)');gradient.addColorStop(1,'rgba(4,5,9,0)');
+      shadowContext.fillStyle=gradient;shadowContext.fillRect(0,0,256,128);
+      let shadowTexture=new T.CanvasTexture(shadowCanvas);shadowTexture.colorSpace=T.SRGBColorSpace;
+      let shadowGeometry=new T.PlaneGeometry(1.75,.9);
+      let shadowMaterial=new T.MeshBasicMaterial({map:shadowTexture,transparent:true,opacity:.8,depthWrite:false,toneMapped:false});
+      contactShadow=new T.Mesh(shadowGeometry,shadowMaterial);contactShadow.name='Walkout ground contact shadow';
+      contactShadow.rotation.x=-Math.PI/2;contactShadow.position.y=.004;contactShadow.renderOrder=1;
+      room.push(shadowTexture,shadowGeometry,shadowMaterial);stageScene.add(contactShadow);
       box(.16,4.2,9,-2.55,2.1,-2.1,material(0x10141d,.7,.25));box(.16,4.2,9,2.55,2.1,-2.1,material(0x10141d,.7,.25));
       box(5.2,.14,9,0,4.13,-2.1,material(0x0b0e15,.8,.3));box(5.2,4.2,.2,0,2.1,-6.55,material(0x11151d,.65,.2));
       for(let i=0;i<6;i++){let z=-5.8+i*.82;box(.045,3.7,.07,-2.42,2,z,material(0x392b20,.42,.42,0x8f612c));box(.045,3.7,.07,2.42,2,z,material(0x392b20,.42,.42,0x8f612c));box(4.85,.05,.07,0,3.83,z,material(0x392b20,.42,.42,0x8f612c));box(.055,3.1,.09,-2.29,1.98,z+.06,material(0x100f0d,.25,.25,0xe6ba63));box(.055,3.1,.09,2.29,1.98,z+.06,material(0x100f0d,.25,.25,0xe6ba63));}
@@ -237,16 +340,47 @@ globalThis.ModelBridge=(()=>{
           if(w!==width||h!==height){width=w;height=h;stageRenderer.setPixelRatio(Math.min(1.5,globalThis.devicePixelRatio||1));stageRenderer.setSize(w,h,false);stageCamera.aspect=w/h;stageCamera.updateProjectionMatrix()}
           let now=performance.now(),dt=Math.min(.05,(now-last)/1000);last=now;
           progress=Math.max(0,Math.min(1,Number(progress)||0));
-          let walk=Math.min(1,progress/.40),ease=walk*walk*(3-2*walk);
-          actor.p[0]=.95;actor.p[1]=-3.1+3.1*ease;
-          actor.v=progress<.40?[0,4.7]:[0,0];actor.phase+=dt*(progress<.40?4.2:1.6);
-          actor.yaw=progress<.72?0:-.16;actor.action=progress>=.40?'celebrate':'';actor.act=progress>=.40?1:0;
-          pose(rig,actor);
+          const states=[{name:'tunnel_stride',start:0,end:.34},{name:'stage_arrive',start:.34,end:.50},
+            {name:'celebrate',start:.50,end:.78},{name:'idle_breathe',start:.78,end:1.01}];
+          let stateIndex=states.findIndex(state=>progress<state.end);if(stateIndex<0)stateIndex=states.length-1;
+          let state=states[stateIndex],previous=stateIndex?states[stateIndex-1].name:null;
+          let blend=stateIndex?Math.max(0,Math.min(1,(progress-state.start)/.055)):1;
+          let walk=Math.min(1,progress/.49),ease=walk*walk*(3-2*walk);
+          actor.p[1]=-3.1+3.1*ease;actor.phase+=dt*(state.name==='tunnel_stride'?5.4:1.6);
+          actor.walkoutState=state.name;actor.yaw=progress<.76?0:-.16;
+          walkoutPose(rig,actor,state.name,actor.phase,previous,blend);
+          contactShadow.position.set(actor.p[0],.004,actor.p[1]);
           // Frame the player on the right so the large HTML card can anchor the left.
           // The offset follows the viewport aspect ratio to keep the player visible on phones too.
           let viewWidth=2*Math.tan(35*Math.PI/360)*5.35*stageCamera.aspect,targetX=actor.p[0]-viewWidth*(.04+.015*progress);
           stageCamera.position.set(targetX+.12,1.28,5.35);stageCamera.lookAt(targetX,.92,0);
           stageRenderer.render(stageScene,stageCamera);
+        },
+        inspect(){
+          let hairGeometry=[],skinnedMeshes=0,skinMeshesWithHeadBone=0;
+          rig.headDetail?.traverse(o=>{
+            if(!o.isMesh||!o.userData.hairLayer)return;
+            let attribute=o.geometry.getAttribute('position');if(!attribute)return;
+            let words=new Uint32Array(attribute.array.buffer,attribute.array.byteOffset,attribute.array.length),hash=2166136261;
+            for(let word of words)hash=Math.imul(hash^word,16777619);
+            hairGeometry.push({vertices:attribute.count,hash:hash>>>0});
+          });
+          rig.root.traverse(o=>{
+            if(!o.isSkinnedMesh)return;skinnedMeshes++;
+            if(o.skeleton.bones.includes(rig.bones.Head1.object))skinMeshesWithHeadBone++;
+          });
+          const limbLinks=[['L_UpperArm','L_Forearm'],['L_Forearm','L_Hand'],['R_UpperArm','R_Forearm'],['R_Forearm','R_Hand'],
+            ['L_Thigh','L_Calf'],['L_Calf','L_Foot'],['R_Thigh','R_Calf'],['R_Calf','R_Foot']];
+          let connectedLimbLinks=limbLinks.filter(([parent,child])=>{
+            for(let bone=rig.bones[child]?.object;bone;bone=bone.parent)if(bone===rig.bones[parent]?.object)return true;
+            return false;
+          }).length;
+          let posedJointCount=walkoutPoseBones.filter(name=>rig.bones[name]?.object.quaternion.angleTo(rig.bones[name].local)>.01).length;
+          return {state:actor.walkoutState,hairStyle:rig.headDetail?.children.find(child=>child.userData?.hairStyle)?.userData.hairStyle,
+            headBoneParented:rig.headDetail?.parent===rig.bones.Head1?.object,
+            hairGeometry,sleeveCount:rig.walkoutSleeves.length,kitBindings:Object.fromEntries(['jersey','shorts','socks','boots'].map(role=>[role,!!rig.kitMaterials[role]])),
+            groundedShadow:!!contactShadow&&contactShadow.geometry.type==='PlaneGeometry'&&Math.abs(contactShadow.position.y)<.01&&Math.abs(contactShadow.rotation.x+Math.PI/2)<.001,
+            skinnedMeshes,skinMeshesWithHeadBone,connectedLimbLinks,posedJointCount};
         },
         dispose(){
           if(disposed)return;disposed=true;
@@ -265,7 +399,7 @@ globalThis.ModelBridge=(()=>{
     // Walkout rigs live outside the match scene but use the same cloned skin and materials.
     if(r.headDetail)details?.dispose(r.headDetail);
     for(let m of r.mats)m.dispose();
-    r.root.traverse(o=>{if(o.isSkinnedMesh)o.skeleton.dispose();if(o.userData.kitDecal){o.material.map.dispose();o.material.dispose()}});
+    r.root.traverse(o=>{if(o.isSkinnedMesh)o.skeleton.dispose();if(o.userData.walkoutSleeve)o.geometry.dispose();if(o.userData.kitDecal){o.material.map.dispose();o.material.dispose()}});
   }
   function prepareKitPanels(root){
     let jersey=null,spine=null;

@@ -21,8 +21,9 @@ globalThis.createHairPack=function(T,{surface,localGeometry,V,inverse}){
     curly:'curly_top',curly_puff:'afro_short',afro:'afro_large',dreadlocks:'locs_long',locs:'locs_long',
     short_crop:'textured_crop',long_layered:'layered_shag',
     braids:'box_braids',bun:'man_bun',long:'long_straight',long_curly:'long_wavy',headband:'crew_cut'};
-  function hairGeometry(style){
-    if(hairCache.has(style))return hairCache.get(style);
+  function hairGeometry(style,walkout=false){
+    let cacheKey=(walkout?'walkout:':'match:')+style;
+    if(hairCache.has(cacheKey))return hairCache.get(cacheKey);
     let curly=/curly|afro|twists/.test(style),fade=/fade|buzz|tight|crew|taper/.test(style);
     let long=/long|mullet|shag|curtains|ponytail|bun|knot|locs|braids/.test(style);
     let calibration=styles[style]||styles.textured_crop;
@@ -147,7 +148,16 @@ globalThis.createHairPack=function(T,{surface,localGeometry,V,inverse}){
     }
     if(long&&!/braids|locs/.test(style)){
       if(/bun|knot/.test(style))blob(V(0,style==='top_knot'?71.6:69.3,-3.4),[1.15,1.05,1.1]);
-      else if(style.startsWith('ponytail')){let high=style!=='ponytail_low',y=high?68.6:66.5;blob(V(0,y,-3.45),[.78,.72,.72]);strand([V(0,y,-3.45),V(0,y-1.8,-4.55),V(.2,y-5.2,-4.9)],.68);if(high)for(let side of [-1,1])strand([V(side*.2,70.6,2.35),V(side*.45,69.5,3.05),V(side*.78,67.7,3.35)],.21)}
+      else if(style.startsWith('ponytail')){
+        let high=style!=='ponytail_low',y=high?68.6:66.5;
+        blob(V(0,y,-3.45),[.78,.72,.72]);
+        if(walkout){
+          let tail=[V(0,y,-3.45),V(1.7,y-1,-3.85),V(4.4,y-2.6,-3),V(8,y-4.5,-1.35),V(8.8,y-6,-.35)];
+          strand(tail,.84);
+          for(let side of [-1,1])strand(tail.map(point=>point.clone().add(V(side*.3,0,.04))),.36);
+        }else strand([V(0,y,-3.45),V(0,y-1.8,-4.55),V(.2,y-5.2,-4.9)],.68);
+        if(high)for(let side of [-1,1])strand([V(side*.2,70.6,2.35),V(side*.45,69.5,3.05),V(side*.78,67.7,3.35)],.21);
+      }
       else if(!/curtains/.test(style)){
         for(let i=-3;i<=3;i++)strand([V(i*.72,68.8,-2.6),V(i*.76,66,-3.5),V(i*.72,style==='mullet'?63:60.8,-3.8)],.43);
       }else for(let s of [-1,1])for(let i=0;i<3;i++)
@@ -158,7 +168,7 @@ globalThis.createHairPack=function(T,{surface,localGeometry,V,inverse}){
       details=new T.BufferGeometry();details.setAttribute('position',new T.Float32BufferAttribute(extra,3));
       details.applyMatrix4(inverse);details.computeVertexNormals();
     }
-    let result={cap,details};hairCache.set(style,result);return result;
+    let result={cap,details};hairCache.set(cacheKey,result);return result;
   }
 
   // A small repeating strand normal map shared read-only by the hair materials.
@@ -169,16 +179,39 @@ globalThis.createHairPack=function(T,{surface,localGeometry,V,inverse}){
   }
   let normal=new T.DataTexture(data,n,n);normal.wrapS=normal.wrapT=T.RepeatWrapping;
   normal.repeat.set(3,2);normal.needsUpdate=true;
-  function buildHairMesh(style,colorHex){
+  function buildHairMesh(style,colorHex,walkout=false){
     style=aliases[style]||style||'bald';if(!styles[style])style='textured_crop';
-    let group=new T.Group();if(style==='bald')return group;
-    let {cap,details}=hairGeometry(style),g=cap.clone(),cov=g.getAttribute('coverage'),colors=[];
+    let group=new T.Group();group.name='Layered hair: '+style;group.userData.hairStyle=style;if(style==='bald')return group;
+    let {cap,details}=hairGeometry(style,walkout),colors=[];
     let color=new T.Color(colorHex||'#383838');
-    for(let i=0;i<cov.count;i++)colors.push(color.r,color.g,color.b,Math.min(1,cov.getX(i)));
-    g.setAttribute('color',new T.Float32BufferAttribute(colors,4));
-    group.add(new T.Mesh(g,new T.MeshStandardMaterial({vertexColors:true,transparent:true,depthWrite:true,
-      alphaTest:.015,roughness:.86,normalMap:normal,normalScale:new T.Vector2(.18,.18),side:T.DoubleSide})));
-    if(details)group.add(new T.Mesh(details,new T.MeshStandardMaterial({color,roughness:.88,side:T.DoubleSide})));
+    function addShell(offset,coverageScale,tint,ownsGeometry=true){
+      let g=cap.clone(),position=g.getAttribute('position'),normalAttribute=g.getAttribute('normal'),cov=g.getAttribute('coverage');
+      for(let i=0;i<position.count;i++){
+        position.setXYZ(i,position.getX(i)+normalAttribute.getX(i)*offset,
+          position.getY(i)+normalAttribute.getY(i)*offset,position.getZ(i)+normalAttribute.getZ(i)*offset);
+        cov.setX(i,cov.getX(i)*coverageScale);
+        colors.push(tint.r,tint.g,tint.b,Math.min(1,cov.getX(i)));
+      }
+      position.needsUpdate=true;cov.needsUpdate=true;g.computeVertexNormals();
+      g.setAttribute('color',new T.Float32BufferAttribute(colors.splice(0),4));
+      let mesh=new T.Mesh(g,new T.MeshStandardMaterial({vertexColors:true,transparent:true,depthWrite:true,
+        alphaTest:.015,roughness:.86,normalMap:normal,normalScale:new T.Vector2(.18,.18),side:T.DoubleSide}));
+      mesh.userData.hairLayer=true;mesh.userData.ownsGeometry=ownsGeometry;group.add(mesh);
+    }
+    if(walkout){
+      addShell(0,.52,color.clone().multiplyScalar(.72));
+      addShell(.004,.78,color.clone().multiplyScalar(.9));
+      addShell(.008,1,color);
+    }else{
+      let g=cap.clone(),cov=g.getAttribute('coverage');
+      for(let i=0;i<cov.count;i++)colors.push(color.r,color.g,color.b,Math.min(1,cov.getX(i)));
+      g.setAttribute('color',new T.Float32BufferAttribute(colors,4));
+      let mesh=new T.Mesh(g,new T.MeshStandardMaterial({vertexColors:true,transparent:true,depthWrite:true,
+        alphaTest:.015,roughness:.86,normalMap:normal,normalScale:new T.Vector2(.18,.18),side:T.DoubleSide}));
+      mesh.userData.hairLayer=true;mesh.userData.ownsGeometry=true;group.add(mesh);
+    }
+    if(details){let mesh=new T.Mesh(details,new T.MeshStandardMaterial({color,roughness:.88,side:T.DoubleSide}));
+      mesh.userData.hairLayer=true;group.add(mesh)}
     return group;
   }
   return {buildHairMesh,styles:Object.keys(styles)};

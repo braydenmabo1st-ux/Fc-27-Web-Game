@@ -123,12 +123,12 @@ globalThis.createHeadDetailSystem=function(T,template){
     });
     let geo=pos.length?localGeometry(pos,idx,col):null;if(geo)geo.setAttribute('uv',new T.Float32BufferAttribute(uv,2));beardCache.set(style,geo);return geo;
   }
-  function attach(model,bones,a){
+  function attach(model,bones,a,options={}){
     let bone=bones.Head1?.object;if(!bone)return false;
     let style=a.hairStyle||'bald',group=new T.Group();
     group.name='Procedural head detail';
     let hairColor=new T.Color(a.hairColorHex||'#383838'),skin=new T.Color(a.skinToneHex||'#aaa49e');
-    group.add(hairPack.buildHairMesh(style,a.hairColorHex));
+    group.add(hairPack.buildHairMesh(style,a.hairColorHex,options.walkout===true));
     let beard=a.facialHair||'none';
     if(beard!=='none'&&beard!=='clean_shaven'){
       let geo=beardGeometry(beard);
@@ -150,7 +150,7 @@ globalThis.createHeadDetailSystem=function(T,template){
     bone.add(group);return group;
   }
   function dispose(group){
-    group.traverse(o=>{if(o.isMesh){o.material.dispose();if(o.geometry.getAttribute('coverage')||o.geometry.userData.headOwned)o.geometry.dispose()}});
+    group.traverse(o=>{if(o.isMesh){o.material.dispose();if(o.geometry.getAttribute('coverage')||o.geometry.userData.headOwned||o.userData.ownsGeometry)o.geometry.dispose()}});
   }
   return {attach,dispose,eyeMasks};
 };

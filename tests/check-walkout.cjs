@@ -11,11 +11,11 @@ class Node {
   remove(){if(this.parent)this.parent.children=this.parent.children.filter(x=>x!==this)}
 }
 
-let callbacks=[],team={id:'QA',name:'QA Club',fullName:'QA Club',league:'Premier League',players:[]};
+let callbacks=[],walkoutCalls=[],team={id:'QA',name:'QA Club',fullName:'QA Club',league:'Premier League',color:'#112233',trim:'#f4c542',short:'#202020',players:[]};
 let player={id:'qa-player',name:'QA Reveal Striker',pos:'ST',overall:88,nation:'England',ratings:{PAC:88,SHO:88,PAS:88,DRI:88,DEF:40,PHY:80}};
 let shared={id:'shared-player',name:'Shared Player',pos:'CM',overall:84,nation:'England'},nationalTeam={id:'ENG',name:'England',league:'International',players:[{...shared}]};team.players.push(player,shared);
 let document={createElement:()=>new Node(),addEventListener(){},removeEventListener(){}};
-let context=vm.createContext({console,document,ROSTERS:[team,nationalTeam],GamepadInput:{read:()=>[]},PlayStyles:{plusList:()=>[]},CardArt:{theme:c=>c?.rarity==='thunderstruck'?'thunderstruck':c?.rarity==='future-stars'?'future-stars':'gold'},UltimateTeam:{get:()=>({objectives:{feedback:false}})},performance:{now:()=>0},requestAnimationFrame:fn=>{callbacks.push(fn);return callbacks.length},cancelAnimationFrame(){}});
+let context=vm.createContext({console,document,ROSTERS:[team,nationalTeam],GamepadInput:{read:()=>[]},PlayStyles:{plusList:()=>[]},CardArt:{theme:c=>c?.rarity==='thunderstruck'?'thunderstruck':c?.rarity==='future-stars'?'future-stars':'gold'},UltimateTeam:{get:()=>({objectives:{feedback:false}})},ModelBridge:{status:'ready',createWalkoutStage(canvas,card,kit){walkoutCalls.push({card,kit});return {update(){},dispose(){}}}},performance:{now:()=>0},requestAnimationFrame:fn=>{callbacks.push(fn);return callbacks.length},cancelAnimationFrame(){}});
 vm.runInContext(fs.readFileSync(__dirname+'/../pack-walkout.js','utf8'),context);
 const api=context.PackWalkout,allowed=new Set(['GK','CB','LB','RB','LWB','RWB','CDM','CM','CAM','LM','RM','LW','RW','CF','ST']);
 let walkoutCss=fs.readFileSync(__dirname+'/../ut.css','utf8');
@@ -33,6 +33,8 @@ assert(walkoutCss.includes('.pw-assembly-shield{isolation:isolate;overflow:visib
 assert(walkoutCss.includes('.pw-assembly-stats .pw-stats{grid-template-columns:repeat(3,minmax(0,1fr));overflow:visible}'),'the shield face must show six unclipped stats');
 assert(walkoutCss.includes('.pw-assembly-rating .ps-badge,.pw-assembly-rating .style-badge,.pw-assembly-rating .pw-plus-fallback,.pw-assembly-rating img{position:relative;z-index:5;max-width:38px;max-height:38px;overflow:visible}'),'PlayStyle+ badges must not be clipped');
 assert(walkoutCss.includes('animation:pw-board-pass 1.3s cubic-bezier(.2,.75,.18,1) both'),'RARE boards must animate through the stride cut');
+assert(walkoutCss.includes('.pw-stride-contact{position:relative;'),'the stride cut must use a grounded contact shadow');
+assert(!walkoutCss.includes('.pw-stride-shadow:before'),'the stride cut must not extrude a black shadow creature');
 assert(walkoutCss.includes('.pw-final-card{left:clamp(20px,12vw,190px);top:50%;transform:translateY(-50%)'),'final card must settle left of center');
 assert(walkoutCss.includes('.pw-player-canvas{right:0;bottom:0;width:54vw;height:100%;z-index:4}'),'the player canvas must own a clear right-side stage');
 
@@ -45,6 +47,9 @@ let nationClub=api.resolveWalkoutData({position:'BRA',club:'Spain',nation:'Brazi
 assert.notEqual(nationClub.position,'BRA');assert.notEqual(nationClub.club,'Spain');assert.notEqual(nationClub.club,'Brazil');
 let sharedIdentity=api.sanitizeWalkoutMetadata({teamId:'QA',overall:84,position:'CM',player:shared});assert.equal(sharedIdentity.team.id,'QA');assert.equal(sharedIdentity.league,'Premier League');
 let indexedIdentity=api.sanitizeWalkoutMetadata({teamIndex:0,overall:84,position:'CM',player:shared});assert.equal(indexedIdentity.team.id,'QA');assert.equal(indexedIdentity.league,'Premier League');
+let resolvedRoster=api.resolveWalkoutData({teamId:'QA',position:'ST',player:{id:'qa-player',name:'Stale player name',pos:'ST'}});
+assert.equal(resolvedRoster.player,player,'walkout rigs must use the matched roster record rather than a stale card copy');
+assert.equal(resolvedRoster.team,team,'the matched roster team must be available for kit binding');
 
 let root=new Node(),finished=0,card={rarity:'gold',overall:88,position:'ST',player,teamIndex:0};
 api.open(root,card,'<article data-face="QA_REVEAL_FACE">QA_REVEAL_CARD</article>',()=>finished++);
@@ -72,6 +77,9 @@ callbacks.shift()(11200);assert.equal(overlay.dataset.stage,'6');assert.equal(ov
 callbacks.shift()(12499);assert.equal(overlay.dataset.stage,'6');
 callbacks.shift()(12500);
 assert.equal(overlay.dataset.stage,'7');assert.equal(overlay.dataset.camera,'final-frame');assert.equal(overlay.dataset.layout,'card-left-player-right');assert(overlay.querySelector('.pw-assembly-portrait').innerHTML.includes('QA_REVEAL_FACE'));assert(!overlay.innerHTML.includes('pw-stage-cue'));
+assert(!overlay.innerHTML.includes('pw-stride-shadow'),'the walkout must not render an extruded silhouette shadow');
+assert.equal(walkoutCalls[0].card.player,player,'the cloned rig must receive the resolved roster player');
+assert.equal(walkoutCalls[0].kit,team,'club kit data must be bound before stage entry');
 assert.equal(video.src,'./assets/fc27-walkout.mp4','reference clip starts at the personalized stage reveal');assert.equal(video.style.opacity,'.22');
 overlay.querySelector('.pw-skip').listeners.click({stopPropagation(){}});assert.equal(finished,1);assert.equal(root.children.length,0);
 callbacks=[];
@@ -92,4 +100,4 @@ for(const rarity of ['future-stars','thunderstruck']){
   variantOverlay.querySelector('.pw-skip').listeners.click({stopPropagation(){}});assert.equal(root.children.length,0);
 }
 assert.equal(finished,4);
-console.log('PASS walkout rarity shields, six stats, PlayStyle+ overflow, OVR timing, RARE transition, split layout, spoiler gate, and safe skip');
+console.log('PASS walkout roster binding, grounded stride shadow, rarity shields, six stats, PlayStyle+ overflow, OVR timing, split layout, and safe skip');

@@ -14,7 +14,7 @@ Edit data/fc27_cards.json to override card OVR or position for existing roster i
 
 ## Tests
 
-Run node tests/check-ultimate-team.cjs, node tests/check-roster-flow.cjs and node tests/validate-pipeline.cjs. For the Chrome integration test run node tests/check-release.cjs. Set CHROME_PATH if Chrome is installed elsewhere. Browser evidence is saved under validation.
+Run node tests/check-ultimate-team.cjs, node tests/check-roster-flow.cjs, node tests/check-walkout.cjs and node tests/validate-pipeline.cjs. For Chrome integration and walkout rig checks run node tests/check-release.cjs and node tests/check-visual-overhaul.cjs. Set CHROME_PATH if Chrome is installed elsewhere. Browser evidence is saved under validation.
 
 ---
 
@@ -38,7 +38,7 @@ Edit data/fc27_cards.json to override card OVR or position for existing roster i
 
 ## Tests
 
-Run node tests/check-ultimate-team.cjs, node tests/check-roster-flow.cjs and node tests/validate-pipeline.cjs. For the Chrome integration test run node tests/check-release.cjs. Set CHROME_PATH if Chrome is installed elsewhere. Browser evidence is saved under validation.
+Run node tests/check-ultimate-team.cjs, node tests/check-roster-flow.cjs, node tests/check-walkout.cjs and node tests/validate-pipeline.cjs. For Chrome integration and walkout rig checks run node tests/check-release.cjs and node tests/check-visual-overhaul.cjs. Set CHROME_PATH if Chrome is installed elsewhere. Browser evidence is saved under validation.
 
 ---
 
@@ -166,3 +166,8 @@ The supplied GLB has one sculpt and nine generically named material textures.
 The bridge maps those textures to skin, face, eyes, hair, kit, socks, shorts
 and boots, and drives the ValveBiped bones from the match pose. Face geometry
 is shared across players. Kit UV placement and baked logos may need art refinement.
+
+The walkout stage resolves the roster player and club/Icon kit before cloning
+the GLB, drives its cloned bones through stride, arrival, celebration and
+breathing poses, and keeps layered hair attached to the head bone. Walkout
+jersey sleeves and grounded contact shadows are isolated from match rendering.
