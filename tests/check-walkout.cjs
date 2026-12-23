@@ -122,6 +122,7 @@ callbacks.shift()(4300);assertNoLeakedCodes(iconOverlay);callbacks.shift()(5800)
 assert.equal(iconOverlay.dataset.stage,'4');assert.equal(iconOverlay.querySelector('.pw-crest-kind').textContent,'ICON CREST');assert.equal(iconOverlay.querySelector('.pw-crest-name').textContent,'THUNDERSTRUCK ICON');
 assert(!iconOverlay.innerHTML.includes('Icon Reveal QA'));assert(!iconOverlay.innerHTML.includes('ICON_REVEAL_CARD'));
 callbacks.shift()(8200);assert.equal(iconOverlay.dataset.stage,'5');assert.equal((iconOverlay.querySelector('.pw-assembly-stats').innerHTML.match(/<span><b>/g)||[]).length,6);
+callbacks.shift()(11200);callbacks.shift()(12500);assert.equal(walkoutCalls.at(-1).kit.id,'ICON');assert.equal(walkoutCalls.at(-1).kit.kitSource,'ICON:heritage','Icon walkouts must use the dedicated heritage kit');
 iconOverlay.querySelector('.pw-skip').listeners.click({stopPropagation(){}});assert.equal(finished,2);assert.equal(root.children.length,0);
 for(const rarity of ['future-stars','thunderstruck']){
   callbacks=[];let variant={rarity,overall:89,position:'CM',league:'UL',promo:{set:rarity==='future-stars'?'Future Stars':'Thunderstruck',league:'FS'},player:{id:'variant-'+rarity,name:'Variant QA',pos:'CM',nation:'England',league:'UL',ratings:{PAC:89,SHO:88,PAS:87,DRI:90,DEF:55,PHY:82}}};
@@ -132,6 +133,14 @@ for(const rarity of ['future-stars','thunderstruck']){
   assert.equal(variantOverlay.dataset.stage,'5');assert(variantOverlay.querySelector('.pw-assembly-stats').innerHTML.includes('PAC'));assert(variantOverlay.querySelector('.pw-assembly-stats').innerHTML.includes('PHY'));assert.equal((variantOverlay.querySelector('.pw-assembly-stats').innerHTML.match(/<span><b>/g)||[]).length,6);
   variantOverlay.querySelector('.pw-skip').listeners.click({stopPropagation(){}});assert.equal(root.children.length,0);
 }
+callbacks=[];let knownClub={rarity:'thunderstruck',overall:88,position:'RW',club:'QA Club',player:{id:'unmatched-known-club',name:'Known Club QA',pos:'RW',club:'QA Club'}};
+api.open(root,knownClub,'<article>KNOWN_CLUB_KIT_CARD</article>',()=>finished++);callbacks.shift()(12500);
+assert.equal(walkoutCalls.at(-1).kit.id,'QA','walkout kit must resolve a verified club label to its roster kit');
+root.children.at(-1).querySelector('.pw-skip').listeners.click({stopPropagation(){}});
+callbacks=[];let unmatchedClub={rarity:'thunderstruck',overall:88,position:'RW',club:'QA Unlisted Club',player:{id:'unmatched-kit-player',name:'Unmatched Kit QA',pos:'RW',club:'QA Unlisted Club',clubColorHex:'#1677a8',clubTrimHex:'#b9efff'}};
+api.open(root,unmatchedClub,'<article>UNMATCHED_KIT_CARD</article>',()=>finished++);callbacks.shift()(12500);
+assert.equal(walkoutCalls.at(-1).kit.name,'QA Unlisted Club');assert.equal(walkoutCalls.at(-1).kit.color,'#1677a8');assert.equal(walkoutCalls.at(-1).kit.trim,'#b9efff');assert.equal(walkoutCalls.at(-1).kit.kitSource,'WALKOUT:QA-UNLISTED-CLUB');
+root.children.at(-1).querySelector('.pw-skip').listeners.click({stopPropagation(){}});
 let female={rarity:'gold',overall:90,position:'ST',player:{id:'female-qa',name:'Mia Hamm',pos:'ST',nation:'United States'}};
 callbacks=[];api.open(root,female,'<article>FEMALE_CARD</article>',()=>finished++);let femaleOverlay=root.children[0];
 callbacks.shift()(2000);callbacks.shift()(3200);assert.equal(femaleOverlay.querySelector('.pw-nation-value').textContent,'UNITED STATES');assertNoLeakedCodes(femaleOverlay);
@@ -142,5 +151,5 @@ for(let i=0;i<2;i++){
   assert(root.children[0]);root.children[0].querySelector('.pw-skip').listeners.click({stopPropagation(){}});
   assert.equal(root.children.length,0,'repeated pack openings must cleanly dismiss the previous overlay');
 }
-assert.equal(finished,7);
+assert.equal(finished,9);
 console.log('PASS walkout Gold/Future Stars/Thunderstruck/Icon/female metadata, code-leak checks, repeated skips, and roster binding');

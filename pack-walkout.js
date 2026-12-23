@@ -69,6 +69,21 @@ globalThis.PackWalkout=(()=>{
     let id=PlayStyles?.plusList?.(c.player||{})?.[0],name=id?(PlayStyles.catalog?.[id]?.name||id):'';
     return name?PlayStyles.badge(name,true):'<b class="pw-plus-fallback">PLAYSTYLE+</b>';
   }
+  function walkoutKitTeam(resolved,card){
+    if(resolved.isIcon)return {id:'ICON',name:'Icon XI',fullName:'Icon XI',league:resolved.league,color:'#171923',primaryColor:'#171923',secondaryColor:'#d6b06d',dark:'#171923',trim:'#f5e6c9',short:'#171923',ink:'#fff4d5',kitSource:'ICON:heritage',sponsor:'ICON'};
+    if(resolved.team)return resolved.team;
+    let player=resolved.player||card?.player||{},candidateValues=[card?.teamId,card?.clubId,player.teamId,player.clubId,player.club,card?.club,resolved.club].filter(v=>typeof v==='string'&&v.trim());
+    let candidateKeys=new Set(candidateValues.map(v=>nameKey(v)));
+    let matched=ROSTERS.find(team=>!team.utVirtual&&[team.id,team.name,team.fullName,team.short].some(v=>v&&candidateKeys.has(nameKey(v))));
+    if(matched)return matched;
+    let validHex=v=>typeof v==='string'&&/^#[0-9a-f]{6}$/i.test(v.trim())?v.trim():null;
+    let source=player.kitColors||player.clubColors||player.colors||{},primary=validHex(card?.clubColorHex)||validHex(player.clubColorHex)||validHex(player.teamColorHex)||validHex(source.primary)||validHex(source.home)||validHex(source[0]);
+    let trim=validHex(card?.clubTrimHex)||validHex(player.clubTrimHex)||validHex(player.trimColorHex)||validHex(source.trim)||validHex(source.secondary)||validHex(source[1]);
+    let defaults=resolved.theme==='thunderstruck'?['#163454','#e8b64f','#111925']:resolved.theme==='future-stars'?['#1677a8','#b9efff','#10243b']:['#255b77','#f3dfaa','#10202d'];
+    primary=primary||defaults[0];trim=trim||defaults[1];let short=validHex(player.shortsColorHex)||defaults[2],name=resolved.club&&resolved.club!=='CLUB'?resolved.club:'Club Kit';
+    let slug=String(name).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').toUpperCase(),id='WALKOUT-'+slug;
+    return {id,name,fullName:name,league:resolved.league,color:primary,primaryColor:primary,secondaryColor:trim,trim,dark:short,short,ink:'#f8fafc',kitSource:'WALKOUT:'+slug,sponsor:player.clubSponsor||''};
+  }
   function stats(c){
     let gk=String(c.position||c.player?.position||c.player?.pos||'').toUpperCase()==='GK',r=c.promo?.stats||c.player?.ratings||c.player?.stats||{},keys=gk?['DIV','HAN','KIC','REF','SPD','POS']:['PAC','SHO','PAS','DRI','DEF','PHY'];
     return '<div class="pw-stats '+(gk?'keeper':'')+'">'+keys.map((k,i)=>{let v=Array.isArray(r)?r[i]:r[k]??r[k.toLowerCase()];return '<span><b>'+k+'</b> '+(Number.isFinite(Number(v))?esc(v):'—')+'</span>'}).join('')+'</div>';
@@ -158,7 +173,7 @@ globalThis.PackWalkout=(()=>{
     overlay.dataset.rarity=theme;overlay.dataset.stage='0';overlay.dataset.assembly='0';overlay.dataset.camera='push-in';
     let {nation,league,club,team}=resolved,pos=resolved.position,name=resolved.playerName,overall=resolved.overall??'—',ratingTarget=Number(resolved.overall),badgeHtml=badge(c),flagEmoji=flag(nation);
     if(!Number.isFinite(ratingTarget))ratingTarget=0;
-    let stageTeam=resolved.icon?{...(team||ROSTERS[0]),id:'ICON',name:'Icon XI',color:'#171923',primaryColor:'#171923',secondaryColor:'#d6b06d',dark:'#171923',trim:'#f5e6c9',short:'#171923',ink:'#fff4d5',kitSource:'ICON:heritage',sponsor:'ICON'}:(team||ROSTERS[0]);
+    let stageTeam=walkoutKitTeam(resolved,c);
     let stageCard={...c,player:resolved.player||c.player,position:pos,walkoutTheme:theme,walkoutIcon:icon};
     overlay.innerHTML='<div class="pw-world"><video class="pw-reference-video" muted playsinline preload="none" aria-hidden="true"></video><div class="pw-camera"><div class="pw-room" aria-hidden="true"><div class="pw-room-back"></div><div class="pw-room-wall pw-room-wall-left"></div><div class="pw-room-wall pw-room-wall-right"></div><div class="pw-room-ceiling"></div><div class="pw-room-fascia"></div><div class="pw-room-ribs"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="pw-room-floor"><i></i><i></i><i></i></div><div class="pw-room-haze"></div></div><div class="pw-content">'+
       '<section class="pw-beat pw-tunnel" aria-label="Tunnel approach"><div class="pw-tunnel-frame"><i></i><i></i><i></i><i></i><span class="pw-silhouette"></span></div><small>ULTIMATE TEAM · WALKOUT</small></section>'+
