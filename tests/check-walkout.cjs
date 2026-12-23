@@ -1,7 +1,7 @@
 const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict');
 
 class Node {
-  constructor(){this.dataset={};this.children=[];this.listeners={};this.attributes={};this.nodes=new Map();this.classList={add(){},remove(){}};this.textContent='';this.innerHTML=''}
+  constructor(){this.dataset={};this.children=[];this.listeners={};this.attributes={};this.nodes=new Map();this.classList={add(){},remove(){}};this.style={};this.textContent='';this.innerHTML=''}
   append(node){node.parent=this;this.children.push(node)}
   setAttribute(k,v){this.attributes[k]=v}
   addEventListener(k,fn){this.listeners[k]=fn}
@@ -27,6 +27,7 @@ let indexedIdentity=api.sanitizeWalkoutMetadata({teamIndex:0,overall:84,position
 let root=new Node(),finished=0,card={rarity:'gold',overall:88,position:'ST',player,teamIndex:0};
 api.open(root,card,'<article data-face="QA_REVEAL_FACE">QA_REVEAL_CARD</article>',()=>finished++);
 let overlay=root.children[0];assert(overlay);assert.equal(overlay.dataset.stage,'0');
+let video=overlay.querySelector('.pw-reference-video');assert.equal(video.src,undefined,'reference video must stay unloaded before the personalized reveal');
 assert(!overlay.innerHTML.includes('QA Reveal Striker'));assert(!overlay.innerHTML.includes('QA_REVEAL_FACE'));assert(!overlay.innerHTML.includes('QA_REVEAL_CARD'));
 callbacks.shift()(2200);assert.equal(overlay.dataset.stage,'1');assert.equal(overlay.querySelector('.pw-position-value').textContent,'ST');
 callbacks.shift()(3600);assert.equal(overlay.dataset.stage,'2');assert.equal(overlay.querySelector('.pw-nation-iso').textContent,'GB');
@@ -34,5 +35,6 @@ callbacks.shift()(8300);
 assert.equal(overlay.dataset.stage,'5');assert(!overlay.innerHTML.includes('QA Reveal Striker'));assert(!overlay.innerHTML.includes('QA_REVEAL_FACE'));assert(!overlay.innerHTML.includes('QA_REVEAL_CARD'));
 callbacks.shift()(12600);
 assert.equal(overlay.dataset.stage,'6');assert(overlay.querySelector('.pw-assembly-portrait').innerHTML.includes('QA_REVEAL_FACE'));assert(overlay.querySelector('.pw-stage-cue').innerHTML.includes('QA REVEAL STRIKER'));
+assert.equal(video.src,'./assets/fc27-walkout.mp4','reference clip starts at the personalized stage reveal');assert.equal(video.style.opacity,'1');
 overlay.querySelector('.pw-skip').listeners.click({stopPropagation(){}});assert.equal(finished,1);assert.equal(root.children.length,0);
 console.log('PASS walkout metadata, seven-beat timing, spoiler gate, and skip cleanup');

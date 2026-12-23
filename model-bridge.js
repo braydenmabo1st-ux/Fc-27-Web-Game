@@ -244,7 +244,7 @@ globalThis.ModelBridge=(()=>{
           pose(rig,actor);
           // Frame the player on the right so the large HTML card can anchor the left.
           // The offset follows the viewport aspect ratio to keep the player visible on phones too.
-          let viewWidth=2*Math.tan(35*Math.PI/360)*5.35*stageCamera.aspect,targetX=actor.p[0]-viewWidth*(.22+.025*progress);
+          let viewWidth=2*Math.tan(35*Math.PI/360)*5.35*stageCamera.aspect,targetX=actor.p[0]-viewWidth*(.04+.015*progress);
           stageCamera.position.set(targetX+.12,1.28,5.35);stageCamera.lookAt(targetX,.92,0);
           stageRenderer.render(stageScene,stageCamera);
         },

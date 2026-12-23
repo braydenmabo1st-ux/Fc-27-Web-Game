@@ -120,7 +120,7 @@ globalThis.PackWalkout=(()=>{
     overlay.dataset.rarity=theme;overlay.dataset.stage='0';overlay.dataset.assembly='0';
     let {nation,nationCode,league,club,team}=resolved,pos=resolved.position,name=resolved.playerName,overall=resolved.overall??'—',badgeHtml=badge(c),flagEmoji=flag(nation);
     let stageTeam=resolved.icon?{...(team||ROSTERS[0]),id:'ICON',name:'Icon XI',color:'#171923',primaryColor:'#171923',secondaryColor:'#d6b06d',dark:'#171923',trim:'#f5e6c9',short:'#171923',ink:'#fff4d5',kitSource:'ICON:heritage',sponsor:'ICON'}:(team||ROSTERS[0]);
-    overlay.innerHTML='<div class="pw-world"><div class="pw-haze"></div><div class="pw-floor"></div><div class="pw-ribs" aria-hidden="true"></div><div class="pw-content">'+
+    overlay.innerHTML='<div class="pw-world"><video class="pw-reference-video" muted playsinline preload="none" aria-hidden="true"></video><div class="pw-haze"></div><div class="pw-floor"></div><div class="pw-ribs" aria-hidden="true"></div><div class="pw-content">'+
       '<section class="pw-beat pw-tunnel" aria-label="Tunnel approach"><div class="pw-tunnel-frame"><i></i><i></i><i></i><i></i><span class="pw-silhouette"></span></div><small>ULTIMATE TEAM · WALKOUT</small></section>'+
       '<section class="pw-beat pw-position"><div class="pw-chevron"><small>PLAYER POSITION</small><strong class="pw-position-value"></strong><span>POSITION</span></div></section>'+
       '<section class="pw-beat pw-nation"><div class="pw-slate-card"><small>COUNTRY</small><b class="pw-flag"></b><span class="pw-nation-iso"></span><strong class="pw-nation-value"></strong></div></section>'+
@@ -128,12 +128,22 @@ globalThis.PackWalkout=(()=>{
       '<section class="pw-beat pw-crest"><div class="pw-crest-ring"></div><small class="pw-crest-kind"></small><strong class="pw-crest-name"></strong></section>'+
       '<section class="pw-beat pw-assembly"><div class="pw-assembly-head"><small>PLAYER CARD · '+esc(theme.replace('-',' ')).toUpperCase()+'</small></div><div class="pw-assembly-shield">'+
         '<div class="pw-mini-strip"></div><div class="pw-assembly-rating"></div><div class="pw-assembly-portrait"></div><div class="pw-assembly-name"></div></div></section>'+
-      '<section class="pw-beat pw-stage-pan"><div class="pw-final-card"></div><div class="pw-stage-cue"></div><canvas class="pw-player-canvas" aria-label="3D player stage"></canvas><div class="pw-player-fallback" aria-hidden="true"></div><div class="pw-monolith"></div><div class="pw-rear-chevron"></div></section></div></div>'+
+      '<section class="pw-beat pw-stage-pan"><div class="pw-video-card-cover" aria-hidden="true"></div><div class="pw-video-player-cover" aria-hidden="true"></div><div class="pw-final-card"></div><div class="pw-stage-cue"></div><canvas class="pw-player-canvas" aria-label="3D player stage"></canvas><div class="pw-player-fallback" aria-hidden="true"></div><div class="pw-monolith"></div><div class="pw-rear-chevron"></div></section></div></div>'+
       '<div class="pw-actions"><button type="button" class="pw-sound"></button><button type="button" class="pw-skip">Skip · A / Enter</button></div>';
-    let button=overlay.querySelector('.pw-skip'),soundButton=overlay.querySelector('.pw-sound'),audio=audioFor(overlay);
-    let positionNode=overlay.querySelector('.pw-position-value'),nationFlag=overlay.querySelector('.pw-flag'),nationCodeNode=overlay.querySelector('.pw-nation-iso'),nationNode=overlay.querySelector('.pw-nation-value'),leagueMarkNode=overlay.querySelector('.pw-league-value'),leagueNode=overlay.querySelector('.pw-league-name'),crestNode=overlay.querySelector('.pw-crest-ring'),crestKind=overlay.querySelector('.pw-crest-kind'),crestName=overlay.querySelector('.pw-crest-name'),miniStrip=overlay.querySelector('.pw-mini-strip'),ratingNode=overlay.querySelector('.pw-assembly-rating'),portraitNode=overlay.querySelector('.pw-assembly-portrait'),nameNode=overlay.querySelector('.pw-assembly-name'),finalCard=overlay.querySelector('.pw-final-card'),stageCue=overlay.querySelector('.pw-stage-cue'),monolith=overlay.querySelector('.pw-monolith'),rearChevron=overlay.querySelector('.pw-rear-chevron'),stageCanvas=overlay.querySelector('.pw-player-canvas');
+    let button=overlay.querySelector('.pw-skip'),soundButton=overlay.querySelector('.pw-sound'),referenceVideo=overlay.querySelector('.pw-reference-video'),audio=audioFor(overlay),videoStarted=false;
+    let positionNode=overlay.querySelector('.pw-position-value'),nationFlag=overlay.querySelector('.pw-flag'),nationCodeNode=overlay.querySelector('.pw-nation-iso'),nationNode=overlay.querySelector('.pw-nation-value'),leagueMarkNode=overlay.querySelector('.pw-league-value'),leagueNode=overlay.querySelector('.pw-league-name'),crestNode=overlay.querySelector('.pw-crest-ring'),crestKind=overlay.querySelector('.pw-crest-kind'),crestName=overlay.querySelector('.pw-crest-name'),miniStrip=overlay.querySelector('.pw-mini-strip'),ratingNode=overlay.querySelector('.pw-assembly-rating'),portraitNode=overlay.querySelector('.pw-assembly-portrait'),nameNode=overlay.querySelector('.pw-assembly-name'),finalCard=overlay.querySelector('.pw-final-card'),stageCue=overlay.querySelector('.pw-stage-cue'),monolith=overlay.querySelector('.pw-monolith'),rearChevron=overlay.querySelector('.pw-rear-chevron'),videoCardCover=overlay.querySelector('.pw-video-card-cover'),videoPlayerCover=overlay.querySelector('.pw-video-player-cover'),stageCanvas=overlay.querySelector('.pw-player-canvas');
     let miniCrest='<span class="pw-mini-crest">'+crest(resolved)+'</span>',mark=leagueMark(league),themeLabel=theme.replace('-',' ').toUpperCase();
     function syncSound(){soundButton.textContent='SOUND · '+(audio.enabled()?'ON':'OFF');soundButton.setAttribute('aria-pressed',String(audio.enabled()))}
+    function playReferenceVideo(){
+      if(!referenceVideo)return;
+      referenceVideo.style.opacity='1';referenceVideo.style.filter='none';referenceVideo.style.visibility='visible';
+      if(!videoStarted){
+        videoStarted=true;referenceVideo.preload='auto';referenceVideo.src='./assets/fc27-walkout.mp4';
+        referenceVideo.addEventListener('loadedmetadata',()=>{try{if(referenceVideo.duration>13)referenceVideo.currentTime=12.5}catch{};try{let playing=referenceVideo.play();playing?.catch?.(()=>{})}catch{}},{once:true});
+        try{referenceVideo.load()}catch{}
+      }
+      if(referenceVideo.readyState>=1){try{if(referenceVideo.currentTime<12&&referenceVideo.duration>13)referenceVideo.currentTime=12.5}catch{};if(referenceVideo.paused)try{let playing=referenceVideo.play();playing?.catch?.(()=>{})}catch{}}
+    }
     function revealStage(){
       if(revealBuilt)return;revealBuilt=true;
       portraitNode.innerHTML=cardMarkup;nameNode.innerHTML='<b>'+esc(name).toUpperCase()+'</b>'+stats(c);
@@ -147,11 +157,11 @@ globalThis.PackWalkout=(()=>{
       if(n===3){leagueMarkNode.innerHTML=mark;leagueNode.textContent=league.toUpperCase()}
       if(n===4){crestNode.innerHTML=crest(resolved);crestKind.textContent=icon?'ICON CREST':'CLUB CREST';crestName.textContent=club.toUpperCase()}
       if(n===5){miniStrip.innerHTML='<span>'+flagEmoji+'</span>'+mark+miniCrest;ratingNode.innerHTML='<b>'+esc(overall)+'</b><strong>'+esc(pos)+'</strong>'+badgeHtml}
-      if(n===6){revealStage();if(!modelAttempted&&globalThis.ModelBridge?.status==='ready'){modelAttempted=true;playerStage=globalThis.ModelBridge.createWalkoutStage(stageCanvas,c,stageTeam)||null;if(playerStage)overlay.classList.remove('pw-no-model');else overlay.classList.add('pw-no-model')}else if(globalThis.ModelBridge?.status==='fallback'){modelAttempted=true;overlay.classList.add('pw-no-model')}}
+      if(n===6){revealStage();playReferenceVideo();if(!modelAttempted&&globalThis.ModelBridge?.status==='ready'){modelAttempted=true;playerStage=globalThis.ModelBridge.createWalkoutStage(stageCanvas,c,stageTeam)||null;if(playerStage)overlay.classList.remove('pw-no-model');else overlay.classList.add('pw-no-model')}else if(globalThis.ModelBridge?.status==='fallback'){modelAttempted=true;overlay.classList.add('pw-no-model')}}
     }
     function setStage(n){
       if(n===stage&&overlay.dataset.stage===String(n))return;
-      stage=n;overlay.dataset.stage=String(n);audio.hit(n);overlay.dataset.assembly=n===5?'1':'0';showStageInfo(n);
+      stage=n;overlay.dataset.stage=String(n);referenceVideo.style.opacity=n===6?'1':'.001';referenceVideo.style.filter=n===6?'none':'brightness(.001)';videoCardCover.style.opacity=n===6?'1':'0';videoPlayerCover.style.opacity=n===6?'1':'0';audio.hit(n);overlay.dataset.assembly=n===5?'1':'0';showStageInfo(n);
     }
     function finish(){if(closed)return;close()}
     function key(e){if(e.code==='Tab'||(e.target===soundButton&&['Space','Enter'].includes(e.code)))return;if(['Space','Enter','Escape','KeyA'].includes(e.code)){e.preventDefault();e.stopImmediatePropagation();if(!e.repeat)finish()}}
@@ -160,7 +170,7 @@ globalThis.PackWalkout=(()=>{
     function pad(){let p=GamepadInput.read()[0],pressed=!!p?.buttons[0]?.pressed;if(pressed&&padPrevious===false)finish();padPrevious=pressed}
     let padPrevious=!!GamepadInput.read()[0]?.buttons[0]?.pressed;
     function close(){
-      if(closed)return;closed=true;cancelAnimationFrame(frame);document.removeEventListener('keydown',key,true);
+      if(closed)return;closed=true;cancelAnimationFrame(frame);document.removeEventListener('keydown',key,true);referenceVideo?.pause?.();
       button.removeEventListener('click',clickSkip);soundButton.removeEventListener('click',toggleSound);playerStage?.dispose?.();playerStage=null;audio.close();overlay.remove();active=null;done?.();
     }
     function tick(now){
@@ -168,6 +178,7 @@ globalThis.PackWalkout=(()=>{
       let elapsed=(now-start)/1000,n=0;for(let i=1;i<stages.length;i++)if(elapsed>=stages[i])n=i;setStage(n);
       if(n===5)overlay.dataset.assembly=String(Math.min(4,Math.floor(((elapsed-stages[5])/(stages[6]-stages[5]))*4)+1));
       if(n===6){let progress=Math.max(0,Math.min(1,(elapsed-stages[6])/(duration-stages[6])));
+        playReferenceVideo();
         if(!playerStage&&!modelAttempted&&globalThis.ModelBridge?.status==='ready'){playerStage=globalThis.ModelBridge.createWalkoutStage(stageCanvas,c,stageTeam);modelAttempted=true;if(playerStage)overlay.classList.remove('pw-no-model');else overlay.classList.add('pw-no-model')}
         else if(!playerStage&&!modelAttempted&&globalThis.ModelBridge?.status==='fallback'){modelAttempted=true;overlay.classList.add('pw-no-model')}
         if(playerStage)try{playerStage.update(progress)}catch{playerStage.dispose();playerStage=null;overlay.classList.add('pw-no-model')}
